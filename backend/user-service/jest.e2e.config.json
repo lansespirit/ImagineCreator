@@ -1,0 +1,21 @@
+{
+  "preset": "ts-jest",
+  "testEnvironment": "node",
+  "rootDir": ".",
+  "testMatch": [
+    "**/__tests__/e2e/**/*.e2e-spec.ts"
+  ],
+  "collectCoverageFrom": [
+    "src/**/*.(t|j)s",
+    "!src/test/**/*.(t|j)s"
+  ],
+  "coverageDirectory": "./coverage",
+  "testPathIgnorePatterns": [
+    "/node_modules/",
+    "/dist/"
+  ],
+  "moduleNameMapper": {
+    "^@shared/index$": "<rootDir>/../shared/src/index"
+  },
+  "testTimeout": 30000
+}
