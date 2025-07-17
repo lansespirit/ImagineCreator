@@ -12,7 +12,13 @@ export * from './constants';
 // Utils
 export * from './utils';
 
-// Entities
+// API definitions
+export * from './api';
+
+// Events
+export * from './events';
+
+// Entities (moved from database package for type sharing)
 export * from './entities/user.entity';
 export * from './entities/category.entity';
 export * from './entities/prompt-template.entity';

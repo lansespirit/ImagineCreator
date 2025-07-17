@@ -14,12 +14,15 @@ ImagineCreator is an AI-driven intelligent image creation platform built with a 
 npm run dev
 
 # Start specific components
-npm run dev:frontend        # Frontend only (http://localhost:3010)
-npm run dev:backend         # Backend services only
-npm run dev:services        # Docker infrastructure only
+npm run dev:web                 # Web app only (http://localhost:3010)
+npm run dev:backend             # Backend services only
+npm run dev:services            # Docker infrastructure only
 
-# Install dependencies for all workspaces
-npm run install:all
+# Alternative using Makefile
+make dev                        # Start all services
+make dev-web                    # Web app only
+make dev-services               # Backend services only
+make dev-infra                  # Infrastructure only
 ```
 
 ### Testing
@@ -28,24 +31,34 @@ npm run install:all
 npm run test
 
 # Run specific test suites
-npm run test:frontend
-npm run test:backend
-npm run test:coverage       # Generate coverage report
+npm run test:web               # Frontend tests
+npm run test:services          # Backend service tests
+npm run test:packages          # Shared package tests
+npm run test:coverage          # Generate coverage report
 
-# Run specific test types (backend services)
-npm run test:e2e           # End-to-end tests
-npm run test:watch         # Watch mode
+# Run tests for affected projects only
+npm run affected:test
 
-# Run a single test file
-npm run test -- path/to/test.spec.ts
+# Alternative using Makefile
+make test                      # Run all tests
+make test-web                  # Frontend tests only
+make test-services             # Backend tests only
+make test-coverage             # With coverage
 ```
 
 ### Code Quality
 ```bash
 # Always run these before committing
-npm run lint               # ESLint check
-npm run format             # Prettier formatting
-npm run type-check         # TypeScript validation
+npm run lint                   # ESLint check
+npm run lint:fix               # Auto-fix issues
+npm run format                 # Prettier formatting
+npm run type-check             # TypeScript validation
+
+# Alternative using Makefile
+make lint                      # Run linting
+make lint-fix                  # Auto-fix linting issues
+make format                    # Format code
+make type-check                # TypeScript check
 ```
 
 ### Database Operations
@@ -58,84 +71,142 @@ npm run db:seed
 
 # Reset database
 npm run db:reset
+
+# Alternative using Makefile
+make db-migrate               # Run migrations
+make db-seed                 # Seed database
+```
+
+### Build and Deploy
+```bash
+# Build all projects
+npm run build
+
+# Build specific targets
+npm run build:web             # Web application only
+npm run build:services        # Backend services only
+npm run build:packages        # Shared packages only
+
+# Build only affected projects
+npm run affected:build
+
+# Alternative using Makefile
+make build                    # Build all
+make build-web               # Web only
+make build-services          # Services only
+```
+
+### Nx-specific Commands
+```bash
+# Show project dependency graph
+npm run graph
+
+# Show project information
+nx show projects
+
+# Run commands for affected projects only
+npm run affected:build
+npm run affected:test
+npm run affected:lint
+
+# Clean build artifacts
+npm run clean
+
+# Alternative using Makefile
+make graph                   # Show dependency graph
+make clean                   # Clean build artifacts
+make status                  # Show project status
 ```
 
 ## Architecture Overview
 
-### Monorepo Structure
-ImagineCreator follows a **monorepo** architecture pattern with npm workspaces for optimal code organization and dependency management:
+### Nx-powered Monorepo Structure
+ImagineCreator uses **Nx** as the monorepo management tool, providing intelligent build caching, dependency graph analysis, and affected project detection:
 
 ```
 ImagineCreator/
-├── package.json                    # Root workspace configuration
-├── tsconfig.json                   # Base TypeScript configuration
-├── eslint.config.js                # Root ESLint configuration
-├── .prettierrc.json                # Prettier formatting rules
-├── frontend/                       # Next.js 15.4 frontend workspace
-│   ├── package.json               # Frontend-specific dependencies
-│   ├── tsconfig.json              # Frontend TypeScript config
-│   └── src/
-├── backend/                        # Backend services workspace
-│   ├── shared/                     # Common shared utilities
-│   │   ├── package.json           # Shared package configuration
-│   │   └── src/
-│   ├── api-gateway/               # API Gateway service (port 8090)
-│   ├── user-service/              # User management (port 8091)
-│   ├── ai-agent-service/          # AI orchestration (port 8092)
-│   ├── template-service/          # Template management (port 8093)
-│   └── generation-service/        # Image generation (port 8094)
-└── infrastructure/                 # Docker and deployment configs
-    └── docker/
+├── apps/                           # 应用层 - 面向用户的应用
+│   ├── web/                        # Next.js 15.4 主前端应用
+│   │   ├── src/                    # 源代码
+│   │   ├── __tests__/              # 测试文件
+│   │   ├── project.json            # Nx项目配置
+│   │   └── package.json            # 项目依赖
+│   ├── admin/                      # 管理后台应用 (待创建)
+│   └── ui/                         # UI组件库 (待创建)
+├── services/                       # 微服务层 - 业务逻辑服务
+│   ├── api-gateway/               # API网关 (port 8090)
+│   ├── user-service/              # 用户管理 (port 8091)
+│   ├── ai-agent-service/          # AI Agent编排 (port 8092)
+│   ├── template-service/          # 模板管理 (port 8093)
+│   └── generation-service/        # 图像生成 (port 8094)
+├── packages/                      # 共享包 - 可复用代码
+│   ├── shared/                    # 前后端共享
+│   │   ├── types/                 # TypeScript类型定义
+│   │   ├── validation/            # Zod验证Schema
+│   │   ├── constants/             # 常量和枚举
+│   │   ├── utils/                 # 工具函数
+│   │   ├── api/                   # API接口定义
+│   │   └── events/                # 事件定义
+│   ├── database/                  # 数据库相关 (仅后端)
+│   │   ├── entities/              # TypeORM实体
+│   │   ├── repositories/          # 数据访问层
+│   │   ├── migrations/            # 数据库迁移
+│   │   └── seeds/                 # 数据种子
+│   ├── server-shared/             # 服务端共享 (仅后端)
+│   │   ├── middleware/            # 中间件
+│   │   ├── decorators/            # 装饰器
+│   │   ├── guards/                # 守卫
+│   │   └── interceptors/          # 拦截器
+│   └── config/                    # 配置管理
+├── tools/                         # 构建工具和脚本
+├── infrastructure/                # 基础设施即代码
+│   ├── docker/                    # Docker配置
+│   ├── k8s/                       # Kubernetes配置
+│   └── monitoring/                # 监控配置
+├── docs/                          # 项目文档
+├── nx.json                        # Nx工作空间配置
+├── tsconfig.base.json            # 基础TypeScript配置
+├── jest.preset.js                # Jest预设配置
+└── Makefile                      # 便捷命令
 ```
 
-### Monorepo Best Practices
+### Nx Monorepo的核心优势
 
-#### **1. Workspace Configuration**
-- **Root package.json** defines all workspaces via `"workspaces": ["frontend", "backend/*"]`
-- **Centralized script management** - all main commands run from root using `npm run <script> --workspace=<workspace>`
-- **Shared dependencies** managed at root level where possible
-- **Individual dependencies** managed per workspace for service-specific needs
+#### **1. 智能缓存和增量构建**
+- **本地缓存**: 避免重复构建未更改的项目
+- **远程缓存**: 团队共享构建结果
+- **增量构建**: 只构建受影响的项目
 
-#### **2. TypeScript Project References**
-- **Root tsconfig.json** provides base configuration for all projects
-- **Project references** enable incremental compilation and cross-project type checking
-- **Shared library access** via `@shared/*` path mapping across all backend services
-- **Strict mode enabled** consistently across all TypeScript projects
+#### **2. 依赖图和影响分析**
+- **可视化依赖**: `npm run graph` 显示项目依赖关系
+- **影响分析**: `npm run affected:build` 只构建受影响的项目
+- **智能测试**: 只测试相关的项目
 
-#### **3. Path Mapping Standards**
-All backend services use consistent path mappings:
+#### **3. 统一的工具链**
+- **代码生成**: 使用Nx generators创建新项目
+- **一致的配置**: 统一的ESLint、Prettier、TypeScript配置
+- **插件生态**: 支持React、Next.js、NestJS等框架
+
+#### **4. 项目标签和约束**
 ```json
+// 项目标签示例
 {
-  "paths": {
-    "@/*": ["src/*"],
-    "@shared/*": ["../shared/src/*"]
-  }
+  "apps/web": ["scope:frontend", "type:app"],
+  "services/user-service": ["scope:backend", "type:service"],
+  "packages/shared": ["scope:shared", "type:lib"]
 }
 ```
 
-Frontend uses granular path mappings:
-```json
-{
-  "paths": {
-    "@/*": ["./src/*"],
-    "@/components/*": ["./src/components/*"],
-    "@/lib/*": ["./src/lib/*"],
-    "@/hooks/*": ["./src/hooks/*"]
-  }
-}
-```
+### 依赖关系规则
 
-#### **4. Dependency Management Rules**
-- **No cross-contamination**: Frontend must never include backend dependencies
-- **Shared dependencies**: Common packages like TypeScript, ESLint, Prettier managed at root
-- **Service-specific dependencies**: Each service manages its own NestJS, database, and business logic dependencies
-- **Version consistency**: All services use the same version of shared packages
-
-#### **5. Build and Test Coordination**
-- **Sequential builds**: Shared library builds first, then services
-- **Parallel testing**: Services can run tests in parallel once dependencies are built
-- **Workspace-aware commands**: All npm scripts properly target specific workspaces
-- **Type checking**: Root-level type checking validates all projects together
+| 项目类型 | 允许依赖 | 说明 |
+|---------|----------|------|
+| **apps/web** | `@imagine-creator/shared`, `@imagine-creator/ui` | 前端应用只能使用共享代码和UI组件 |
+| **apps/admin** | `@imagine-creator/shared`, `@imagine-creator/ui` | 管理后台同样只能使用前端相关包 |
+| **services/*/** | `@imagine-creator/shared`, `@imagine-creator/database`, `@imagine-creator/server-shared`, `@imagine-creator/config` | 微服务可以使用所有后端相关包 |
+| **packages/shared** | 无外部依赖 | 作为基础包，不依赖其他项目包 |
+| **packages/database** | `@imagine-creator/shared`, `@imagine-creator/config` | 数据库包可以使用共享类型和配置 |
+| **packages/server-shared** | `@imagine-creator/shared` | 服务端共享包可以使用基础共享包 |
 
 ### Microservices Structure
 The backend consists of multiple services, each running on a specific port (+10 offset from standard ports):
@@ -283,119 +354,181 @@ const nextJest = require('next/jest')
 
 ### Development Workflow
 
-#### **Monorepo Command Patterns**
-All development commands should be run from the root directory using workspace-aware npm scripts:
+#### **Nx-powered Command Patterns**
+所有开发命令现在使用Nx的强大功能，支持缓存、并行执行和智能依赖分析：
 
 ```bash
-# ✅ CORRECT: Use workspace-aware commands from root
-npm run dev                              # Start all services
-npm run dev --workspace=frontend        # Start frontend only
-npm run test --workspace=backend/user-service  # Test specific service
-npm run build --workspace=backend/shared       # Build shared library first
+# ✅ 推荐：使用Nx命令
+npm run dev                              # 启动核心服务 (api-gateway + user-service + web)
+npm run dev:web                          # 仅启动前端应用
+npm run dev:backend                      # 启动所有后端服务
+nx serve web                             # 直接使用Nx命令启动web应用
+nx run-many --target=build --all         # 构建所有项目
+nx run-many --target=test --projects=tag:service  # 测试所有服务
 
-# ❌ INCORRECT: Don't use cd commands
-cd frontend && npm run dev               # Breaks monorepo workflow
-cd backend/user-service && npm test     # Loses workspace context
+# ✅ 便捷：使用Makefile快捷命令
+make dev                                 # 启动开发环境
+make build                               # 构建所有项目
+make test                                # 运行所有测试
+make setup                               # 初始化开发环境
+
+# ❌ 旧命令（已废弃）
+cd frontend && npm run dev               # 不再适用
+npm run dev --workspace=frontend        # 已移除workspace概念
 ```
 
-#### **Dependency Installation Pattern**
+#### **智能缓存和增量操作**
+Nx提供智能缓存，大幅提升开发效率：
+
 ```bash
-# Install all workspace dependencies
-npm install                              # Installs all workspace dependencies
+# 增量构建 - 只构建受影响的项目
+npm run affected:build                   # 基于Git变更
+npm run affected:test                    # 智能测试
+npm run affected:lint                    # 智能代码检查
 
-# Add dependency to specific workspace
-npm install express --workspace=backend/user-service
-npm install @types/react --workspace=frontend
-
-# Add shared dependency at root
-npm install typescript --save-dev       # Available to all workspaces
+# 缓存管理
+nx reset                                 # 清除缓存
+nx show projects                         # 显示所有项目
+nx dep-graph                             # 显示依赖图
 ```
 
-#### **Build Order and Dependencies**
-The monorepo enforces proper build order through workspace dependencies:
+#### **项目间依赖管理**
+新的包管理方式更加清晰和类型安全：
 
-1. **Shared library** must build first (`backend/shared`)
-2. **Backend services** can build in parallel (depend on shared)
-3. **Frontend** builds independently
-4. **Type checking** runs across all projects simultaneously
+```typescript
+// ✅ 新的导入方式
+import { User, ApiResponse } from '@imagine-creator/shared';
+import { UserRepository } from '@imagine-creator/database';
+import { LoggingInterceptor } from '@imagine-creator/server-shared';
 
-#### **Path Resolution Rules**
-- **Backend services**: Use `@shared/*` for shared library imports
-- **Frontend**: Use `@/*` for internal paths, never import from backend
-- **Shared library**: Use `@/*` for internal paths only
-- **No relative imports** between different workspaces
+// ❌ 旧的导入方式（已废弃）
+import { User } from '../shared/src/entities/user.entity';
+import { ApiResponse } from '../../shared/src/interfaces';
+```
 
-#### **Common Anti-Patterns to Avoid**
-❌ **Don't**:
-- Use `cd` commands in scripts or development workflow
-- Install backend dependencies in frontend workspace
-- Use relative imports between workspaces (`../../../shared/src/`)
-- Run commands from individual service directories
-- Skip TypeScript strict mode for any workspace
-- Create circular dependencies between services
+#### **开发环境启动顺序**
+1. **基础设施服务**：`make dev-infra` 或 `npm run dev:services`
+2. **共享包构建**：`nx build shared` （如果需要）
+3. **后端服务**：`npm run dev:backend`
+4. **前端应用**：`npm run dev:web`
+5. **或者一键启动**：`make dev` 或 `npm run dev`
 
-✅ **Do**:
-- Use workspace-aware npm commands from root
-- Maintain clear separation between frontend and backend dependencies
-- Use path mappings for all imports (`@shared/*`, `@/*`)
-- Follow the established build order
-- Keep TypeScript strict mode enabled across all projects
-- Use the shared library for common utilities and types
+#### **测试策略**
+基于新的项目结构，测试策略更加明确：
 
-### Development Workflow
+```bash
+# 按层级测试
+npm run test:packages                    # 测试共享包
+npm run test:services                    # 测试微服务
+npm run test:web                         # 测试前端应用
 
-1. **Dependencies Installation**:
-   ```bash
-   npm run install:all  # Install all workspace dependencies
-   ```
+# 按受影响范围测试
+npm run affected:test                    # 只测试受影响的项目
 
-2. **Infrastructure services must be running before starting backend**:
-   ```bash
-   npm run dev:services  # Start Docker services first
-   npm run dev:backend   # Then start backend
-   ```
+# 按标签测试
+nx run-many --target=test --projects=tag:lib      # 测试所有库
+nx run-many --target=test --projects=tag:service  # 测试所有服务
+```
 
-3. **Frontend development**:
-   ```bash
-   npm run dev:frontend              # Start frontend (http://localhost:3010)
-   npm run dev:frontend -- --mock    # With mock data
-   ```
+#### **构建和部署**
+新的构建系统支持更高效的CI/CD流程：
 
-4. **Full development environment**:
-   ```bash
-   npm run dev  # Start all services (frontend + backend + infrastructure)
-   ```
+```bash
+# 智能构建
+npm run build                            # 构建所有项目
+npm run affected:build                   # 只构建受影响的项目
+npm run build:services                   # 构建所有服务
+npm run build:packages                   # 构建共享包
 
-5. **When modifying database schema**:
-   - Update entity files
-   - Generate migration: `npm run migration:generate`
-   - Run migration: `npm run db:migrate`
+# 容器化构建
+docker build -t imagine-creator-web -f apps/web/Dockerfile .
+docker build -t imagine-creator-user-service -f services/user-service/Dockerfile .
+```
+
+### Current Development Status
+
+✅ **Completed Migration to Nx Monorepo**:
+- Nx-powered workspace with intelligent caching and dependency analysis
+- Clean separation of apps, services, and packages
+- Unified build system with parallel execution
+- Smart affected project detection
+- Professional monorepo tooling
+
+✅ **Project Structure**:
+- **Apps layer**: Next.js web application ready for development
+- **Services layer**: 5 microservices with proper Nx configuration
+- **Packages layer**: Shared libraries with clear dependency boundaries
+- **Infrastructure**: Docker and Kubernetes ready deployment configs
+
+✅ **Development Ready**:
+- All existing tests preserved and migrated
+- TypeScript strict mode enabled across all projects
+- ESLint and Prettier configured consistently
+- Database migrations and entity definitions ready
+- Authentication and API infrastructure in place
+
+🔄 **Next Steps**:
+- UI component library development in `apps/ui/`
+- Admin dashboard development in `apps/admin/`
+- Service-to-service communication implementation
+- Image generation pipeline integration
+- Performance optimization with Nx caching
 
 ### Project Structure
 
 ```
 ImagineCreator/
-├── frontend/                    # Next.js 15.4 + React 19 application
-│   ├── src/
-│   └── package.json            # Frontend dependencies
-├── backend/                     # NestJS microservices
-│   ├── api-gateway/            # Port 8090 - Central routing
-│   ├── user-service/           # Port 8091 - User management
-│   ├── ai-agent-service/       # Port 8092 - AI orchestration
-│   ├── template-service/       # Port 8093 - Template management
-│   ├── generation-service/     # Port 8094 - Image generation
-│   └── shared/                 # Common interfaces and utilities
-├── infrastructure/             # Docker services
-│   └── docker/
-└── package.json               # Workspace configuration
+├── apps/                           # 应用层
+│   ├── web/                        # Next.js 15.4 + React 19 前端应用
+│   │   ├── src/
+│   │   │   ├── app/                # Next.js App Router
+│   │   │   ├── components/         # React组件
+│   │   │   ├── lib/                # 工具库
+│   │   │   └── store/              # Zustand状态管理
+│   │   ├── __tests__/              # 测试文件
+│   │   ├── package.json            # 前端依赖
+│   │   └── project.json            # Nx项目配置
+│   ├── admin/                      # 管理后台应用 (待创建)
+│   └── ui/                         # UI组件库 (待创建)
+├── services/                       # 微服务层
+│   ├── api-gateway/               # Port 8090 - API网关
+│   ├── user-service/              # Port 8091 - 用户管理
+│   ├── ai-agent-service/          # Port 8092 - AI编排
+│   ├── template-service/          # Port 8093 - 模板管理
+│   └── generation-service/        # Port 8094 - 图像生成
+├── packages/                      # 共享包
+│   ├── shared/                    # 前后端共享代码
+│   ├── database/                  # 数据库相关
+│   ├── server-shared/             # 服务端共享代码
+│   └── config/                    # 配置管理
+├── infrastructure/                # 基础设施
+│   ├── docker/                    # Docker配置
+│   ├── k8s/                       # Kubernetes配置
+│   └── monitoring/                # 监控配置
+├── tools/                         # 构建工具
+├── docs/                          # 文档
+├── nx.json                        # Nx配置
+├── tsconfig.base.json            # TypeScript配置
+└── Makefile                      # 便捷命令
 ```
 
 ### Debugging Tips
 
-- Backend services log to `backend/logs/`
-- Use `DEBUG=*` environment variable for verbose logging
-- Frontend uses React DevTools and Redux DevTools
-- Check service health at `http://localhost:{service-port}/health`
+- **日志位置**: 各服务日志保存在 `services/*/logs/` 目录
+- **详细日志**: 使用 `DEBUG=*` 环境变量启用详细日志
+- **前端调试**: 使用 React DevTools 和 Redux DevTools
+- **服务健康检查**: 访问 `http://localhost:{service-port}/health`
+- **依赖图调试**: 使用 `npm run graph` 查看项目依赖关系
+- **缓存问题**: 使用 `nx reset` 清除Nx缓存
+- **构建问题**: 使用 `nx run-many --target=build --verbose` 查看详细构建信息
+
+### Nx-specific Debugging
+
+- **项目信息**: `nx show projects` 显示所有项目
+- **项目详情**: `nx show project <project-name>` 显示特定项目信息
+- **依赖分析**: `nx dep-graph` 显示交互式依赖图
+- **受影响分析**: `nx affected:dep-graph` 显示受Git变更影响的项目
+- **缓存状态**: `nx daemon --help` 查看Nx daemon状态
 
 ### Common Pitfalls to Avoid
 

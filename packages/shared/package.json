@@ -1,0 +1,18 @@
+{
+  "name": "@imagine-creator/shared",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "nx build shared",
+    "test": "nx test shared",
+    "lint": "nx lint shared"
+  },
+  "dependencies": {
+    "zod": "^4.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.14",
+    "typescript": "^5.8.3"
+  }
+}
