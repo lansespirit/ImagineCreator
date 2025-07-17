@@ -30,7 +30,7 @@ async function bootstrap(): Promise<void> {
 
   // Enhanced CORS configuration
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
       // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin) {
         return callback(null, true);

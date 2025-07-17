@@ -62,6 +62,81 @@ npm run db:reset
 
 ## Architecture Overview
 
+### Monorepo Structure
+ImagineCreator follows a **monorepo** architecture pattern with npm workspaces for optimal code organization and dependency management:
+
+```
+ImagineCreator/
+├── package.json                    # Root workspace configuration
+├── tsconfig.json                   # Base TypeScript configuration
+├── eslint.config.js                # Root ESLint configuration
+├── .prettierrc.json                # Prettier formatting rules
+├── frontend/                       # Next.js 15.4 frontend workspace
+│   ├── package.json               # Frontend-specific dependencies
+│   ├── tsconfig.json              # Frontend TypeScript config
+│   └── src/
+├── backend/                        # Backend services workspace
+│   ├── shared/                     # Common shared utilities
+│   │   ├── package.json           # Shared package configuration
+│   │   └── src/
+│   ├── api-gateway/               # API Gateway service (port 8090)
+│   ├── user-service/              # User management (port 8091)
+│   ├── ai-agent-service/          # AI orchestration (port 8092)
+│   ├── template-service/          # Template management (port 8093)
+│   └── generation-service/        # Image generation (port 8094)
+└── infrastructure/                 # Docker and deployment configs
+    └── docker/
+```
+
+### Monorepo Best Practices
+
+#### **1. Workspace Configuration**
+- **Root package.json** defines all workspaces via `"workspaces": ["frontend", "backend/*"]`
+- **Centralized script management** - all main commands run from root using `npm run <script> --workspace=<workspace>`
+- **Shared dependencies** managed at root level where possible
+- **Individual dependencies** managed per workspace for service-specific needs
+
+#### **2. TypeScript Project References**
+- **Root tsconfig.json** provides base configuration for all projects
+- **Project references** enable incremental compilation and cross-project type checking
+- **Shared library access** via `@shared/*` path mapping across all backend services
+- **Strict mode enabled** consistently across all TypeScript projects
+
+#### **3. Path Mapping Standards**
+All backend services use consistent path mappings:
+```json
+{
+  "paths": {
+    "@/*": ["src/*"],
+    "@shared/*": ["../shared/src/*"]
+  }
+}
+```
+
+Frontend uses granular path mappings:
+```json
+{
+  "paths": {
+    "@/*": ["./src/*"],
+    "@/components/*": ["./src/components/*"],
+    "@/lib/*": ["./src/lib/*"],
+    "@/hooks/*": ["./src/hooks/*"]
+  }
+}
+```
+
+#### **4. Dependency Management Rules**
+- **No cross-contamination**: Frontend must never include backend dependencies
+- **Shared dependencies**: Common packages like TypeScript, ESLint, Prettier managed at root
+- **Service-specific dependencies**: Each service manages its own NestJS, database, and business logic dependencies
+- **Version consistency**: All services use the same version of shared packages
+
+#### **5. Build and Test Coordination**
+- **Sequential builds**: Shared library builds first, then services
+- **Parallel testing**: Services can run tests in parallel once dependencies are built
+- **Workspace-aware commands**: All npm scripts properly target specific workspaces
+- **Type checking**: Root-level type checking validates all projects together
+
 ### Microservices Structure
 The backend consists of multiple services, each running on a specific port (+10 offset from standard ports):
 
@@ -208,6 +283,67 @@ const nextJest = require('next/jest')
 
 ### Development Workflow
 
+#### **Monorepo Command Patterns**
+All development commands should be run from the root directory using workspace-aware npm scripts:
+
+```bash
+# ✅ CORRECT: Use workspace-aware commands from root
+npm run dev                              # Start all services
+npm run dev --workspace=frontend        # Start frontend only
+npm run test --workspace=backend/user-service  # Test specific service
+npm run build --workspace=backend/shared       # Build shared library first
+
+# ❌ INCORRECT: Don't use cd commands
+cd frontend && npm run dev               # Breaks monorepo workflow
+cd backend/user-service && npm test     # Loses workspace context
+```
+
+#### **Dependency Installation Pattern**
+```bash
+# Install all workspace dependencies
+npm install                              # Installs all workspace dependencies
+
+# Add dependency to specific workspace
+npm install express --workspace=backend/user-service
+npm install @types/react --workspace=frontend
+
+# Add shared dependency at root
+npm install typescript --save-dev       # Available to all workspaces
+```
+
+#### **Build Order and Dependencies**
+The monorepo enforces proper build order through workspace dependencies:
+
+1. **Shared library** must build first (`backend/shared`)
+2. **Backend services** can build in parallel (depend on shared)
+3. **Frontend** builds independently
+4. **Type checking** runs across all projects simultaneously
+
+#### **Path Resolution Rules**
+- **Backend services**: Use `@shared/*` for shared library imports
+- **Frontend**: Use `@/*` for internal paths, never import from backend
+- **Shared library**: Use `@/*` for internal paths only
+- **No relative imports** between different workspaces
+
+#### **Common Anti-Patterns to Avoid**
+❌ **Don't**:
+- Use `cd` commands in scripts or development workflow
+- Install backend dependencies in frontend workspace
+- Use relative imports between workspaces (`../../../shared/src/`)
+- Run commands from individual service directories
+- Skip TypeScript strict mode for any workspace
+- Create circular dependencies between services
+
+✅ **Do**:
+- Use workspace-aware npm commands from root
+- Maintain clear separation between frontend and backend dependencies
+- Use path mappings for all imports (`@shared/*`, `@/*`)
+- Follow the established build order
+- Keep TypeScript strict mode enabled across all projects
+- Use the shared library for common utilities and types
+
+### Development Workflow
+
 1. **Dependencies Installation**:
    ```bash
    npm run install:all  # Install all workspace dependencies
@@ -260,6 +396,71 @@ ImagineCreator/
 - Use `DEBUG=*` environment variable for verbose logging
 - Frontend uses React DevTools and Redux DevTools
 - Check service health at `http://localhost:{service-port}/health`
+
+### Common Pitfalls to Avoid
+
+#### **1. Monorepo-Specific Issues**
+- **Broken workspace paths**: Always use workspace-aware commands from root directory
+- **Dependency conflicts**: Never install backend dependencies in frontend workspace
+- **Build order violations**: Ensure shared library builds before dependent services
+- **Path mapping errors**: Use `@shared/*` for shared imports, `@/*` for internal paths
+- **TypeScript configuration drift**: Keep all tsconfig.json files consistent with root base config
+
+#### **2. Service Dependencies Issues**
+- **Port Configuration**: Don't use standard ports - all services use +10 offset
+- **Service Dependencies**: Ensure Docker services are running before starting backend
+- **Cross-service imports**: Use shared library instead of direct service-to-service imports
+- **Environment variables**: All config via `.env` files, never hardcode values
+- **Database migrations**: Run migrations before starting services that depend on DB schema
+
+#### **3. Development Workflow Issues**
+- **Workspace context loss**: Always run commands from root using `--workspace=` flag
+- **Dependency installation**: Run `npm install` from root to install all workspace dependencies
+- **Type checking**: Use `npm run type-check` to validate all projects together
+- **Code quality**: Don't commit without running linting and formatting from root
+- **ES Modules**: Frontend uses ES modules (`"type": "module"` in package.json)
+
+#### **4. Build and Deployment Issues**
+- **Build order**: Shared library must build first, then services can build in parallel
+- **Output directories**: Each workspace has its own `dist/` directory
+- **Asset handling**: Frontend assets and backend APIs are separate build outputs
+- **Docker builds**: Use multi-stage builds that respect monorepo structure
+- **Environment separation**: Different config for dev/test/prod environments
+
+### Monorepo Troubleshooting Guide
+
+#### **Common Error Patterns and Solutions**
+
+**Error**: `Module not found: Can't resolve '@shared/...'`
+**Solution**: 
+1. Check that `@shared/*` path mapping exists in tsconfig.json
+2. Ensure shared library is built: `npm run build --workspace=backend/shared`
+3. Verify imports use correct path: `import { User } from '@shared/entities/user.entity';`
+
+**Error**: `Command failed: npm run dev --workspace=...`
+**Solution**:
+1. Run `npm install` from root to install all workspace dependencies
+2. Check that workspace name matches package.json "name" field
+3. Verify script exists in target workspace's package.json
+
+**Error**: `TypeScript compilation errors in strict mode`
+**Solution**:
+1. Never disable strict mode - fix the underlying type issues
+2. Use definite assignment assertions (`!`) for framework-initialized properties
+3. Use conditional spreading for optional properties: `...(prop && { prop })`
+4. Ensure all function parameters and return values have explicit types
+
+**Error**: `Cannot find module 'backend/shared'`
+**Solution**:
+1. Don't use direct filesystem imports between workspaces
+2. Use the published shared package: `"@imagine-creator/shared": "file:../shared"`
+3. Import via path mapping: `import { Entity } from '@shared/entities/entity';`
+
+**Error**: `ENOENT: no such file or directory, open 'dist/...'`
+**Solution**:
+1. Build dependencies in correct order: shared library first
+2. Run `npm run build --workspace=backend/shared` before building services
+3. Check that output directory matches tsconfig.json "outDir" setting
 
 ### Common Pitfalls to Avoid
 

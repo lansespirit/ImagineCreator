@@ -1,8 +1,9 @@
 {
-  "name": "shared",
+  "name": "@imagine-creator/shared",
   "version": "1.0.0",
   "description": "Shared libraries and utilities for ImagineCreator backend services",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
     "format": "prettier --write \"src/**/*.ts\"",
@@ -27,24 +28,9 @@
     "pg": "^8.16.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "typeorm": "^0.3.25"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "typeorm": "^0.3.25",
+    "bcrypt": "^6.0.0",
+    "@types/bcrypt": "^5.0.2"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.7",

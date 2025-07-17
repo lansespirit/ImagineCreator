@@ -25,7 +25,7 @@ import {
   AuthResponseDto,
   UserResponseDto,
   UserRole,
-} from '@shared/index';
+} from '@imagine-creator/shared';
 
 @Controller('users')
 export class UserController {

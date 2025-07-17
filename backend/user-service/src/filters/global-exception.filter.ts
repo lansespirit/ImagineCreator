@@ -38,8 +38,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
       if (typeof errorResponse === 'object' && errorResponse !== null) {
         const errorObj = errorResponse as Record<string, unknown>;
-        message = (errorObj.message as string | string[]) ?? exception.message;
-        error = (errorObj.error as string) ?? exception.name;
+        message = (errorObj['message'] as string | string[]) ?? exception.message;
+        error = (errorObj['error'] as string) ?? exception.name;
       } else {
         message = errorResponse as string;
         error = exception.name;

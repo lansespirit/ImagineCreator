@@ -1,5 +1,5 @@
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
-import { CreateUserDto, LoginDto, UpdateUserDto } from '@shared/index';
+import { CreateUserDto, LoginDto, UpdateUserDto } from '@imagine-creator/shared';
 
 export class CreateUserDtoValidation implements CreateUserDto {
   @IsEmail()

@@ -7,12 +7,21 @@ import { UserController } from './user.controller';
 import { UserService } from './user.service';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { User } from '@shared/index';
+import { 
+  User, 
+  Category, 
+  PromptTemplate, 
+  PromptEmbedding, 
+  GenerationTask, 
+  GeneratedImage, 
+  UserSession 
+} from '@imagine-creator/shared';
 import {
   AppConfig,
   appConfigFactory,
   configValidationSchema,
 } from './config/app.config';
+import databaseConfig from './config/database.config';
 import { CustomLoggerService } from './loggers/logger.config';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { HealthController } from './controllers/health.controller';
@@ -21,7 +30,7 @@ import { HealthController } from './controllers/health.controller';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfigFactory],
+      load: [appConfigFactory, databaseConfig],
       validationSchema: configValidationSchema,
       validationOptions: {
         allowUnknown: true,
@@ -30,29 +39,17 @@ import { HealthController } from './controllers/health.controller';
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService<AppConfig>) => {
-        const dbConfig = configService.get('database', { infer: true })!;
-        return {
-          type: 'postgres' as const,
-          host: dbConfig.host,
-          port: dbConfig.port,
-          username: dbConfig.username,
-          password: dbConfig.password,
-          database: dbConfig.database,
-          entities: [User],
-          synchronize: dbConfig.synchronize,
-          logging: dbConfig.logging,
-          // Connection pool configuration
-          extra: {
-            max: 20,
-            min: 5,
-            acquire: 30000,
-            idle: 10000,
-          },
-        };
-      },
+      useFactory: (configService: ConfigService) => configService.get('database')!,
     }),
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([
+      User,
+      Category,
+      PromptTemplate,
+      PromptEmbedding,
+      GenerationTask,
+      GeneratedImage,
+      UserSession,
+    ]),
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],

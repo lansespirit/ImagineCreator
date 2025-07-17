@@ -16,7 +16,7 @@ import {
   UserNotFoundException,
   UserResponseDto,
   UserStatus,
-} from '@shared/index';
+} from '@imagine-creator/shared';
 import { AppConfig } from './config/app.config';
 
 @Injectable()

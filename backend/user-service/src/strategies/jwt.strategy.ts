@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UserService } from '../user.service';
-import { JwtPayload, UnauthorizedException, UserResponseDto } from '@shared/index';
+import { JwtPayload, UnauthorizedException, UserResponseDto } from '@imagine-creator/shared';
 import { AppConfig } from '../config/app.config';
 
 @Injectable()
