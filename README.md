@@ -8,14 +8,25 @@
 ## Project Overview
 ImagineCreator is an AI-powered intelligent image creation service platform built with **Nx monorepo** architecture. Through the collaboration of multiple specialized AI Agents, it provides users with a one-stop solution for image creation from requirement analysis to final delivery.
 
+### Key Features
+- **🤖 AI-Powered Image Generation**: Advanced AI agents for intelligent image creation
+- **📊 Real-Time Analytics**: Comprehensive metrics tracking and performance monitoring
+- **🔄 Live Updates**: Real-time dashboard updates via WebSocket connections
+- **📈 Data Export**: Multi-format export capabilities (JSON, CSV, Excel)
+- **🎨 Template Management**: Pre-built templates for rapid image creation
+- **👥 User Management**: Complete authentication and authorization system
+
 ## Technology Stack
 - **Monorepo**: Nx 21.2.4 (intelligent caching, incremental builds, dependency graph analysis)
 - **Frontend**: Next.js 15.4, React 19, TypeScript 5.8, TailwindCSS 4.1
+- **UI Components**: Recharts 2.14, Lucide Icons, Radix UI primitives
+- **Real-time**: Socket.IO 4.8 (WebSocket communication)
 - **Backend**: Node.js 22 LTS, NestJS 11, TypeScript 5.8
 - **Database**: PostgreSQL 17 + pgvector 0.8, Redis 8
+- **Data Export**: XLSX.js, CSV generation, JSON serialization
 - **Message Queue**: Apache Kafka 4.0 (KRaft mode)
 - **Deployment**: Docker, Kubernetes
-- **Monitoring**: Prometheus, Grafana
+- **Monitoring**: Prometheus, Grafana, Custom metrics dashboard
 
 ## Project Structure
 ```
@@ -181,6 +192,46 @@ npm run docker:build
 npm run deploy
 ```
 
+## Metrics System
+
+### Overview
+ImagineCreator features a comprehensive metrics tracking and analytics system that provides real-time insights into user behavior, system performance, and application usage patterns.
+
+### Metric Types
+- **📊 Usage Metrics**: Track user interactions, feature usage, and content generation
+- **⚡ Performance Metrics**: Monitor API response times, database query performance, and system latency
+- **👥 User Activity Metrics**: Analyze user sessions, page views, and engagement patterns
+- **🔧 System Metrics**: Monitor CPU usage, memory consumption, and infrastructure health
+
+### Key Capabilities
+- **Real-time Dashboard**: Live metrics visualization with WebSocket-powered updates
+- **Data Export**: Export metrics in multiple formats (JSON, CSV, Excel)
+- **Custom Aggregations**: Flexible time-based aggregations (hourly, daily, weekly, monthly, yearly)
+- **Advanced Filtering**: Filter metrics by user, type, category, date range, and custom criteria
+- **Event-Driven Architecture**: Automatic metric collection with event emission for real-time updates
+
+### API Endpoints
+```
+POST /api/v1/metrics/usage           # Record usage metrics
+POST /api/v1/metrics/performance     # Record performance metrics  
+POST /api/v1/metrics/activity        # Record user activity metrics
+POST /api/v1/metrics/system          # Record system metrics
+GET  /api/v1/metrics/query           # Query metrics with filters
+GET  /api/v1/metrics/aggregated      # Get aggregated metrics
+GET  /api/v1/metrics/summary/:userId # Get user metrics summary
+GET  /api/v1/metrics/export          # Export metrics data
+```
+
+### WebSocket Integration
+- **Real-time Updates**: Live metric updates via Socket.IO connections
+- **Dashboard Streaming**: Automatic dashboard refresh with new data
+- **Event Notifications**: Real-time alerts for system thresholds and anomalies
+
+### Data Retention
+- **Configurable Retention**: Automated cleanup of old metrics data
+- **Performance Optimization**: Efficient PostgreSQL indexing for fast queries
+- **Scalable Storage**: Designed to handle high-volume metric ingestion
+
 ## Nx Monorepo Advantages
 
 - **🚀 Smart Caching**: Avoid redundant builds, improve development efficiency
@@ -218,6 +269,165 @@ nx reset
 # View build details
 nx run-many --target=build --verbose
 ```
+
+## 🔧 Troubleshooting Guide
+
+### Common Nx Executor Configuration Errors
+
+**❌ Error**: `Unable to resolve @nx/nest:serve` or `@nx/nest:build`
+```bash
+# Problem: @nx/nest only provides generators, not executors
+# Solution: Use @nx/js executors for NestJS services
+
+# Check what @nx/nest actually provides
+nx list @nx/nest  # Only shows generators
+
+# Correct configuration in project.json
+{
+  "build": { "executor": "@nx/js:tsc" },
+  "serve": { "executor": "@nx/js:node" }
+}
+```
+
+**❌ Error**: `Unable to resolve @nx/next:serve`
+```bash
+# Problem: Incorrect executor name
+# Solution: Use @nx/next:server
+
+# Check available Next.js executors
+nx list @nx/next
+
+# Correct configuration
+{
+  "serve": { "executor": "@nx/next:server" }
+}
+```
+
+**❌ Error**: `Cannot find executor 'serve' in executors.json`
+```bash
+# Problem: Executor doesn't exist in the specified package
+# Solution: Verify executor availability and use correct package
+
+# Debugging steps:
+1. nx list @nx/<package>  # Check what's available
+2. Update project.json with correct executor
+3. Test: nx serve <project-name>
+```
+
+### Development Environment Issues
+
+**❌ Error**: `ENOENT: no such file or directory, open 'tsconfig.app.json'`
+```bash
+# Problem: Missing or incorrect TypeScript configuration file
+# Solution: Use existing tsconfig.json files
+
+# Check what files exist
+ls services/*/tsconfig*
+
+# Update project.json to use correct file:
+{
+  "options": {
+    "tsConfig": "services/user-service/tsconfig.json"  # Not tsconfig.app.json
+  }
+}
+```
+
+**❌ Error**: `Command failed: npm run dev`
+```bash
+# Problem: Dependency or configuration issues
+# Solution: Step-by-step recovery
+
+# 1. Clean install
+rm -rf node_modules package-lock.json
+npm install
+
+# 2. Reset Nx cache
+nx reset
+
+# 3. Validate configuration
+npm run type-check
+npm run lint
+
+# 4. Test individual projects
+nx serve web
+nx serve user-service
+```
+
+**❌ Error**: Services fail to start with port conflicts
+```bash
+# Problem: Port already in use
+# Solution: Check port availability and configuration
+
+# Check if ports are in use
+lsof -i :3010  # Web app
+lsof -i :8090  # API Gateway
+lsof -i :8091  # User Service
+
+# Kill processes if needed
+kill $(lsof -t -i:3010)
+
+# Verify port configuration in project.json
+# ImagineCreator uses +10 offset: 8090, 8091, 8092, etc.
+```
+
+### Quick Recovery Procedures
+
+**🚨 When `npm run dev` fails:**
+```bash
+# Emergency checklist:
+1. nx reset                     # Clear cache
+2. npm run type-check          # Verify TypeScript
+3. nx list @nx/js @nx/next     # Verify executors exist
+4. npm run lint               # Check code quality
+5. nx dep-graph               # Verify dependencies
+6. npm run dev                # Retry
+```
+
+**🔍 Nx Configuration Validation:**
+```bash
+# Validate all project configurations
+nx format:check               # Check formatting
+nx affected:lint              # Lint affected projects
+nx affected:test              # Test affected projects
+nx affected:build             # Build affected projects
+```
+
+**📋 Pre-Commit Validation Checklist:**
+- [ ] `npm run type-check` passes
+- [ ] `npm run lint` passes
+- [ ] `npm run test` passes
+- [ ] `npm run build` succeeds
+- [ ] `npm run dev` starts without errors
+- [ ] All project.json files use correct executors
+
+### Common Configuration Mistakes
+
+**❌ DON'T**: Use non-existent executors
+```json
+{
+  "executor": "@nx/nest:serve",    // ❌ Doesn't exist
+  "executor": "@nx/nest:build",    // ❌ Doesn't exist
+  "executor": "@nx/next:serve"     // ❌ Should be @nx/next:server
+}
+```
+
+**✅ DO**: Use correct executor mappings
+```json
+{
+  "build": { "executor": "@nx/js:tsc" },        // ✅ For NestJS/TS
+  "serve": { "executor": "@nx/js:node" },       // ✅ For NestJS/TS
+  "serve": { "executor": "@nx/next:server" }    // ✅ For Next.js
+}
+```
+
+### Getting Help
+
+If you encounter persistent issues:
+
+1. **Check Nx documentation**: [nx.dev](https://nx.dev)
+2. **Verify package versions**: Ensure compatible Nx plugin versions
+3. **Consult CLAUDE.md**: Project-specific Nx standards and patterns
+4. **Create issue**: Document the error and steps to reproduce
 
 ## Contributing Guidelines
 1. Fork the project

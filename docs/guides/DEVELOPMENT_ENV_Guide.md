@@ -222,6 +222,110 @@ nx daemon
 nx daemon --stop
 ```
 
+## 指标系统开发配置
+
+### 1. 指标系统概述
+新实现的指标系统提供全面的分析和监控功能，包括：
+- **使用指标**: 跟踪用户交互和功能使用情况
+- **性能指标**: 监控API响应时间和系统性能
+- **用户活动指标**: 分析用户行为和会话数据
+- **系统指标**: 监控CPU、内存等系统级指标
+
+### 2. 指标系统依赖安装
+```bash
+# 在user-service目录中安装指标系统依赖
+cd services/user-service
+npm install @nestjs/event-emitter@^3.0.1 socket.io@^4.8.1 xlsx@^0.18.5 --save
+npm install @types/socket.io@^3.0.1 @types/xlsx@^0.0.35 --save-dev
+```
+
+### 3. 指标数据库配置
+```bash
+# 运行指标系统相关的数据库迁移
+npm run db:migrate
+
+# 检查指标相关的数据表
+psql -h localhost -p 5442 -U imagine_user -d imagine_creator -c "\\dt *metric*"
+```
+
+### 4. 指标系统测试
+```bash
+# 运行指标系统单元测试
+cd services/user-service
+npm run test -- --testPathPattern=metrics
+
+# 运行指标系统集成测试
+npm run test:e2e -- --testPathPattern=metrics
+
+# 运行指标系统测试覆盖率
+npm run test:cov -- --testPathPattern=metrics
+```
+
+### 5. WebSocket连接测试
+```bash
+# 启动用户服务
+nx serve user-service
+
+# 在另一个终端测试WebSocket连接
+curl -X POST http://localhost:8091/api/metrics/usage \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"category": "test", "action": "test_action", "value": 1}'
+```
+
+### 6. 指标系统API测试
+```bash
+# 测试记录使用指标
+curl -X POST http://localhost:8091/api/metrics/usage \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"category": "image_generation", "action": "generate_image", "value": 1}'
+
+# 测试查询指标
+curl "http://localhost:8091/api/metrics/query?startDate=2024-01-01T00:00:00Z&endDate=2024-12-31T23:59:59Z&limit=10" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# 测试导出指标
+curl "http://localhost:8091/api/metrics/export?format=csv&startDate=2024-01-01T00:00:00Z&endDate=2024-12-31T23:59:59Z" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -o metrics-export.csv
+```
+
+### 7. 前端指标组件开发
+```bash
+# 启动前端开发服务器
+nx serve web
+
+# 测试指标仪表板组件
+# 访问 http://localhost:3010/dashboard/metrics
+```
+
+### 8. 指标系统调试
+```bash
+# 查看指标服务日志
+# 启动user-service时会显示指标相关的日志输出
+
+# 检查数据库中的指标数据
+psql -h localhost -p 5442 -U imagine_user -d imagine_creator -c "SELECT * FROM user_metrics ORDER BY timestamp DESC LIMIT 10;"
+
+# 检查WebSocket连接
+# 在浏览器控制台中检查Socket.IO连接状态
+```
+
+### 9. 指标系统故障排除
+```bash
+# 如果指标记录失败，检查数据库连接
+npm run db:migrate
+npm run db:seed
+
+# 如果WebSocket连接失败，检查端口配置
+lsof -i :8091
+
+# 如果测试失败，重新安装依赖
+rm -rf node_modules package-lock.json
+npm install --legacy-peer-deps
+```
+
 ## 数据库配置
 
 ### 1. 数据库迁移
