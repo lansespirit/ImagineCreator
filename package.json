@@ -1,7 +1,7 @@
 {
   "name": "imagine-creator",
   "version": "1.0.0",
-  "description": "AI驱动的智能图像创作平台",
+  "description": "AI-powered intelligent image creation platform",
   "main": "index.js",
   "scripts": {
     "dev": "nx run-many --target=serve --projects=api-gateway,user-service,web --parallel",
@@ -57,10 +57,14 @@
     "@nx/react": "^21.2.4",
     "@nx/webpack": "^21.2.4",
     "@nx/workspace": "^21.2.4",
+    "@types/jest": "^30.0.0",
     "concurrently": "^9.1.0",
     "eslint": "^9.17.0",
+    "jest": "^30.0.4",
+    "jest-environment-jsdom": "^30.0.4",
     "nx": "^21.2.4",
     "prettier": "^3.4.2",
+    "ts-jest": "^29.4.0",
     "typescript": "^5.8.3"
   },
   "engines": {
@@ -69,5 +73,8 @@
   },
   "nx": {
     "includedScripts": []
+  },
+  "dependencies": {
+    "nestjs-i18n": "^10.5.1"
   }
 }

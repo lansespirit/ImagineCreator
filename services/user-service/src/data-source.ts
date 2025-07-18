@@ -7,7 +7,7 @@ import {
   GenerationTask, 
   GeneratedImage, 
   UserSession
-} from '@imagine-creator/shared';
+} from '@imagine-creator/database';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',

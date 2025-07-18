@@ -1,6 +1,5 @@
-// 共享类型定义
-export type ServiceStatus = 'healthy' | 'unhealthy' | 'degraded';
+// Export enums and types
+export * from './enums';
 
-export type ImageFormat = 'png' | 'jpeg' | 'webp';
-
-export type GenerationStatus = 'pending' | 'processing' | 'completed' | 'failed';
+// Legacy exports for backward compatibility
+export type { ServiceStatus, ImageFormat, GenerationStatus } from './enums';

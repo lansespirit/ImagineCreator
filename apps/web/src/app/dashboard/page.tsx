@@ -7,49 +7,49 @@ export default function DashboardPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold">控制台</h1>
-            <p className="text-gray-600 mt-2">欢迎使用 ImagineCreator</p>
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <p className="text-gray-600 mt-2">Welcome to ImagineCreator</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>图像生成</CardTitle>
+                <CardTitle>Image Generation</CardTitle>
                 <CardDescription>
-                  使用AI生成精美图像
+                  Generate beautiful images using AI
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-gray-600">
-                  即将推出...
+                  Coming soon...
                 </p>
               </CardContent>
             </Card>
             
             <Card>
               <CardHeader>
-                <CardTitle>模板库</CardTitle>
+                <CardTitle>Template Library</CardTitle>
                 <CardDescription>
-                  浏览和管理创作模板
+                  Browse and manage creation templates
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-gray-600">
-                  即将推出...
+                  Coming soon...
                 </p>
               </CardContent>
             </Card>
             
             <Card>
               <CardHeader>
-                <CardTitle>我的作品</CardTitle>
+                <CardTitle>My Works</CardTitle>
                 <CardDescription>
-                  查看您的创作历史
+                  View your creation history
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-gray-600">
-                  即将推出...
+                  Coming soon...
                 </p>
               </CardContent>
             </Card>

@@ -11,7 +11,7 @@ import {
   UserResponseDto,
   UserRole,
   UserStatus,
-} from '@shared/index';
+} from '@imagine-creator/shared';
 
 describe('UserController', () => {
   let controller: UserController;

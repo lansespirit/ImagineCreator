@@ -1,4 +1,4 @@
-import { LoggingMiddleware } from '../../src/middleware/logging.middleware';
+import { LoggingMiddleware } from '../../../src/middleware/logging.middleware';
 import { Request, Response, NextFunction } from 'express';
 import { Logger } from '@nestjs/common';
 
@@ -44,8 +44,8 @@ describe('LoggingMiddleware', () => {
       expect(loggerSpy).toHaveBeenCalledWith(
         expect.stringMatching(/\[.+\] GET \/api\/test - 127\.0\.0\.1 - unknown - Auth: none/)
       );
-      expect(mockRequest.headers['x-request-id']).toBeDefined();
-      expect(typeof mockRequest.headers['x-request-id']).toBe('string');
+      expect(mockRequest.headers!['x-request-id']).toBeDefined();
+      expect(typeof mockRequest.headers!['x-request-id']).toBe('string');
       expect(mockNext).toHaveBeenCalledTimes(1);
     });
 
@@ -197,7 +197,7 @@ describe('LoggingMiddleware', () => {
 
     it('should handle missing IP address', () => {
       // Arrange
-      mockRequest.ip = undefined;
+      (mockRequest as any).ip = undefined;
 
       // Act
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);

@@ -2,14 +2,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { BadGatewayException } from '@nestjs/common';
-import { ProxyService } from '../../src/services/proxy.service';
+import { ProxyService } from '../../../src/services/proxy.service';
 import { of, throwError } from 'rxjs';
-import { AxiosResponse, AxiosError } from 'axios';
+import { AxiosResponse } from 'axios';
 
 describe('ProxyService', () => {
   let service: ProxyService;
   let httpService: HttpService;
-  let configService: ConfigService;
 
   const mockServices = [
     {
@@ -35,7 +34,7 @@ describe('ProxyService', () => {
     },
   ];
 
-  const mockRequest = {
+  const mockRequest: any = {
     method: 'GET',
     path: '/users/profile',
     headers: {
@@ -45,7 +44,7 @@ describe('ProxyService', () => {
     },
     query: { limit: '10' },
     body: {},
-    get: jest.fn((header: string) => {
+    get: jest.fn((header: string): string | undefined => {
       if (header === 'host') return 'localhost:8090';
       return mockRequest.headers[header.toLowerCase()];
     }),
@@ -84,7 +83,6 @@ describe('ProxyService', () => {
 
     service = module.get<ProxyService>(ProxyService);
     httpService = module.get<HttpService>(HttpService);
-    configService = module.get<ConfigService>(ConfigService);
   });
 
   afterEach(() => {
@@ -312,7 +310,7 @@ describe('ProxyService', () => {
   describe('buildHeaders', () => {
     it('should forward common headers', () => {
       // Arrange
-      const request = {
+      const request: any = {
         headers: {
           'authorization': 'Bearer token',
           'content-type': 'application/json',
@@ -361,7 +359,7 @@ describe('ProxyService', () => {
     it('should return health status for all services', async () => {
       // Arrange
       const healthyResponse = { status: 'ok' };
-      jest.spyOn(httpService, 'get').mockImplementation((url: string) => {
+      jest.spyOn(httpService, 'get').mockImplementation(() => {
         return of({
           data: healthyResponse,
           status: 200,

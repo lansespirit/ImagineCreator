@@ -10,13 +10,13 @@ import {
   JwtPayload,
   LoginDto,
   UpdateUserDto,
-  User,
   UserAlreadyExistsException,
   UserNotActiveException,
   UserNotFoundException,
   UserResponseDto,
   UserStatus,
 } from '@imagine-creator/shared';
+import { User } from '@imagine-creator/database';
 import { AppConfig } from './config/app.config';
 
 @Injectable()

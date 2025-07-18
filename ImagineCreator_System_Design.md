@@ -1,31 +1,31 @@
-# ImagineCreator 系统设计文档
+# ImagineCreator System Design Document
 
-## 1. 概述
+## 1. Overview
 
-### 1.1 文档目的
-本文档详细描述ImagineCreator平台的系统架构设计、技术选型、核心模块实现、数据流设计、部署方案等技术细节，为开发团队提供实施指导。
+### 1.1 Document Purpose
+This document provides detailed descriptions of the ImagineCreator platform's system architecture design, technology selection, core module implementation, data flow design, deployment solutions, and other technical details to provide implementation guidance for the development team.
 
-### 1.2 设计原则
-- **高可用性**: 系统可用性达到99.9%以上
-- **可扩展性**: 支持水平扩展，应对用户增长
-- **高性能**: 图像生成响应时间<30秒，API响应时间<200ms
-- **成本优化**: 智能调度和缓存机制，控制API调用成本
-- **安全性**: 数据加密、访问控制、内容审核
-- **可维护性**: 模块化设计、完善的监控和日志
+### 1.2 Design Principles
+- **High Availability**: System availability reaches 99.9% or higher
+- **Scalability**: Supports horizontal scaling to handle user growth
+- **High Performance**: Image generation response time <30 seconds, API response time <200ms
+- **Cost Optimization**: Intelligent scheduling and caching mechanisms to control API call costs
+- **Security**: Data encryption, access control, content moderation
+- **Maintainability**: Modular design, comprehensive monitoring and logging
 
-### 1.3 系统边界
-- 支持并发用户数: 10,000+
-- 日图像生成量: 100,000+
-- 存储容量: PB级别
+### 1.3 System Boundaries
+- Concurrent user support: 10,000+
+- Daily image generation volume: 100,000+
+- Storage capacity: PB level
 - API QPS: 10,000+
 
-## 2. 系统架构设计
+## 2. System Architecture Design
 
-### 2.1 整体架构
+### 2.1 Overall Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                            客户端层                                  │
+│                          Client Layer                                │
 │  ┌────────────┐  ┌────────────┐  ┌────────────┐  ┌────────────┐  │
 │  │  Web App   │  │Mobile App  │  │ Desktop    │  │    API     │  │
 │  │(Next.js 15)│  │(React      │  │ (Electron) │  │  Clients   │  │
@@ -39,15 +39,15 @@
                            └────────┬────────┘
                                     │
 ┌─────────────────────────────────────────────────────────────────────┐
-│                          接入层 (Edge Layer)                         │
+│                        Access Layer (Edge Layer)                     │
 │  ┌────────────────┐  ┌─────────────────┐  ┌───────────────────┐   │
-│  │  Load Balancer │  │   API Gateway   │  │   WAF/DDoS      │   │
-│  │   (ALB/NLB)    │  │    (Kong)       │  │   Protection    │   │
+│  │  Load Balancer │  │   API Gateway   │  │   WAF/DDoS       │   │
+│  │   (ALB/NLB)    │  │    (Kong)       │  │   Protection     │   │
 │  └────────────────┘  └─────────────────┘  └───────────────────┘   │
 └─────────────────────────────────────────────────────────────────────┘
                                     │
 ┌─────────────────────────────────────────────────────────────────────┐
-│                        应用服务层 (Service Layer)                    │
+│                       Application Service Layer                      │
 │  ┌─────────────────────────────────────────────────────────────┐   │
 │  │                      AI Agent Services                       │   │
 │  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐      │   │
@@ -73,12 +73,12 @@
 └─────────────────────────────────────────────────────────────────────┘
                                     │
 ┌─────────────────────────────────────────────────────────────────────┐
-│                      基础设施层 (Infrastructure)                     │
+│                    Infrastructure Layer                              │
 │  ┌─────────────────────────────────────────────────────────────┐   │
 │  │                        Data Layer                            │   │
 │  │  ┌──────────┐ ┌──────────┐ ┌──────────┐                   │   │
 │  │  │PostgreSQL│ │  Redis   │ │ MongoDB  │                   │   │
-│  │  │+ pgvector│ │ Cluster  │ │  (可选)  │                   │   │
+│  │  │+ pgvector│ │ Cluster  │ │ (Optional)│                   │   │
 │  │  └──────────┘ └──────────┘ └──────────┘                   │   │
 │  └─────────────────────────────────────────────────────────────┘   │
 │  ┌─────────────────────────────────────────────────────────────┐   │
@@ -91,14 +91,14 @@
 │  ┌─────────────────────────────────────────────────────────────┐   │
 │  │                  Storage & Compute                           │   │
 │  │  ┌──────────┐ ┌──────────┐ ┌──────────┐                   │   │
-│  │  │   VPS    │ │  Local   │ │S3 (可选) │                   │   │
-│  │  │  Server  │ │ Storage  │ │  备份    │                   │   │
+│  │  │   VPS    │ │  Local   │ │S3 (Optional)│                   │   │
+│  │  │  Server  │ │ Storage  │ │  Backup   │                   │   │
 │  │  └──────────┘ └──────────┘ └──────────┘                   │   │
 │  └─────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────┘
                                     │
 ┌─────────────────────────────────────────────────────────────────────┐
-│                    外部服务集成 (External Services)                  │
+│                   External Services Integration                       │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌────────┐  │
 │  │ OpenAI   │ │Midjourney│ │ Stable   │ │  Flux    │ │Payment │  │
 │  │   API    │ │   API    │ │Diffusion │ │ Kontext  │ │Gateway │  │
@@ -106,35 +106,35 @@
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### 2.2 架构决策记录（ADR）
+### 2.2 Architecture Decision Records (ADR)
 
-#### ADR-001: 采用微服务架构
-**决策**: 采用基于Docker的微服务架构
-**原因**: 
-- 独立开发和部署
-- 技术栈灵活性
-- 故障隔离
-- 按需扩展
+#### ADR-001: Adopting Microservices Architecture
+**Decision**: Adopting Docker-based microservices architecture
+**Reasons**: 
+- Independent development and deployment
+- Technology stack flexibility
+- Fault isolation
+- Scale on demand
 
-**权衡**:
-- 增加系统复杂度
-- 需要服务治理
-- 分布式事务挑战
+**Trade-offs**:
+- Increased system complexity
+- Need for service governance
+- Distributed transaction challenges
 
-#### ADR-002: 事件驱动架构
-**决策**: 采用事件驱动的异步处理模式
-**原因**:
-- 解耦服务依赖
-- 提高系统响应性
-- 支持复杂工作流
-- 便于重试和错误处理
+#### ADR-002: Event-Driven Architecture
+**Decision**: Adopting event-driven asynchronous processing pattern
+**Reasons**:
+- Decouple service dependencies
+- Improve system responsiveness
+- Support complex workflows
+- Facilitate retry and error handling
 
-#### ADR-003: CQRS模式
-**决策**: 读写分离，查询和命令分别处理
-**原因**:
-- 优化读写性能
-- 支持不同的数据模型
-- 便于缓存优化
+#### ADR-003: CQRS Pattern
+**Decision**: Read-write separation, query and command processing separately
+**Reasons**:
+- Optimize read-write performance
+- Support different data models
+- Facilitate caching optimization
 
 ## 3. 核心模块设计
 

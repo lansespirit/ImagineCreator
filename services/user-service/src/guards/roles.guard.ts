@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ForbiddenException, UserRole } from '@shared/index';
+import { ForbiddenException, UserRole } from '@imagine-creator/shared';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

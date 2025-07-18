@@ -14,8 +14,8 @@ import { authApi } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 const profileSchema = z.object({
-  firstName: z.string().min(1, '请输入名字'),
-  lastName: z.string().min(1, '请输入姓氏'),
+  firstName: z.string().min(1, 'Please enter your first name'),
+  lastName: z.string().min(1, 'Please enter your last name'),
   avatar: z.string().optional(),
 });
 
@@ -48,20 +48,20 @@ export default function ProfileForm() {
       
       if (response.success && response.data) {
         updateUser(response.data);
-        setSuccess('个人资料更新成功！');
+        setSuccess('Profile updated successfully!');
         setTimeout(() => setSuccess(''), 3000);
       } else {
-        setError(response.error || '更新失败');
+        setError(response.error || 'Update failed');
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || '更新失败，请重试');
+      setError(err.response?.data?.error || 'Update failed, please try again');
     }
   };
 
   if (!user) {
     return (
       <Alert>
-        <AlertDescription>请先登录</AlertDescription>
+        <AlertDescription>Please sign in first</AlertDescription>
       </Alert>
     );
   }
@@ -69,9 +69,9 @@ export default function ProfileForm() {
   return (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
-        <CardTitle>个人资料</CardTitle>
+        <CardTitle>Profile</CardTitle>
         <CardDescription>
-          管理您的个人信息
+          Manage your personal information
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -100,7 +100,7 @@ export default function ProfileForm() {
               <h3 className="text-lg font-medium">{user.fullName}</h3>
               <p className="text-sm text-gray-500">{user.email}</p>
               <p className="text-xs text-gray-400">
-                角色: {user.role} | 状态: {user.status}
+                Role: {user.role} | Status: {user.status}
               </p>
             </div>
           </div>
@@ -108,10 +108,10 @@ export default function ProfileForm() {
           {/* Form Fields */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">名字</Label>
+              <Label htmlFor="firstName">First Name</Label>
               <Input
                 id="firstName"
-                placeholder="请输入名字"
+                placeholder="Enter your first name"
                 {...register('firstName')}
               />
               {errors.firstName && (
@@ -120,10 +120,10 @@ export default function ProfileForm() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="lastName">姓氏</Label>
+              <Label htmlFor="lastName">Last Name</Label>
               <Input
                 id="lastName"
-                placeholder="请输入姓氏"
+                placeholder="Enter your last name"
                 {...register('lastName')}
               />
               {errors.lastName && (
@@ -133,11 +133,11 @@ export default function ProfileForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="avatar">头像链接</Label>
+            <Label htmlFor="avatar">Avatar URL</Label>
             <Input
               id="avatar"
               type="url"
-              placeholder="请输入头像图片链接"
+              placeholder="Enter avatar image URL"
               {...register('avatar')}
             />
             {errors.avatar && (
@@ -147,13 +147,13 @@ export default function ProfileForm() {
 
           {/* Account Info */}
           <div className="space-y-2">
-            <Label>邮箱</Label>
+            <Label>Email</Label>
             <Input value={user.email} disabled />
-            <p className="text-sm text-gray-500">邮箱地址无法修改</p>
+            <p className="text-sm text-gray-500">Email address cannot be changed</p>
           </div>
 
           <div className="space-y-2">
-            <Label>注册时间</Label>
+            <Label>Registration Date</Label>
             <Input 
               value={new Date(user.createdAt).toLocaleDateString('zh-CN')} 
               disabled 
@@ -165,7 +165,7 @@ export default function ProfileForm() {
             className="w-full"
             disabled={isSubmitting}
           >
-            {isSubmitting ? '更新中...' : '更新资料'}
+            {isSubmitting ? 'Updating...' : 'Update Profile'}
           </Button>
         </form>
       </CardContent>

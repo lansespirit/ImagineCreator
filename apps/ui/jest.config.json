@@ -1,0 +1,25 @@
+{
+  "displayName": "ui",
+  "preset": "../../jest.preset.js",
+  "testEnvironment": "jsdom",
+  "transform": {
+    "^.+\\.[tj]sx?$": ["babel-jest", { "presets": ["@nx/react/babel"] }]
+  },
+  "moduleFileExtensions": ["ts", "tsx", "js", "jsx"],
+  "coverageDirectory": "../../coverage/apps/ui",
+  "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
+  "testMatch": [
+    "<rootDir>/__tests__/**/*.(test|spec).(ts|tsx|js|jsx)",
+    "<rootDir>/**/*.(test|spec).(ts|tsx|js|jsx)"
+  ],
+  "collectCoverageFrom": [
+    "src/**/*.{ts,tsx}",
+    "!src/**/*.d.ts",
+    "!src/index.ts",
+    "!src/**/*.stories.{ts,tsx}",
+    "!src/**/*.config.{ts,tsx}"
+  ],
+  "moduleNameMapper": {
+    "^@imagine-creator/shared$": "<rootDir>/../../packages/shared/src/index"
+  }
+}

@@ -7,16 +7,16 @@ export default function LoginPage() {
       <div className="max-w-md mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold">ImagineCreator</h1>
-          <p className="text-gray-600 mt-2">AI驱动的智能图像创作平台</p>
+          <p className="text-gray-600 mt-2">AI-powered intelligent image creation platform</p>
         </div>
         
         <LoginForm />
         
         <div className="text-center mt-6">
           <p className="text-sm text-gray-600">
-            还没有账户？{' '}
+            Don't have an account?{' '}
             <Link href="/register" className="text-blue-600 hover:underline">
-              立即注册
+              Sign up now
             </Link>
           </p>
         </div>

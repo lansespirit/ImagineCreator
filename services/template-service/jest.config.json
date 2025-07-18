@@ -19,10 +19,9 @@
   ],
   "coverageDirectory": "./coverage",
   "coverageReporters": ["text", "lcov", "html"],
-  "setupFilesAfterEnv": ["<rootDir>/__tests__/setup.ts"],
   "moduleNameMapper": {
-    "^@imagine-creator/shared$": "<rootDir>/../shared/dist/index.js",
-    "^@imagine-creator/shared/(.*)$": "<rootDir>/../shared/dist/$1"
+    "^@imagine-creator/shared$": "<rootDir>/../../packages/shared/src/index",
+    "^@imagine-creator/database$": "<rootDir>/../../packages/database/src/index"
   },
   "testTimeout": 30000
 }

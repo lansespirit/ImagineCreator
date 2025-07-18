@@ -1,6 +1,6 @@
-import { PromptTemplate } from '../../src/entities/prompt-template.entity';
-import { User } from '../../src/entities/user.entity';
-import { Category } from '../../src/entities/category.entity';
+import { PromptTemplate } from '../../../src/entities/prompt-template.entity';
+import { User } from '../../../src/entities/user.entity';
+import { Category } from '../../../src/entities/category.entity';
 
 describe('PromptTemplate Entity', () => {
   let template: PromptTemplate;

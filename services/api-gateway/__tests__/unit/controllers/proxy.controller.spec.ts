@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ProxyController } from '../../src/controllers/proxy.controller';
-import { ProxyService } from '../../src/services/proxy.service';
+import { ProxyController } from '../../../src/controllers/proxy.controller';
+import { ProxyService } from '../../../src/services/proxy.service';
 import { Request, Response } from 'express';
 
 describe('ProxyController', () => {

@@ -2,20 +2,24 @@
   "preset": "ts-jest",
   "testEnvironment": "node",
   "rootDir": ".",
+  "setupFilesAfterEnv": ["<rootDir>/__tests__/setup.ts"],
   "testMatch": [
-    "**/__tests__/e2e/**/*.e2e-spec.ts"
+    "**/__tests__/**/e2e/**/*.spec.ts",
+    "**/__tests__/**/*.e2e-spec.ts"
   ],
   "collectCoverageFrom": [
     "src/**/*.(t|j)s",
     "!src/test/**/*.(t|j)s"
   ],
-  "coverageDirectory": "./coverage",
+  "coverageDirectory": "./coverage/e2e",
   "testPathIgnorePatterns": [
     "/node_modules/",
     "/dist/"
   ],
   "moduleNameMapper": {
-    "^@shared/index$": "<rootDir>/../shared/src/index"
+    "^@shared/index$": "<rootDir>/../../packages/shared/src/index",
+    "^@imagine-creator/shared$": "<rootDir>/../../packages/shared/src/index",
+    "^@imagine-creator/database$": "<rootDir>/../../packages/database/src/index"
   },
   "testTimeout": 30000
 }

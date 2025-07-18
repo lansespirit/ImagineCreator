@@ -8,7 +8,7 @@ import {
   GenerationTask, 
   GeneratedImage, 
   UserSession 
-} from '@imagine-creator/shared';
+} from '@imagine-creator/database';
 
 export default registerAs('database', (): DataSourceOptions => ({
   type: 'postgres',

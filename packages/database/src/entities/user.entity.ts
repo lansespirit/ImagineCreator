@@ -9,18 +9,8 @@ import {
 } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
-export enum UserRole {
-  USER = 'user',
-  ADMIN = 'admin',
-  MODERATOR = 'moderator',
-}
-
-export enum UserStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  SUSPENDED = 'suspended',
-  PENDING = 'pending',
-}
+// Import enums from shared package
+import { UserRole, UserStatus } from '@imagine-creator/shared';
 
 @Entity('users')
 export class User {

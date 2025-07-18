@@ -13,10 +13,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { authApi } from '@/lib/api';
 
 const registerSchema = z.object({
-  email: z.string().email('请输入有效的邮箱地址'),
-  password: z.string().min(6, '密码至少6个字符'),
-  firstName: z.string().min(1, '请输入名字'),
-  lastName: z.string().min(1, '请输入姓氏'),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  firstName: z.string().min(1, 'Please enter your first name'),
+  lastName: z.string().min(1, 'Please enter your last name'),
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
@@ -42,24 +42,24 @@ export default function RegisterForm() {
       const response = await authApi.register(data);
       
       if (response.success) {
-        setSuccess('注册成功！请登录您的账户');
+        setSuccess('Registration successful! Please sign in to your account');
         setTimeout(() => {
           router.push('/login');
         }, 2000);
       } else {
-        setError(response.error || '注册失败');
+        setError(response.error || 'Registration failed');
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || '注册失败，请重试');
+      setError(err.response?.data?.error || 'Registration failed, please try again');
     }
   };
 
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>注册</CardTitle>
+        <CardTitle>Sign Up</CardTitle>
         <CardDescription>
-          创建您的新账户
+          Create your new account
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -78,10 +78,10 @@ export default function RegisterForm() {
           
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">名字</Label>
+              <Label htmlFor="firstName">First Name</Label>
               <Input
                 id="firstName"
-                placeholder="请输入名字"
+                placeholder="Enter your first name"
                 {...register('firstName')}
               />
               {errors.firstName && (
@@ -90,10 +90,10 @@ export default function RegisterForm() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="lastName">姓氏</Label>
+              <Label htmlFor="lastName">Last Name</Label>
               <Input
                 id="lastName"
-                placeholder="请输入姓氏"
+                placeholder="Enter your last name"
                 {...register('lastName')}
               />
               {errors.lastName && (
@@ -103,11 +103,11 @@ export default function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">邮箱</Label>
+            <Label htmlFor="email">Email</Label>
             <Input
               id="email"
               type="email"
-              placeholder="请输入邮箱地址"
+              placeholder="Enter your email address"
               {...register('email')}
             />
             {errors.email && (
@@ -116,11 +116,11 @@ export default function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">密码</Label>
+            <Label htmlFor="password">Password</Label>
             <Input
               id="password"
               type="password"
-              placeholder="请输入密码（至少6个字符）"
+              placeholder="Enter your password (at least 6 characters)"
               {...register('password')}
             />
             {errors.password && (
@@ -133,7 +133,7 @@ export default function RegisterForm() {
             className="w-full"
             disabled={isSubmitting}
           >
-            {isSubmitting ? '注册中...' : '注册'}
+            {isSubmitting ? 'Signing up...' : 'Sign Up'}
           </Button>
         </form>
       </CardContent>

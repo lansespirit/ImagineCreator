@@ -6,7 +6,7 @@ import {
   UserNotActiveException,
   UnauthorizedException,
   ForbiddenException,
-} from '../../src/exceptions/user.exceptions';
+} from '../../../src/exceptions/user.exceptions';
 
 describe('User Exceptions', () => {
   describe('UserNotFoundException', () => {

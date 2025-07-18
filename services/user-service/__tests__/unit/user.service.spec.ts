@@ -9,13 +9,13 @@ import {
   InvalidCredentialsException,
   LoginDto,
   UpdateUserDto,
-  User,
   UserAlreadyExistsException,
   UserNotActiveException,
   UserNotFoundException,
   UserRole,
   UserStatus,
-} from '@shared/index';
+} from '@imagine-creator/shared';
+import { User } from '@imagine-creator/database';
 
 describe('UserService', () => {
   let service: UserService;

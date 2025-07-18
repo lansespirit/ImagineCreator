@@ -15,7 +15,7 @@ import {
   GenerationTask, 
   GeneratedImage, 
   UserSession 
-} from '@imagine-creator/shared';
+} from '@imagine-creator/database';
 import {
   AppConfig,
   appConfigFactory,

@@ -41,7 +41,11 @@
     
     "paths": {
       "@/*": ["src/*"],
-      "@shared/*": ["../shared/src/*"]
+      "@shared/*": ["../../packages/shared/src/*"],
+      "@imagine-creator/shared": ["../../packages/shared/src/index.ts"],
+      "@imagine-creator/database": ["../../packages/database/src/index.ts"],
+      "@imagine-creator/server-shared": ["../../packages/server-shared/src/index.ts"],
+      "@imagine-creator/config": ["../../packages/config/src/index.ts"]
     }
   },
   "include": [

@@ -5,7 +5,9 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { UserModule } from '../../src/user.module';
-import { User, UserRole, UserStatus } from '@shared/index';
+import { User } from '@imagine-creator/database';
+import { UserRole, UserStatus } from '@imagine-creator/shared';
+import { GlobalExceptionFilter } from '../../src/filters/global-exception.filter';
 
 describe('User API Integration Tests', () => {
   let app: INestApplication;
@@ -67,6 +69,9 @@ describe('User API Integration Tests', () => {
         forbidNonWhitelisted: true,
       })
     );
+
+    // Apply global exception filter
+    app.useGlobalFilters(new GlobalExceptionFilter());
 
     // Set global prefix
     app.setGlobalPrefix('api');

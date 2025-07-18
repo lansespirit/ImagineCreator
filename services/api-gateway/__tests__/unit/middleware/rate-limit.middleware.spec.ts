@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { RateLimitMiddleware } from '../../src/middleware/rate-limit.middleware';
+import { RateLimitMiddleware } from '../../../src/middleware/rate-limit.middleware';
 import { Request, Response, NextFunction } from 'express';
 import { RateLimiterMemory } from 'rate-limiter-flexible';
 
@@ -9,7 +9,6 @@ jest.mock('rate-limiter-flexible');
 
 describe('RateLimitMiddleware', () => {
   let middleware: RateLimitMiddleware;
-  let configService: ConfigService;
   let mockRateLimiter: jest.Mocked<RateLimiterMemory>;
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
@@ -45,16 +44,11 @@ describe('RateLimitMiddleware', () => {
     }).compile();
 
     middleware = module.get<RateLimitMiddleware>(RateLimitMiddleware);
-    configService = module.get<ConfigService>(ConfigService);
 
     mockRequest = {
       ip: '127.0.0.1',
-      connection: { remoteAddress: '127.0.0.1' },
-      get: jest.fn((header: string) => {
-        if (header === 'x-forwarded-for') return undefined;
-        if (header === 'x-real-ip') return undefined;
-        return undefined;
-      }),
+      connection: { remoteAddress: '127.0.0.1' } as any,
+      get: jest.fn() as any,
     };
 
     mockResponse = {
@@ -229,8 +223,8 @@ describe('RateLimitMiddleware', () => {
         fail('Should have thrown an exception');
       } catch (error) {
         expect(error).toBeInstanceOf(HttpException);
-        expect(error.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
-        expect(error.getResponse()).toEqual({
+        expect((error as HttpException).getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+        expect((error as HttpException).getResponse()).toEqual({
           statusCode: HttpStatus.TOO_MANY_REQUESTS,
           message: 'Rate limit exceeded',
           error: 'Too Many Requests',
@@ -295,7 +289,7 @@ describe('RateLimitMiddleware', () => {
 
     it('should use connection.remoteAddress as fallback', async () => {
       // Arrange
-      mockRequest.ip = undefined;
+      (mockRequest as any).ip = undefined;
       mockRequest.connection = { remoteAddress: '192.168.1.3' } as any;
       mockRateLimiter.consume.mockResolvedValue(undefined as any);
 
@@ -321,7 +315,7 @@ describe('RateLimitMiddleware', () => {
 
     it('should handle unknown IP gracefully', async () => {
       // Arrange
-      mockRequest.ip = undefined;
+      (mockRequest as any).ip = undefined;
       mockRequest.connection = undefined as any;
       (mockRequest.get as jest.Mock).mockReturnValue(undefined);
       mockRateLimiter.consume.mockResolvedValue(undefined as any);

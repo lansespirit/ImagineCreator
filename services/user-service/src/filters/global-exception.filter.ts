@@ -32,17 +32,28 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let message: string | string[] = 'Internal server error';
     let error = 'Internal Server Error';
 
-    if (exception instanceof HttpException) {
-      status = exception.getStatus();
-      const errorResponse = exception.getResponse();
+    // Check if exception is HttpException-like (duck typing)
+    // This handles cases where instanceof fails due to module resolution issues
+    if (
+      exception instanceof HttpException ||
+      (exception && 
+       typeof exception === 'object' && 
+       'getStatus' in exception && 
+       'getResponse' in exception && 
+       typeof (exception as any).getStatus === 'function' && 
+       typeof (exception as any).getResponse === 'function')
+    ) {
+      const httpException = exception as HttpException;
+      status = httpException.getStatus();
+      const errorResponse = httpException.getResponse();
 
       if (typeof errorResponse === 'object' && errorResponse !== null) {
         const errorObj = errorResponse as Record<string, unknown>;
-        message = (errorObj['message'] as string | string[]) ?? exception.message;
-        error = (errorObj['error'] as string) ?? exception.name;
+        message = (errorObj['message'] as string | string[]) ?? httpException.message;
+        error = (errorObj['error'] as string) ?? httpException.name;
       } else {
         message = errorResponse as string;
-        error = exception.name;
+        error = httpException.name;
       }
     } else if (exception instanceof Error) {
       message = exception.message;

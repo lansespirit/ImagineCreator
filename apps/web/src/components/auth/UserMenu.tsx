@@ -31,10 +31,10 @@ export default function UserMenu() {
     return (
       <div className="flex space-x-2">
         <Button variant="outline" onClick={() => router.push('/login')}>
-          登录
+          Sign In
         </Button>
         <Button onClick={() => router.push('/register')}>
-          注册
+          Sign Up
         </Button>
       </div>
     );
@@ -64,16 +64,16 @@ export default function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleProfile}>
           <User className="mr-2 h-4 w-4" />
-          <span>个人资料</span>
+          <span>Profile</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push('/settings')}>
           <Settings className="mr-2 h-4 w-4" />
-          <span>设置</span>
+          <span>Settings</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>退出登录</span>
+          <span>Sign Out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

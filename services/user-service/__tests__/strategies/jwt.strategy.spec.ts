@@ -8,7 +8,7 @@ import {
   UserResponseDto,
   UserRole,
   UserStatus,
-} from '@shared/index';
+} from '@imagine-creator/shared';
 
 describe('JwtStrategy', () => {
   let strategy: JwtStrategy;

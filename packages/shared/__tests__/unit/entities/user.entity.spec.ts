@@ -1,4 +1,4 @@
-import { User, UserRole, UserStatus } from '../../src/entities/user.entity';
+import { User, UserRole, UserStatus } from '../../../src/entities/user.entity';
 import * as bcrypt from 'bcrypt';
 
 // Mock bcrypt

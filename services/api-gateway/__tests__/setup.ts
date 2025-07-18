@@ -18,12 +18,12 @@ global.console = {
 };
 
 // Global test utilities
-global.testUtils = {
+(global as any).testUtils = {
   generateUuid: () => Math.random().toString(36).substr(2, 9),
   createMockDate: () => new Date('2024-01-01T00:00:00.000Z'),
   createMockJwtToken: () => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0LXVzZXItaWQiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJpYXQiOjE2ODQwMDAwMDAsImV4cCI6MTY4NDAwMzYwMH0.test-signature',
   createMockUser: () => ({
-    id: global.testUtils.generateUuid(),
+    id: (global as any).testUtils.generateUuid(),
     email: 'test@example.com',
     username: 'testuser',
   }),
@@ -78,7 +78,7 @@ afterAll(() => {
 });
 
 // Global HTTP mocks for services
-global.mockServiceResponses = {
+(global as any).mockServiceResponses = {
   userService: {
     healthy: { status: 'ok', service: 'user-service' },
     users: [{ id: '1', email: 'test@example.com', username: 'testuser' }],

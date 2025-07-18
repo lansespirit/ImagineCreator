@@ -6,9 +6,9 @@ import UserMenu from '@/components/auth/UserMenu'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'ImagineCreator - AI图像创作平台',
-  description: '通过AI智能助手创作专业图像，让创作变得简单高效',
-  keywords: ['AI', '图像生成', '创作', '人工智能', '设计'],
+  title: 'ImagineCreator - AI Image Creation Platform',
+  description: 'Create professional images through AI intelligent assistants, making creation simple and efficient',
+  keywords: ['AI', 'image generation', 'creation', 'artificial intelligence', 'design'],
   authors: [{ name: 'ImagineCreator Team' }],
   viewport: 'width=device-width, initial-scale=1',
 }
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <div id="root">
           <header className="border-b">

@@ -1,20 +1,17 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
-import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { UserModule } from '../../src/user.module';
-import { User, UserRole, UserStatus } from '@shared/index';
+import { UserRole, UserStatus } from '@imagine-creator/shared';
+import { testDb } from '../helpers/test-db.helper';
 
 describe('User Service E2E Tests', () => {
   let app: INestApplication;
-  let userRepository: Repository<User>;
-  let createdUserId: string;
   let accessToken: string;
   let refreshToken: string;
 
   beforeAll(async () => {
-    // 设置测试环境变量
+    // Set up test environment variables
     process.env['JWT_SECRET'] = 'test-secret';
     process.env['JWT_REFRESH_SECRET'] = 'test-refresh-secret';
     process.env['JWT_EXPIRES_IN'] = '15m';
@@ -39,22 +36,15 @@ describe('User Service E2E Tests', () => {
     app.setGlobalPrefix('api');
 
     await app.init();
-
-    userRepository = moduleFixture.get<Repository<User>>(
-      getRepositoryToken(User)
-    );
   });
 
   afterAll(async () => {
-    // Clean up any created test data
-    if (createdUserId) {
-      try {
-        await userRepository.delete(createdUserId);
-      } catch {
-        // Ignore cleanup errors
-      }
-    }
     await app.close();
+  });
+
+  // Clean up database before each test to ensure isolation
+  beforeEach(async () => {
+    await testDb.cleanAllTables();
   });
 
   describe('User Registration Flow', () => {
@@ -94,15 +84,25 @@ describe('User Service E2E Tests', () => {
         'User registered successfully'
       );
       expect(response.body).toHaveProperty('timestamp');
-
-      // Store the created user ID for cleanup
-      createdUserId = response.body.data.id;
     });
 
     it('should prevent duplicate user registration', async () => {
-      // Arrange
+      // Arrange - Create a user first
+      const firstUserDto = {
+        email: 'duplicate-test@example.com',
+        password: 'securePassword123',
+        firstName: 'First',
+        lastName: 'User',
+      };
+
+      await request(app.getHttpServer())
+        .post('/api/users/register')
+        .send(firstUserDto)
+        .expect(201);
+
+      // Try to register with the same email
       const duplicateDto = {
-        email: 'e2e-test@example.com', // Same email as previous test
+        email: 'duplicate-test@example.com', // Same email as previous test
         password: 'anotherPassword123',
         firstName: 'Duplicate',
         lastName: 'User',
@@ -120,10 +120,25 @@ describe('User Service E2E Tests', () => {
   });
 
   describe('User Authentication Flow', () => {
+    beforeEach(async () => {
+      // Create a user for authentication tests
+      const registerDto = {
+        email: 'auth-test@example.com',
+        password: 'securePassword123',
+        firstName: 'Auth',
+        lastName: 'Test',
+      };
+
+      await request(app.getHttpServer())
+        .post('/api/users/register')
+        .send(registerDto)
+        .expect(201);
+    });
+
     it('should authenticate user and return tokens', async () => {
       // Arrange
       const loginDto = {
-        email: 'e2e-test@example.com',
+        email: 'auth-test@example.com',
         password: 'securePassword123',
       };
 
@@ -151,7 +166,7 @@ describe('User Service E2E Tests', () => {
     it('should reject invalid credentials', async () => {
       // Arrange
       const invalidLoginDto = {
-        email: 'e2e-test@example.com',
+        email: 'auth-test@example.com',
         password: 'wrongPassword',
       };
 
@@ -178,6 +193,31 @@ describe('User Service E2E Tests', () => {
   });
 
   describe('Token Refresh Flow', () => {
+    beforeEach(async () => {
+      // Create a user and login to get tokens
+      const registerDto = {
+        email: 'refresh-test@example.com',
+        password: 'securePassword123',
+        firstName: 'Refresh',
+        lastName: 'Test',
+      };
+
+      await request(app.getHttpServer())
+        .post('/api/users/register')
+        .send(registerDto)
+        .expect(201);
+
+      const loginResponse = await request(app.getHttpServer())
+        .post('/api/users/login')
+        .send({
+          email: registerDto.email,
+          password: registerDto.password,
+        })
+        .expect(200);
+
+      refreshToken = loginResponse.body.data.refreshToken;
+    });
+
     it('should refresh access token successfully', async () => {
       // Act
       const response = await request(app.getHttpServer())
@@ -211,6 +251,31 @@ describe('User Service E2E Tests', () => {
   });
 
   describe('Protected Routes Flow', () => {
+    beforeEach(async () => {
+      // Create a user and login to get tokens
+      const registerDto = {
+        email: 'protected-test@example.com',
+        password: 'securePassword123',
+        firstName: 'Protected',
+        lastName: 'Test',
+      };
+
+      await request(app.getHttpServer())
+        .post('/api/users/register')
+        .send(registerDto)
+        .expect(201);
+
+      const loginResponse = await request(app.getHttpServer())
+        .post('/api/users/login')
+        .send({
+          email: registerDto.email,
+          password: registerDto.password,
+        })
+        .expect(200);
+
+      accessToken = loginResponse.body.data.accessToken;
+    });
+
     it('should access profile with valid token', async () => {
       // Act
       const response = await request(app.getHttpServer())
@@ -223,9 +288,9 @@ describe('User Service E2E Tests', () => {
       expect(response.body).toHaveProperty('data');
       expect(response.body.data).toHaveProperty(
         'email',
-        'e2e-test@example.com'
+        'protected-test@example.com'
       );
-      expect(response.body.data).toHaveProperty('firstName', 'E2E');
+      expect(response.body.data).toHaveProperty('firstName', 'Protected');
       expect(response.body.data).toHaveProperty('lastName', 'Test');
       expect(response.body.data).not.toHaveProperty('password');
       expect(response.body).toHaveProperty(
@@ -255,7 +320,7 @@ describe('User Service E2E Tests', () => {
       expect(response.body.data).toHaveProperty('lastName', 'Name');
       expect(response.body.data).toHaveProperty(
         'email',
-        'e2e-test@example.com'
+        'protected-test@example.com'
       );
       expect(response.body).toHaveProperty(
         'message',
@@ -264,7 +329,19 @@ describe('User Service E2E Tests', () => {
     });
 
     it('should verify updated profile persists', async () => {
-      // Act
+      // First update the profile
+      const updateDto = {
+        firstName: 'Updated',
+        lastName: 'Name',
+      };
+
+      await request(app.getHttpServer())
+        .put('/api/users/profile')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send(updateDto)
+        .expect(200);
+
+      // Then verify it persists
       const response = await request(app.getHttpServer())
         .get('/api/users/profile')
         .set('Authorization', `Bearer ${accessToken}`)
@@ -433,9 +510,6 @@ describe('User Service E2E Tests', () => {
       expect(typeof response.body.success).toBe('boolean');
       expect(typeof response.body.message).toBe('string');
       expect(typeof response.body.timestamp).toBe('string');
-
-      // Clean up
-      await userRepository.delete(response.body.data.id);
     });
   });
 });

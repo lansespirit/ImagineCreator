@@ -14,8 +14,8 @@ import { authApi } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
 const loginSchema = z.object({
-  email: z.string().email('请输入有效的邮箱地址'),
-  password: z.string().min(6, '密码至少6个字符'),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -44,10 +44,10 @@ export default function LoginForm() {
         login(response.data);
         router.push('/dashboard');
       } else {
-        setError(response.error || '登录失败');
+        setError(response.error || 'Login failed');
       }
     } catch (err: any) {
-      setError(err.response?.data?.error || '登录失败，请重试');
+      setError(err.response?.data?.error || 'Login failed, please try again');
     } finally {
       setLoading(false);
     }
@@ -56,9 +56,9 @@ export default function LoginForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>登录</CardTitle>
+        <CardTitle>Sign In</CardTitle>
         <CardDescription>
-          使用您的邮箱和密码登录账户
+          Use your email and password to sign in to your account
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -70,11 +70,11 @@ export default function LoginForm() {
           )}
           
           <div className="space-y-2">
-            <Label htmlFor="email">邮箱</Label>
+            <Label htmlFor="email">Email</Label>
             <Input
               id="email"
               type="email"
-              placeholder="请输入邮箱地址"
+              placeholder="Enter your email address"
               {...register('email')}
             />
             {errors.email && (
@@ -83,11 +83,11 @@ export default function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">密码</Label>
+            <Label htmlFor="password">Password</Label>
             <Input
               id="password"
               type="password"
-              placeholder="请输入密码"
+              placeholder="Enter your password"
               {...register('password')}
             />
             {errors.password && (
@@ -100,7 +100,7 @@ export default function LoginForm() {
             className="w-full"
             disabled={isSubmitting}
           >
-            {isSubmitting ? '登录中...' : '登录'}
+            {isSubmitting ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
       </CardContent>
