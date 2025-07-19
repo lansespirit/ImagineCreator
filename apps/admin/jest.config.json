@@ -8,10 +8,7 @@
   "moduleFileExtensions": ["ts", "tsx", "js", "jsx"],
   "coverageDirectory": "../../coverage/apps/admin",
   "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
-  "testMatch": [
-    "<rootDir>/__tests__/**/*.(test|spec).(ts|tsx|js|jsx)",
-    "<rootDir>/**/*.(test|spec).(ts|tsx|js|jsx)"
-  ],
+  "testMatch": ["<rootDir>/__tests__/**/*.(test|spec).(ts|tsx|js|jsx)", "<rootDir>/**/*.(test|spec).(ts|tsx|js|jsx)"],
   "collectCoverageFrom": [
     "src/**/*.{ts,tsx}",
     "!src/**/*.d.ts",
@@ -20,6 +17,11 @@
     "!src/**/*.config.{ts,tsx}"
   ],
   "moduleNameMapper": {
-    "^@imagine-creator/shared$": "<rootDir>/../../packages/shared/src/index"
+    "^@imagine-creator/shared$": "<rootDir>/../../packages/shared/src/index",
+    "^@imagine-creator/ui$": "<rootDir>/../ui/src/index.ts",
+    "^@imagine-creator/ui/(.*)$": "<rootDir>/../ui/src/$1",
+    "^@/(.*)$": "<rootDir>/src/$1",
+    "^react$": "<rootDir>/node_modules/react",
+    "^react-dom$": "<rootDir>/node_modules/react-dom"
   }
 }

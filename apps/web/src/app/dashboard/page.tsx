@@ -10,47 +10,35 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-bold">Dashboard</h1>
             <p className="text-gray-600 mt-2">Welcome to ImagineCreator</p>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <Card>
               <CardHeader>
                 <CardTitle>Image Generation</CardTitle>
-                <CardDescription>
-                  Generate beautiful images using AI
-                </CardDescription>
+                <CardDescription>Generate beautiful images using AI</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-600">
-                  Coming soon...
-                </p>
+                <p className="text-sm text-gray-600">Coming soon...</p>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardHeader>
                 <CardTitle>Template Library</CardTitle>
-                <CardDescription>
-                  Browse and manage creation templates
-                </CardDescription>
+                <CardDescription>Browse and manage creation templates</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-600">
-                  Coming soon...
-                </p>
+                <p className="text-sm text-gray-600">Coming soon...</p>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardHeader>
                 <CardTitle>My Works</CardTitle>
-                <CardDescription>
-                  View your creation history
-                </CardDescription>
+                <CardDescription>View your creation history</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-gray-600">
-                  Coming soon...
-                </p>
+                <p className="text-sm text-gray-600">Coming soon...</p>
               </CardContent>
             </Card>
           </div>

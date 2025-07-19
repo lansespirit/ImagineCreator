@@ -36,7 +36,7 @@ export const i18nConfig: I18nConfig = {
 };
 
 export const localeMapping = {
-  'en': {
+  en: {
     name: 'English',
     nativeName: 'English',
     code: 'en',
@@ -57,42 +57,42 @@ export const localeMapping = {
     direction: 'ltr',
     flag: '🇹🇼',
   },
-  'ja': {
+  ja: {
     name: 'Japanese',
     nativeName: '日本語',
     code: 'ja',
     direction: 'ltr',
     flag: '🇯🇵',
   },
-  'ko': {
+  ko: {
     name: 'Korean',
     nativeName: '한국어',
     code: 'ko',
     direction: 'ltr',
     flag: '🇰🇷',
   },
-  'es': {
+  es: {
     name: 'Spanish',
     nativeName: 'Español',
     code: 'es',
     direction: 'ltr',
     flag: '🇪🇸',
   },
-  'fr': {
+  fr: {
     name: 'French',
     nativeName: 'Français',
     code: 'fr',
     direction: 'ltr',
     flag: '🇫🇷',
   },
-  'de': {
+  de: {
     name: 'German',
     nativeName: 'Deutsch',
     code: 'de',
     direction: 'ltr',
     flag: '🇩🇪',
   },
-  'ru': {
+  ru: {
     name: 'Russian',
     nativeName: 'Русский',
     code: 'ru',
@@ -102,7 +102,7 @@ export const localeMapping = {
 } as const;
 
 export type SupportedLocale = keyof typeof localeMapping;
-export type LocaleInfo = typeof localeMapping[SupportedLocale];
+export type LocaleInfo = (typeof localeMapping)[SupportedLocale];
 
 export const getLocaleInfo = (locale: string): LocaleInfo => {
   return localeMapping[locale as SupportedLocale] || localeMapping.en;

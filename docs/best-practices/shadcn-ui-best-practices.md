@@ -2,21 +2,28 @@
 
 ## Overview
 
-This document outlines the latest best practices for using shadcn/ui with Tailwind CSS v4, React 19, and Next.js 15, including component patterns, customization strategies, and integration approaches.
+This document outlines the latest best practices for using shadcn/ui with
+Tailwind CSS v4, React 19, and Next.js 15, including component patterns,
+customization strategies, and integration approaches.
 
 ## What is shadcn/ui?
 
-shadcn/ui is a collection of reusable components built on top of Radix UI primitives and styled with Tailwind CSS. Unlike traditional UI libraries, shadcn/ui provides copy-paste components that you literally own once added to your project.
+shadcn/ui is a collection of reusable components built on top of Radix UI
+primitives and styled with Tailwind CSS. Unlike traditional UI libraries,
+shadcn/ui provides copy-paste components that you literally own once added to
+your project.
 
 ## Key Features and Benefits
 
 ### Component Ownership
+
 - **Full Control**: You own the code once you paste it into your repository
 - **No Black Box**: All component code is visible and modifiable
 - **Version Stability**: Components don't change unless you update them manually
 - **Customization Freedom**: Modify components to match your exact needs
 
 ### Built on Solid Foundation
+
 - **Radix UI**: Provides accessible, unstyled primitives
 - **Tailwind CSS**: Utility-first styling with excellent maintainability
 - **TypeScript**: Full type safety out of the box
@@ -25,6 +32,7 @@ shadcn/ui is a collection of reusable components built on top of Radix UI primit
 ## Installation and Setup
 
 ### 1. Initialize shadcn/ui
+
 ```bash
 # Initialize in your Next.js project
 npx shadcn@latest init
@@ -36,6 +44,7 @@ npx shadcn@latest add form
 ```
 
 ### 2. Configuration for Tailwind v4
+
 ```javascript
 // tailwind.config.js
 /** @type {import('tailwindcss').Config} */
@@ -89,6 +98,7 @@ module.exports = {
 ```
 
 ### 3. Global CSS Variables
+
 ```css
 /* app/globals.css */
 @tailwind base;
@@ -155,6 +165,7 @@ module.exports = {
 ## Component Best Practices
 
 ### 1. Domain-Specific Components
+
 ```typescript
 // components/domain/DomainCard.tsx
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -175,8 +186,8 @@ interface DomainCardProps {
 }
 
 export function DomainCard({ domain, onFavorite }: DomainCardProps) {
-  const brandabilityColor = domain.brandability_score >= 0.8 ? 'bg-green-500' : 
-                          domain.brandability_score >= 0.6 ? 'bg-yellow-500' : 
+  const brandabilityColor = domain.brandability_score >= 0.8 ? 'bg-green-500' :
+                          domain.brandability_score >= 0.6 ? 'bg-yellow-500' :
                           'bg-red-500';
 
   return (
@@ -221,6 +232,7 @@ export function DomainCard({ domain, onFavorite }: DomainCardProps) {
 ```
 
 ### 2. Form Components with Validation
+
 ```typescript
 // components/forms/DomainSearchForm.tsx
 'use client';
@@ -341,6 +353,7 @@ export function DomainSearchForm({ onSearch, isLoading }: DomainSearchFormProps)
 ```
 
 ### 3. Data Display Components
+
 ```typescript
 // components/data/DomainTable.tsx
 'use client';
@@ -511,6 +524,7 @@ export function DomainTable({ domains, onSort, onFilter }: DomainTableProps) {
 ## Advanced Component Patterns
 
 ### 1. Compound Components
+
 ```typescript
 // components/ui/domain-filter.tsx
 'use client';
@@ -606,6 +620,7 @@ function ActiveFilters() {
 ```
 
 ### 2. Custom Hooks with Components
+
 ```typescript
 // hooks/useDomainSearch.ts
 import { useState, useCallback } from 'react';
@@ -658,13 +673,19 @@ export function useDomainSearch() {
 
     setLoading(true);
     try {
-      const response = await fetch(`/api/domains/search?page=${results.page + 1}`);
+      const response = await fetch(
+        `/api/domains/search?page=${results.page + 1}`
+      );
       const data = await response.json();
-      
-      setResults(prev => prev ? {
-        ...data,
-        domains: [...prev.domains, ...data.domains],
-      } : data);
+
+      setResults(prev =>
+        prev
+          ? {
+              ...data,
+              domains: [...prev.domains, ...data.domains],
+            }
+          : data
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Load more failed');
     } finally {
@@ -685,6 +706,7 @@ export function useDomainSearch() {
 ## Theming and Customization
 
 ### 1. Theme Provider Setup
+
 ```typescript
 // components/theme-provider.tsx
 'use client';
@@ -750,6 +772,7 @@ export const useTheme = () => {
 ```
 
 ### 2. Custom Color Schemes
+
 ```css
 /* Custom color schemes for different domains */
 .theme-brandable {
@@ -777,6 +800,7 @@ export const useTheme = () => {
 ## Performance Optimization
 
 ### 1. Lazy Loading Components
+
 ```typescript
 // components/lazy/LazyDomainChart.tsx
 import { lazy, Suspense } from 'react';
@@ -815,6 +839,7 @@ function ChartSkeleton() {
 ```
 
 ### 2. Virtualized Lists
+
 ```typescript
 // components/virtualized/VirtualizedDomainList.tsx
 'use client';
@@ -859,6 +884,7 @@ export function VirtualizedDomainList({ domains, height, itemHeight }: Virtualiz
 ## Testing Best Practices
 
 ### 1. Component Testing
+
 ```typescript
 // __tests__/components/DomainCard.test.tsx
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -876,7 +902,7 @@ const mockDomain = {
 describe('DomainCard', () => {
   it('renders domain information correctly', () => {
     render(<DomainCard domain={mockDomain} />);
-    
+
     expect(screen.getByText('example.com')).toBeInTheDocument();
     expect(screen.getByText('Alpha_SingleWord')).toBeInTheDocument();
     expect(screen.getByText('85%')).toBeInTheDocument();
@@ -885,14 +911,14 @@ describe('DomainCard', () => {
   it('handles favorite button click', () => {
     const onFavorite = jest.fn();
     render(<DomainCard domain={mockDomain} onFavorite={onFavorite} />);
-    
+
     fireEvent.click(screen.getByRole('button'));
     expect(onFavorite).toHaveBeenCalledWith(1);
   });
 
   it('displays correct brandability color', () => {
     render(<DomainCard domain={mockDomain} />);
-    
+
     const indicator = screen.getByTestId('brandability-indicator');
     expect(indicator).toHaveClass('bg-green-500');
   });
@@ -900,6 +926,7 @@ describe('DomainCard', () => {
 ```
 
 ### 2. Accessibility Testing
+
 ```typescript
 // __tests__/accessibility/DomainForm.test.tsx
 import { render, screen } from '@testing-library/react';
@@ -913,14 +940,14 @@ describe('DomainSearchForm Accessibility', () => {
     const { container } = render(
       <DomainSearchForm onSearch={jest.fn()} />
     );
-    
+
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
 
   it('has proper form labels', () => {
     render(<DomainSearchForm onSearch={jest.fn()} />);
-    
+
     expect(screen.getByLabelText('Search Query')).toBeInTheDocument();
     expect(screen.getByLabelText('Pattern Type')).toBeInTheDocument();
   });
@@ -930,6 +957,7 @@ describe('DomainSearchForm Accessibility', () => {
 ## Migration and Maintenance
 
 ### 1. Component Migration Strategy
+
 ```typescript
 // scripts/migrate-components.ts
 import { execSync } from 'child_process';
@@ -939,7 +967,7 @@ import { glob } from 'glob';
 async function migrateComponents() {
   // Update to latest shadcn/ui components
   const components = ['button', 'card', 'form', 'table', 'select'];
-  
+
   for (const component of components) {
     try {
       execSync(`npx shadcn@latest add ${component} --overwrite`, {
@@ -950,21 +978,21 @@ async function migrateComponents() {
       console.error(`❌ Failed to update ${component}:`, error);
     }
   }
-  
+
   // Update component imports
   const files = await glob('**/*.{ts,tsx}', {
     ignore: ['node_modules/**', '.next/**'],
   });
-  
+
   for (const file of files) {
     let content = readFileSync(file, 'utf8');
-    
+
     // Update import paths if needed
     content = content.replace(
       /from ['"]@\/components\/ui\/([^'"]+)['"]/g,
       "from '@/components/ui/$1'"
     );
-    
+
     writeFileSync(file, content);
   }
 }
@@ -973,6 +1001,7 @@ migrateComponents().catch(console.error);
 ```
 
 ### 2. Version Tracking
+
 ```typescript
 // lib/component-versions.ts
 export const COMPONENT_VERSIONS = {
@@ -990,7 +1019,8 @@ export function checkComponentUpdates() {
 
 ## Conclusion
 
-shadcn/ui provides a powerful foundation for building modern, accessible React applications. Key benefits include:
+shadcn/ui provides a powerful foundation for building modern, accessible React
+applications. Key benefits include:
 
 1. **Component Ownership**: Full control over your UI components
 2. **Accessibility**: Built-in accessibility with Radix UI primitives
@@ -999,4 +1029,6 @@ shadcn/ui provides a powerful foundation for building modern, accessible React a
 5. **Performance**: Optimized components with lazy loading and virtualization
 6. **Maintenance**: Clear upgrade paths and component versioning
 
-By following these best practices, you'll create a scalable, maintainable, and accessible component library that grows with your application needs while maintaining consistency and quality across your user interface.
+By following these best practices, you'll create a scalable, maintainable, and
+accessible component library that grows with your application needs while
+maintaining consistency and quality across your user interface.

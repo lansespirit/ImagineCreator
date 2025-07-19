@@ -15,7 +15,7 @@ afterAll(async () => {
 export const testUtils = {
   createMockDate: () => new Date('2024-01-01T00:00:00.000Z'),
   createMockUUID: () => '123e4567-e89b-12d3-a456-426614174000',
-  
+
   // Mock user data
   createMockUser: () => ({
     id: testUtils.createMockUUID(),

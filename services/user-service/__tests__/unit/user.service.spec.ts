@@ -175,9 +175,7 @@ describe('UserService', () => {
       };
       userRepository.findOne.mockResolvedValue(mockUserWithValidPassword);
       userRepository.save.mockResolvedValue(mockUserWithValidPassword);
-      jwtService.sign
-        .mockReturnValueOnce('accessToken')
-        .mockReturnValueOnce('refreshToken');
+      jwtService.sign.mockReturnValueOnce('accessToken').mockReturnValueOnce('refreshToken');
 
       // Act
       const result = await service.login(mockLoginDto);
@@ -189,9 +187,7 @@ describe('UserService', () => {
       expect(mockUserWithValidPassword.validatePassword).toHaveBeenCalledWith(
         mockLoginDto.password
       );
-      expect(userRepository.save).toHaveBeenCalledWith(
-        mockUserWithValidPassword
-      );
+      expect(userRepository.save).toHaveBeenCalledWith(mockUserWithValidPassword);
       expect(jwtService.sign).toHaveBeenCalledTimes(2);
       expect(result).toHaveProperty('user');
       expect(result).toHaveProperty('accessToken');
@@ -203,9 +199,7 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(service.login(mockLoginDto)).rejects.toThrow(
-        InvalidCredentialsException
-      );
+      await expect(service.login(mockLoginDto)).rejects.toThrow(InvalidCredentialsException);
     });
 
     it('should throw UserNotActiveException when user is not active', async () => {
@@ -214,9 +208,7 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(inactiveUser);
 
       // Act & Assert
-      await expect(service.login(mockLoginDto)).rejects.toThrow(
-        UserNotActiveException
-      );
+      await expect(service.login(mockLoginDto)).rejects.toThrow(UserNotActiveException);
     });
 
     it('should throw InvalidCredentialsException when password is invalid', async () => {
@@ -228,9 +220,7 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(mockUserWithInvalidPassword);
 
       // Act & Assert
-      await expect(service.login(mockLoginDto)).rejects.toThrow(
-        InvalidCredentialsException
-      );
+      await expect(service.login(mockLoginDto)).rejects.toThrow(InvalidCredentialsException);
     });
   });
 
@@ -265,9 +255,7 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(service.findById('non-existent-id')).rejects.toThrow(
-        UserNotFoundException
-      );
+      await expect(service.findById('non-existent-id')).rejects.toThrow(UserNotFoundException);
     });
   });
 
@@ -302,9 +290,9 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(
-        service.findByEmail('non-existent@example.com')
-      ).rejects.toThrow(UserNotFoundException);
+      await expect(service.findByEmail('non-existent@example.com')).rejects.toThrow(
+        UserNotFoundException
+      );
     });
   });
 
@@ -322,9 +310,7 @@ describe('UserService', () => {
       expect(userRepository.findOne).toHaveBeenCalledWith({
         where: { id: mockUser.id },
       });
-      expect(userRepository.save).toHaveBeenCalledWith(
-        expect.objectContaining(mockUpdateUserDto)
-      );
+      expect(userRepository.save).toHaveBeenCalledWith(expect.objectContaining(mockUpdateUserDto));
       expect(result.firstName).toBe(mockUpdateUserDto.firstName);
       expect(result.lastName).toBe(mockUpdateUserDto.lastName);
     });
@@ -334,9 +320,9 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(
-        service.updateUser('non-existent-id', mockUpdateUserDto)
-      ).rejects.toThrow(UserNotFoundException);
+      await expect(service.updateUser('non-existent-id', mockUpdateUserDto)).rejects.toThrow(
+        UserNotFoundException
+      );
     });
   });
 
@@ -356,9 +342,7 @@ describe('UserService', () => {
       expect(userRepository.findOne).toHaveBeenCalledWith({
         where: { email: mockUser.email },
       });
-      expect(mockUserWithValidPassword.validatePassword).toHaveBeenCalledWith(
-        'password123'
-      );
+      expect(mockUserWithValidPassword.validatePassword).toHaveBeenCalledWith('password123');
       expect(result).toBeDefined();
       expect(result?.email).toBe(mockUser.email);
     });
@@ -368,10 +352,7 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(null);
 
       // Act
-      const result = await service.validateUser(
-        'non-existent@example.com',
-        'password123'
-      );
+      const result = await service.validateUser('non-existent@example.com', 'password123');
 
       // Assert
       expect(result).toBeNull();
@@ -398,10 +379,7 @@ describe('UserService', () => {
       userRepository.findOne.mockResolvedValue(mockUserWithInvalidPassword);
 
       // Act
-      const result = await service.validateUser(
-        mockUser.email,
-        'wrongpassword'
-      );
+      const result = await service.validateUser(mockUser.email, 'wrongpassword');
 
       // Assert
       expect(result).toBeNull();
@@ -418,9 +396,7 @@ describe('UserService', () => {
       };
       jwtService.verify.mockReturnValue(mockPayload);
       userRepository.findOne.mockResolvedValue(mockUser);
-      jwtService.sign
-        .mockReturnValueOnce('newAccessToken')
-        .mockReturnValueOnce('newRefreshToken');
+      jwtService.sign.mockReturnValueOnce('newAccessToken').mockReturnValueOnce('newRefreshToken');
 
       // Act
       const result = await service.refreshToken('validRefreshToken');

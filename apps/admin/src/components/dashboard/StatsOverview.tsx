@@ -35,7 +35,7 @@ const stats = [
 export function StatsOverview() {
   return (
     <div className="stats-grid">
-      {stats.map((stat) => (
+      {stats.map(stat => (
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -46,10 +46,12 @@ export function StatsOverview() {
           <CardContent>
             <div className="text-2xl font-bold">{stat.value}</div>
             <p className="text-xs text-muted-foreground">
-              <span className={`${stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'}`}>
+              <span
+                className={`${stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'}`}
+              >
                 {stat.change}
-              </span>
-              {' '}from last month
+              </span>{' '}
+              from last month
             </p>
           </CardContent>
         </Card>

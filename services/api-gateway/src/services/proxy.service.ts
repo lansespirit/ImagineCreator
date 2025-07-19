@@ -18,11 +18,7 @@ export class ProxyService {
     this.services = this.configService.get('gateway.services', { infer: true }) || [];
   }
 
-  async proxyRequest(
-    serviceName: string,
-    req: Request,
-    res: Response
-  ): Promise<void> {
+  async proxyRequest(serviceName: string, req: Request, res: Response): Promise<void> {
     const service = this.services.find(s => s.name === serviceName);
     if (!service) {
       throw new BadGatewayException(`Service ${serviceName} not found`);
@@ -50,10 +46,8 @@ export class ProxyService {
 
     try {
       this.logger.log(`Proxying ${req.method} ${req.path} to ${targetUrl}`);
-      
-      const response: AxiosResponse = await firstValueFrom(
-        this.httpService.request(config)
-      );
+
+      const response: AxiosResponse = await firstValueFrom(this.httpService.request(config));
 
       // Forward response headers
       if (response.headers) {
@@ -66,10 +60,9 @@ export class ProxyService {
 
       // Forward status code and body
       res.status(response.status).send(response.data);
-
     } catch (error: any) {
       this.logger.error(`Proxy error for ${serviceName}: ${error.message}`);
-      
+
       if (error.response) {
         // Forward error response from service
         res.status(error.response.status).send(error.response.data);
@@ -89,7 +82,7 @@ export class ProxyService {
 
   private buildHeaders(req: Request): Record<string, string> {
     const headers: Record<string, string> = {};
-    
+
     // Forward common headers
     const headersToForward = [
       'authorization',
@@ -119,15 +112,14 @@ export class ProxyService {
 
   async healthCheck(): Promise<Record<string, any>> {
     const healthChecks = await Promise.allSettled(
-      this.services.map(async (service) => {
+      this.services.map(async service => {
         try {
           const response = await firstValueFrom(
-            this.httpService.get(
-              `${service.url}${service.healthCheck}`,
-              { timeout: 5000 }
-            )
+            this.httpService.get(`${service.url}${service.healthCheck}`, { timeout: 5000 })
           );
-          return { [service.name]: { status: 'healthy', responseTime: response.config?.timeout || 5000 } };
+          return {
+            [service.name]: { status: 'healthy', responseTime: response.config?.timeout || 5000 },
+          };
         } catch (error: any) {
           return { [service.name]: { status: 'unhealthy', error: error.message } };
         }

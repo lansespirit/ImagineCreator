@@ -2,15 +2,20 @@
 
 ## Overview
 
-This guide provides comprehensive instructions for setting up, maintaining, and using the test database for the ImagineCreator user service. The test database setup ensures proper isolation, fast execution, and reliable cleanup for all types of tests.
+This guide provides comprehensive instructions for setting up, maintaining, and
+using the test database for the ImagineCreator user service. The test database
+setup ensures proper isolation, fast execution, and reliable cleanup for all
+types of tests.
 
 ## Architecture
 
 ### Database Strategy
 
-The test database implementation uses a **hybrid approach** with the following components:
+The test database implementation uses a **hybrid approach** with the following
+components:
 
-1. **Test Database Isolation**: Separate `test_db` database within the same PostgreSQL instance
+1. **Test Database Isolation**: Separate `test_db` database within the same
+   PostgreSQL instance
 2. **Cleanup Strategy**: Full table cleanup between tests for E2E isolation
 3. **Helper Classes**: Dedicated test database helpers for connection management
 4. **Environment Configuration**: Separate test environment variables
@@ -50,7 +55,8 @@ docker-compose -f docker-compose.dev.yml up -d postgres
 
 ### 2. Test Database Creation
 
-The test database is automatically created during infrastructure setup. If you need to recreate it:
+The test database is automatically created during infrastructure setup. If you
+need to recreate it:
 
 ```bash
 # Create test database manually
@@ -69,7 +75,7 @@ PORT=8091
 # Database configuration
 DB_HOST=localhost
 DB_PORT=5442
-DB_USER=imagine_user
+DB_USERNAME=imagine_user
 DB_PASSWORD=imagine_pass
 DB_NAME=test_db
 
@@ -181,11 +187,13 @@ describe('Unit Tests with Transactions', () => {
 ### 1. Test Isolation
 
 **✅ DO:**
+
 - Use `testDb.cleanAllTables()` before each E2E test
 - Use transaction rollback for unit/integration tests where possible
 - Create unique test data for each test
 
 **❌ DON'T:**
+
 - Share data between tests
 - Rely on test execution order
 - Use production database credentials
@@ -193,11 +201,13 @@ describe('Unit Tests with Transactions', () => {
 ### 2. Performance Optimization
 
 **✅ DO:**
+
 - Use transactions for faster unit tests
 - Batch database operations where possible
 - Only clean tables when necessary
 
 **❌ DON'T:**
+
 - Clean entire database for every unit test
 - Create unnecessary database connections
 - Use real external services in tests
@@ -205,11 +215,13 @@ describe('Unit Tests with Transactions', () => {
 ### 3. Data Management
 
 **✅ DO:**
+
 - Use helper functions for common test data creation
 - Use deterministic test data (avoid random values)
 - Clean up after tests complete
 
 **❌ DON'T:**
+
 - Hard-code UUIDs or sensitive data
 - Leave test data in the database
 - Use production-like sensitive data
@@ -223,6 +235,7 @@ describe('Unit Tests with Transactions', () => {
 **Error**: `connection refused` or `database does not exist`
 
 **Solution**:
+
 ```bash
 # Check PostgreSQL is running
 docker ps | grep postgres
@@ -236,6 +249,7 @@ npm run test:reset
 **Error**: `permission denied` or `role does not exist`
 
 **Solution**:
+
 ```bash
 # Check database credentials in .env.test
 # Ensure PostgreSQL container is using correct credentials
@@ -247,6 +261,7 @@ docker exec -it imagine-postgres psql -U imagine_user -d imagine_creator
 **Error**: `table does not exist` or `column does not exist`
 
 **Solution**:
+
 ```bash
 # Reset test database schema
 npm run test:reset
@@ -260,6 +275,7 @@ npm run test:setup
 **Error**: Tests failing due to leftover data
 
 **Solution**:
+
 ```bash
 # Clean test database
 npm run test:cleanup
@@ -273,11 +289,13 @@ npm run test:cleanup
 #### 1. Slow Test Execution
 
 **Causes**:
+
 - Using full table cleanup for every test
 - Creating too many database connections
 - Complex test data setup
 
 **Solutions**:
+
 - Use transaction-based isolation for unit tests
 - Batch database operations
 - Simplify test data creation
@@ -285,10 +303,12 @@ npm run test:cleanup
 #### 2. Memory Leaks
 
 **Causes**:
+
 - Not closing database connections
 - Keeping references to large test data
 
 **Solutions**:
+
 - Ensure `testDb.close()` is called in `afterAll()`
 - Use proper cleanup in test teardown
 - Monitor memory usage during test runs
@@ -298,6 +318,7 @@ npm run test:cleanup
 ### Regular Maintenance
 
 1. **Weekly Database Cleanup**:
+
    ```bash
    npm run test:reset
    ```
@@ -317,16 +338,19 @@ npm run test:cleanup
 When database schema changes:
 
 1. **Update Entity Definitions**:
+
    ```bash
    # Update entities in packages/database/src/entities/
    ```
 
 2. **Reset Test Database**:
+
    ```bash
    npm run test:reset
    ```
 
 3. **Update Test Data**:
+
    ```bash
    # Update test data in src/scripts/setup-test-db.ts
    ```
@@ -355,12 +379,12 @@ The test database is seeded with:
 
 ```sql
 -- Test categories
-INSERT INTO categories (id, name, description) VALUES 
+INSERT INTO categories (id, name, description) VALUES
   ('550e8400-e29b-41d4-a716-446655440001', 'Test Category', 'Test category for integration tests'),
   ('550e8400-e29b-41d4-a716-446655440002', 'Another Category', 'Another test category');
 
 -- Test users
-INSERT INTO users (id, email, password, first_name, last_name, role, status, email_verified) VALUES 
+INSERT INTO users (id, email, password, first_name, last_name, role, status, email_verified) VALUES
   ('550e8400-e29b-41d4-a716-446655440010', 'test@example.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Test', 'User', 'user', 'active', true),
   ('550e8400-e29b-41d4-a716-446655440011', 'admin@example.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'User', 'admin', 'active', true);
 ```
@@ -406,4 +430,5 @@ For issues with the test database setup:
 3. Check existing test implementations for examples
 4. Ensure all dependencies are properly installed
 
-Remember: The test database is designed for reliability and isolation. Always ensure tests are independent and can run in any order.
+Remember: The test database is designed for reliability and isolation. Always
+ensure tests are independent and can run in any order.

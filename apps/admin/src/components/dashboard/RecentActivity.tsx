@@ -55,8 +55,11 @@ export function RecentActivity() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {activities.map((activity) => (
-            <div key={activity.id} className="flex items-start space-x-3 p-3 rounded-lg hover:bg-muted/50">
+          {activities.map(activity => (
+            <div
+              key={activity.id}
+              className="flex items-start space-x-3 p-3 rounded-lg hover:bg-muted/50"
+            >
               <div className="flex-shrink-0">
                 <activity.icon className="h-5 w-5 text-muted-foreground" />
               </div>
@@ -64,13 +67,9 @@ export function RecentActivity() {
                 <div className="text-sm">
                   <span className="font-medium">{activity.user}</span>
                   <span className="text-muted-foreground"> {activity.action}</span>
-                  {activity.template && (
-                    <span className="font-medium"> "{activity.template}"</span>
-                  )}
+                  {activity.template && <span className="font-medium"> "{activity.template}"</span>}
                 </div>
-                <div className="text-xs text-muted-foreground mt-1">
-                  {activity.timestamp}
-                </div>
+                <div className="text-xs text-muted-foreground mt-1">{activity.timestamp}</div>
               </div>
             </div>
           ))}

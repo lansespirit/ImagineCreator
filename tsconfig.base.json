@@ -22,10 +22,10 @@
     "isolatedModules": true,
     "noEmit": true,
     "paths": {
-      "@imagine-creator/shared": ["packages/shared/src/index.ts"],
+      "@imagine-creator/config": ["packages/config/src/index.ts"],
       "@imagine-creator/database": ["packages/database/src/index.ts"],
       "@imagine-creator/server-shared": ["packages/server-shared/src/index.ts"],
-      "@imagine-creator/config": ["packages/config/src/index.ts"],
+      "@imagine-creator/shared": ["packages/shared/src/index.ts"],
       "@imagine-creator/ui": ["apps/ui/src/index.ts"]
     }
   },

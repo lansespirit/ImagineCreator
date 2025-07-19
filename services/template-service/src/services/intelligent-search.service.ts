@@ -21,12 +21,12 @@ export class IntelligentSearchService {
 
   constructor(
     @InjectRepository(PromptTemplate)
-    private readonly templateRepository: Repository<PromptTemplate>,
+    private readonly templateRepository: Repository<PromptTemplate>
   ) {}
 
   async intelligentSearch(
     criteria: SearchCriteriaDto,
-    weights: MatchingWeightsDto = new MatchingWeightsDto(),
+    weights: MatchingWeightsDto = new MatchingWeightsDto()
   ): Promise<{ results: SearchResultDto[]; total: number }> {
     this.logger.debug('Starting intelligent search with criteria:', criteria);
 
@@ -43,14 +43,14 @@ export class IntelligentSearchService {
       .getMany();
 
     // Calculate relevance scores
-    const matchingResults = await this.calculateRelevanceScores(
-      templates,
-      criteria,
-      weights,
-    );
+    const matchingResults = await this.calculateRelevanceScores(templates, criteria, weights);
 
     // Sort by relevance or other criteria
-    const sortedResults = this.sortResults(matchingResults, criteria.sortBy || 'relevance', criteria.sortOrder || 'desc');
+    const sortedResults = this.sortResults(
+      matchingResults,
+      criteria.sortBy || 'relevance',
+      criteria.sortOrder || 'desc'
+    );
 
     // Convert to DTOs
     const results = sortedResults.map(result => this.toSearchResultDto(result));
@@ -74,7 +74,9 @@ export class IntelligentSearchService {
     }
 
     if (criteria.categoryId) {
-      queryBuilder.andWhere('template.categoryId = :categoryId', { categoryId: criteria.categoryId });
+      queryBuilder.andWhere('template.categoryId = :categoryId', {
+        categoryId: criteria.categoryId,
+      });
     }
 
     // Text search in title, description, or prompt text
@@ -91,15 +93,18 @@ export class IntelligentSearchService {
     return queryBuilder;
   }
 
-  private applyJsonbTagFilters(queryBuilder: SelectQueryBuilder<PromptTemplate>, criteria: SearchCriteriaDto): void {
+  private applyJsonbTagFilters(
+    queryBuilder: SelectQueryBuilder<PromptTemplate>,
+    criteria: SearchCriteriaDto
+  ): void {
     const dimensions = [
       'industryDomain',
-      'applicationScenario', 
+      'applicationScenario',
       'subjectContent',
       'artisticStyle',
       'technicalParameters',
       'emotionalAtmosphere',
-      'generationModel'
+      'generationModel',
     ] as const;
 
     dimensions.forEach(dimension => {
@@ -107,10 +112,9 @@ export class IntelligentSearchService {
       if (tags && tags.length > 0) {
         // Use JSONB operators to query tags within metadata
         const paramName = `${dimension}Tags`;
-        queryBuilder.andWhere(
-          `template.metadata->'tags'->>'${dimension}' @> :${paramName}`,
-          { [paramName]: JSON.stringify(tags) }
-        );
+        queryBuilder.andWhere(`template.metadata->'tags'->>'${dimension}' @> :${paramName}`, {
+          [paramName]: JSON.stringify(tags),
+        });
       }
     });
   }
@@ -118,7 +122,7 @@ export class IntelligentSearchService {
   private async calculateRelevanceScores(
     templates: PromptTemplate[],
     criteria: SearchCriteriaDto,
-    weights: MatchingWeightsDto,
+    weights: MatchingWeightsDto
   ): Promise<MatchingResult[]> {
     const results: MatchingResult[] = [];
 
@@ -133,7 +137,7 @@ export class IntelligentSearchService {
   private async calculateTemplateRelevance(
     template: PromptTemplate,
     criteria: SearchCriteriaDto,
-    weights: MatchingWeightsDto,
+    weights: MatchingWeightsDto
   ): Promise<MatchingResult> {
     let totalScore = 0;
     const matchingTags: MatchingResult['matchingTags'] = [];
@@ -145,11 +149,11 @@ export class IntelligentSearchService {
     const dimensions = [
       'industryDomain',
       'applicationScenario',
-      'subjectContent', 
+      'subjectContent',
       'artisticStyle',
       'technicalParameters',
       'emotionalAtmosphere',
-      'generationModel'
+      'generationModel',
     ] as const;
 
     for (const dimension of dimensions) {
@@ -160,7 +164,7 @@ export class IntelligentSearchService {
         const dimensionScore = this.calculateDimensionScore(
           templateTagsInDimension,
           criteriaTagsInDimension,
-          weights,
+          weights
         );
 
         totalScore += dimensionScore.score;
@@ -189,17 +193,15 @@ export class IntelligentSearchService {
   private calculateDimensionScore(
     templateTags: string[],
     criteriaTags: string[],
-    weights: MatchingWeightsDto,
+    weights: MatchingWeightsDto
   ): { score: number; matchedTags: string[]; matchType: 'exact' | 'partial' | 'semantic' } {
     let score = 0;
     let matchedTags: string[] = [];
     let matchType: 'exact' | 'partial' | 'semantic' = 'partial';
 
     // Exact matches
-    const exactMatches = templateTags.filter(tag => 
-      criteriaTags.some(criteriaTag => 
-        tag.toLowerCase() === criteriaTag.toLowerCase()
-      )
+    const exactMatches = templateTags.filter(tag =>
+      criteriaTags.some(criteriaTag => tag.toLowerCase() === criteriaTag.toLowerCase())
     );
 
     if (exactMatches.length > 0) {
@@ -209,10 +211,11 @@ export class IntelligentSearchService {
     }
 
     // Partial matches (substring matching)
-    const partialMatches = templateTags.filter(tag => 
-      criteriaTags.some(criteriaTag => 
-        tag.toLowerCase().includes(criteriaTag.toLowerCase()) ||
-        criteriaTag.toLowerCase().includes(tag.toLowerCase())
+    const partialMatches = templateTags.filter(tag =>
+      criteriaTags.some(
+        criteriaTag =>
+          tag.toLowerCase().includes(criteriaTag.toLowerCase()) ||
+          criteriaTag.toLowerCase().includes(tag.toLowerCase())
       )
     );
 
@@ -226,7 +229,8 @@ export class IntelligentSearchService {
     if (exactMatches.length === 0 && partialMatches.length === 0) {
       const semanticMatches = this.findSemanticMatches(templateTags, criteriaTags);
       if (semanticMatches.length > 0) {
-        score += (semanticMatches.length / criteriaTags.length) * (weights.semanticSimilarity || 0.2);
+        score +=
+          (semanticMatches.length / criteriaTags.length) * (weights.semanticSimilarity || 0.2);
         matchedTags = [...semanticMatches];
         matchType = 'semantic';
       }
@@ -238,25 +242,27 @@ export class IntelligentSearchService {
   private findSemanticMatches(templateTags: string[], criteriaTags: string[]): string[] {
     // Simplified semantic matching - could be enhanced with word embeddings
     const semanticGroups = {
-      'cyberpunk': ['futuristic', 'neon', 'dystopian', 'tech', 'digital'],
-      'realistic': ['photorealistic', 'detailed', 'lifelike', 'natural'],
-      'gaming': ['game', 'video game', 'interactive', 'entertainment'],
-      'portrait': ['face', 'person', 'character', 'human'],
-      'landscape': ['scenery', 'nature', 'environment', 'outdoor'],
+      cyberpunk: ['futuristic', 'neon', 'dystopian', 'tech', 'digital'],
+      realistic: ['photorealistic', 'detailed', 'lifelike', 'natural'],
+      gaming: ['game', 'video game', 'interactive', 'entertainment'],
+      portrait: ['face', 'person', 'character', 'human'],
+      landscape: ['scenery', 'nature', 'environment', 'outdoor'],
     };
 
     const matches: string[] = [];
-    
+
     for (const criteriaTag of criteriaTags) {
       const lowerCriteria = criteriaTag.toLowerCase();
-      
+
       for (const templateTag of templateTags) {
         const lowerTemplate = templateTag.toLowerCase();
-        
+
         // Check if they belong to the same semantic group
         for (const [key, group] of Object.entries(semanticGroups)) {
-          if ((group.includes(lowerCriteria) || key === lowerCriteria) && 
-              (group.includes(lowerTemplate) || key === lowerTemplate)) {
+          if (
+            (group.includes(lowerCriteria) || key === lowerCriteria) &&
+            (group.includes(lowerTemplate) || key === lowerTemplate)
+          ) {
             matches.push(templateTag);
             break;
           }
@@ -270,7 +276,7 @@ export class IntelligentSearchService {
   private sortResults(
     results: MatchingResult[],
     sortBy: string,
-    sortOrder: string,
+    sortOrder: string
   ): MatchingResult[] {
     return results.sort((a, b) => {
       let comparison = 0;
@@ -298,7 +304,7 @@ export class IntelligentSearchService {
 
   private toSearchResultDto(result: MatchingResult): SearchResultDto {
     const templateTags = getTagsFromMetadata(result.template.metadata);
-    
+
     return {
       id: result.template.id,
       title: result.template.title,
@@ -325,10 +331,30 @@ export class IntelligentSearchService {
   private extractKeywords(content: string): string[] {
     // Simple keyword extraction based on common AI art terms
     const artKeywords = [
-      'realistic', 'abstract', 'cyberpunk', 'fantasy', 'portrait', 'landscape',
-      'minimalist', 'detailed', 'colorful', 'monochrome', 'neon', 'dark',
-      'bright', 'atmospheric', 'dramatic', 'soft', 'hard', 'smooth',
-      'textured', 'glossy', 'matte', 'metallic', 'organic', 'geometric'
+      'realistic',
+      'abstract',
+      'cyberpunk',
+      'fantasy',
+      'portrait',
+      'landscape',
+      'minimalist',
+      'detailed',
+      'colorful',
+      'monochrome',
+      'neon',
+      'dark',
+      'bright',
+      'atmospheric',
+      'dramatic',
+      'soft',
+      'hard',
+      'smooth',
+      'textured',
+      'glossy',
+      'matte',
+      'metallic',
+      'organic',
+      'geometric',
     ];
 
     const foundKeywords: string[] = [];

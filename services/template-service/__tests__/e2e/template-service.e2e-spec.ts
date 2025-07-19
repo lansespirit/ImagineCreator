@@ -75,7 +75,9 @@ describe('Template Service E2E', () => {
     app = moduleFixture.createNestApplication();
     await app.init();
 
-    templateRepository = moduleFixture.get<Repository<PromptTemplate>>(getRepositoryToken(PromptTemplate));
+    templateRepository = moduleFixture.get<Repository<PromptTemplate>>(
+      getRepositoryToken(PromptTemplate)
+    );
   });
 
   afterAll(async () => {
@@ -90,9 +92,7 @@ describe('Template Service E2E', () => {
 
   describe('GET /api/templates', () => {
     it('should return all templates', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/api/templates')
-        .expect(200);
+      const response = await request(app.getHttpServer()).get('/api/templates').expect(200);
 
       expect(response.body).toHaveProperty('data');
       expect(Array.isArray(response.body.data)).toBe(true);
@@ -123,7 +123,7 @@ describe('Template Service E2E', () => {
   describe('GET /api/templates/:id', () => {
     it('should return a specific template', async () => {
       const savedTemplate = await templateRepository.save(testData.templates[0]);
-      
+
       const response = await request(app.getHttpServer())
         .get(`/api/templates/${savedTemplate.id}`)
         .expect(200);

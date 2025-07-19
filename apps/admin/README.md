@@ -5,24 +5,28 @@ Administrative interface for managing the ImagineCreator platform.
 ## Features
 
 ### 📊 Dashboard Overview
+
 - Real-time statistics and metrics
 - User growth tracking
 - Generation performance monitoring
 - Recent activity feed
 
 ### 👥 User Management
+
 - User account management
 - Role-based access control
 - Activity monitoring
 - Premium user tracking
 
 ### 🎨 Template Management
+
 - Template approval workflow
 - Category management
 - Template analytics
 - Quality control
 
 ### 📈 Analytics & Reporting
+
 - Usage statistics
 - Performance metrics
 - Revenue tracking
@@ -31,6 +35,7 @@ Administrative interface for managing the ImagineCreator platform.
 ## Development
 
 ### Running the Admin Dashboard
+
 ```bash
 # Start admin dashboard on port 3011
 nx serve admin
@@ -40,11 +45,13 @@ npm run dev:admin
 ```
 
 ### Building for Production
+
 ```bash
 nx build admin
 ```
 
 ### Testing
+
 ```bash
 nx test admin
 ```
@@ -52,6 +59,7 @@ nx test admin
 ## Architecture
 
 ### Tech Stack
+
 - **Framework**: Next.js 15.4 with App Router
 - **UI Library**: Custom @imagine-creator/ui components
 - **Styling**: Tailwind CSS with custom design system
@@ -60,6 +68,7 @@ nx test admin
 - **Icons**: Lucide React
 
 ### Project Structure
+
 ```
 apps/admin/
 ├── src/
@@ -83,15 +92,18 @@ apps/admin/
 ### Key Components
 
 #### AdminLayout
+
 Main layout component with sidebar navigation and header.
 
 #### Dashboard Components
+
 - **StatsOverview**: Key metrics cards
 - **RecentActivity**: Activity feed
 - **UserGrowthChart**: User growth visualization
 - **GenerationMetrics**: Generation performance metrics
 
 #### User Management
+
 - **UsersTable**: User listing with actions
 - **UserStats**: User statistics overview
 
@@ -133,12 +145,14 @@ Admin dashboard uses JWT authentication with role-based access:
 ## Deployment
 
 ### Environment Variables
+
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:8090
 NODE_ENV=production
 ```
 
 ### Docker Build
+
 ```bash
 # Build admin dashboard
 docker build -t imagine-creator-admin -f apps/admin/Dockerfile .
@@ -150,12 +164,14 @@ docker run -p 3011:3011 imagine-creator-admin
 ## Usage
 
 ### Starting the Admin Dashboard
+
 1. Ensure backend services are running
 2. Start the admin dashboard: `nx serve admin`
 3. Navigate to: `http://localhost:3011`
 4. Login with admin credentials
 
 ### Key Features
+
 - **Dashboard**: Overview of platform metrics
 - **User Management**: Create, edit, and manage users
 - **Template Management**: Review and approve templates

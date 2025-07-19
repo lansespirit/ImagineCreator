@@ -3,15 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { 
-  LayoutDashboard, 
-  Users, 
-  FileText, 
-  Image, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Users,
+  FileText,
+  Image,
+  Settings,
   BarChart3,
   Shield,
-  Bell
+  Bell,
 } from 'lucide-react';
 
 const navigation = [
@@ -43,7 +43,7 @@ export function AdminSidebar() {
 
         {/* Navigation */}
         <nav className="flex-1 space-y-1 px-2 py-4">
-          {navigation.map((item) => {
+          {navigation.map(item => {
             const isActive = pathname === item.href;
             return (
               <Link
@@ -70,9 +70,7 @@ export function AdminSidebar() {
 
         {/* Footer */}
         <div className="border-t border-border p-4">
-          <div className="text-xs text-muted-foreground">
-            ImagineCreator Admin v1.0.0
-          </div>
+          <div className="text-xs text-muted-foreground">ImagineCreator Admin v1.0.0</div>
         </div>
       </div>
     </div>

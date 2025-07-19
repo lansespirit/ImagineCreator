@@ -56,11 +56,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return (response as any).message || exception.message;
       }
     }
-    
+
     if (exception instanceof Error) {
       return exception.message;
     }
-    
+
     return 'Internal server error';
   }
 }

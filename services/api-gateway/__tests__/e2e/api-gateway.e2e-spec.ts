@@ -48,15 +48,11 @@ describe('API Gateway E2E', () => {
     it('should return gateway health with all services', async () => {
       // Arrange
       Object.entries(SERVICE_URLS).forEach(([serviceName, url]) => {
-        nock(url)
-          .get('/health')
-          .reply(200, { status: 'ok', service: serviceName });
+        nock(url).get('/health').reply(200, { status: 'ok', service: serviceName });
       });
 
       // Act & Assert
-      const response = await request(app.getHttpServer())
-        .get('/health')
-        .expect(200);
+      const response = await request(app.getHttpServer()).get('/health').expect(200);
 
       expect(response.body).toHaveProperty('status', 'OK');
       expect(response.body).toHaveProperty('timestamp');
@@ -69,26 +65,16 @@ describe('API Gateway E2E', () => {
 
     it('should show unhealthy services', async () => {
       // Arrange
-      nock(SERVICE_URLS['user-service'])
-        .get('/health')
-        .reply(200, { status: 'ok' });
-      
-      nock(SERVICE_URLS['template-service'])
-        .get('/health')
-        .reply(503, { status: 'error' });
-      
-      nock(SERVICE_URLS['ai-agent-service'])
-        .get('/health')
-        .replyWithError('Connection refused');
-      
-      nock(SERVICE_URLS['generation-service'])
-        .get('/health')
-        .reply(200, { status: 'ok' });
+      nock(SERVICE_URLS['user-service']).get('/health').reply(200, { status: 'ok' });
+
+      nock(SERVICE_URLS['template-service']).get('/health').reply(503, { status: 'error' });
+
+      nock(SERVICE_URLS['ai-agent-service']).get('/health').replyWithError('Connection refused');
+
+      nock(SERVICE_URLS['generation-service']).get('/health').reply(200, { status: 'ok' });
 
       // Act & Assert
-      const response = await request(app.getHttpServer())
-        .get('/health')
-        .expect(200);
+      const response = await request(app.getHttpServer()).get('/health').expect(200);
 
       expect(response.body.services['user-service'].status).toBe('healthy');
       expect(response.body.services['template-service'].status).toBe('unhealthy');
@@ -101,14 +87,10 @@ describe('API Gateway E2E', () => {
     it('should proxy GET request to user service', async () => {
       // Arrange
       const mockUserData = { id: '1', email: 'test@example.com', username: 'testuser' };
-      nock(SERVICE_URLS['user-service'])
-        .get('/api/users/profile')
-        .reply(200, mockUserData);
+      nock(SERVICE_URLS['user-service']).get('/api/users/profile').reply(200, mockUserData);
 
       // Act & Assert
-      const response = await request(app.getHttpServer())
-        .get('/users/profile')
-        .expect(200);
+      const response = await request(app.getHttpServer()).get('/users/profile').expect(200);
 
       expect(response.body).toEqual(mockUserData);
     });
@@ -117,7 +99,7 @@ describe('API Gateway E2E', () => {
       // Arrange
       const userData = { email: 'new@example.com', password: 'password123' };
       const responseData = { id: '2', email: 'new@example.com' };
-      
+
       nock(SERVICE_URLS['user-service'])
         .post('/api/users/register', userData)
         .reply(201, responseData);
@@ -138,23 +120,17 @@ describe('API Gateway E2E', () => {
         .reply(404, { error: 'User not found' });
 
       // Act & Assert
-      const response = await request(app.getHttpServer())
-        .get('/users/404')
-        .expect(404);
+      const response = await request(app.getHttpServer()).get('/users/404').expect(404);
 
       expect(response.body).toEqual({ error: 'User not found' });
     });
 
     it('should handle user service unavailable', async () => {
       // Arrange
-      nock(SERVICE_URLS['user-service'])
-        .get('/api/users/test')
-        .replyWithError('ECONNREFUSED');
+      nock(SERVICE_URLS['user-service']).get('/api/users/test').replyWithError('ECONNREFUSED');
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/users/test')
-        .expect(502); // Bad Gateway
+      await request(app.getHttpServer()).get('/users/test').expect(502); // Bad Gateway
     });
 
     it('should proxy nested user service routes', async () => {
@@ -179,7 +155,7 @@ describe('API Gateway E2E', () => {
         results: [{ id: '1', title: 'Test Template' }],
         total: 1,
       };
-      
+
       nock(SERVICE_URLS['template-service'])
         .post('/api/templates/search')
         .reply(200, searchResults);
@@ -197,7 +173,7 @@ describe('API Gateway E2E', () => {
       // Arrange
       const templateData = { title: 'New Template', content: 'Template content' };
       const createdTemplate = { id: '1', ...templateData };
-      
+
       nock(SERVICE_URLS['template-service'])
         .post('/api/templates', templateData)
         .reply(201, createdTemplate);
@@ -218,7 +194,7 @@ describe('API Gateway E2E', () => {
         searchCriteria: { tags: ['cyberpunk'] },
         confidence: 0.85,
       };
-      
+
       nock(SERVICE_URLS['template-service'])
         .post('/api/templates/search/analyze')
         .reply(200, analysisResult);
@@ -237,7 +213,7 @@ describe('API Gateway E2E', () => {
     it('should proxy AI agent requests with authentication', async () => {
       // Arrange
       const agentResponse = { analysis: 'completed', result: 'analyzed data' };
-      
+
       nock(SERVICE_URLS['ai-agent-service'])
         .post('/api/ai-agents/analyze')
         .reply(200, agentResponse);
@@ -273,7 +249,7 @@ describe('API Gateway E2E', () => {
       // Arrange
       const generationRequest = { templateId: '1', parameters: { style: 'realistic' } };
       const generationResponse = { id: 'gen-1', status: 'queued' };
-      
+
       nock(SERVICE_URLS['generation-service'])
         .post('/api/generations', generationRequest)
         .reply(201, generationResponse);
@@ -290,8 +266,12 @@ describe('API Gateway E2E', () => {
 
     it('should proxy generation status requests', async () => {
       // Arrange
-      const statusResponse = { id: 'gen-1', status: 'completed', imageUrl: 'https://example.com/image.jpg' };
-      
+      const statusResponse = {
+        id: 'gen-1',
+        status: 'completed',
+        imageUrl: 'https://example.com/image.jpg',
+      };
+
       nock(SERVICE_URLS['generation-service'])
         .get('/api/generations/gen-1/status')
         .reply(200, statusResponse);
@@ -310,7 +290,7 @@ describe('API Gateway E2E', () => {
     it('should forward authorization headers', async () => {
       // Arrange
       const authToken = 'Bearer test-jwt-token';
-      
+
       nock(SERVICE_URLS['user-service'])
         .get('/api/users/profile')
         .matchHeader('authorization', authToken)
@@ -332,9 +312,7 @@ describe('API Gateway E2E', () => {
         .reply(200, []);
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/templates')
-        .expect(200);
+      await request(app.getHttpServer()).get('/templates').expect(200);
     });
 
     it('should forward query parameters', async () => {
@@ -345,9 +323,7 @@ describe('API Gateway E2E', () => {
         .reply(200, []);
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/templates?limit=10&category=art')
-        .expect(200);
+      await request(app.getHttpServer()).get('/templates?limit=10&category=art').expect(200);
     });
 
     it('should generate request ID for tracking', async () => {
@@ -358,9 +334,7 @@ describe('API Gateway E2E', () => {
         .reply(200, { id: '1' });
 
       // Act & Assert
-      const response = await request(app.getHttpServer())
-        .get('/users/profile')
-        .expect(200);
+      const response = await request(app.getHttpServer()).get('/users/profile').expect(200);
 
       // The request should have included an x-request-id header
     });
@@ -374,9 +348,7 @@ describe('API Gateway E2E', () => {
         .reply(200, { id: '1', title: 'Test Template' });
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/templates/1')
-        .expect(200);
+      await request(app.getHttpServer()).get('/templates/1').expect(200);
     });
 
     it('should support POST requests', async () => {
@@ -409,9 +381,7 @@ describe('API Gateway E2E', () => {
 
     it('should support DELETE requests', async () => {
       // Arrange
-      nock(SERVICE_URLS['template-service'])
-        .delete('/api/templates/1')
-        .reply(204);
+      nock(SERVICE_URLS['template-service']).delete('/api/templates/1').reply(204);
 
       // Act & Assert
       await request(app.getHttpServer())
@@ -444,9 +414,7 @@ describe('API Gateway E2E', () => {
         .reply(200, []);
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/templates')
-        .expect(502); // Bad Gateway due to timeout
+      await request(app.getHttpServer()).get('/templates').expect(502); // Bad Gateway due to timeout
     });
 
     it('should handle malformed JSON in requests', async () => {
@@ -460,24 +428,20 @@ describe('API Gateway E2E', () => {
 
     it('should handle unknown routes', async () => {
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/unknown-service/test')
-        .expect(404);
+      await request(app.getHttpServer()).get('/unknown-service/test').expect(404);
     });
 
     it('should preserve original error status codes', async () => {
       // Arrange
       const statusCodes = [400, 401, 403, 404, 422, 500, 503];
-      
+
       for (const statusCode of statusCodes) {
         nock(SERVICE_URLS['user-service'])
           .get(`/api/users/error-${statusCode}`)
           .reply(statusCode, { error: `Error ${statusCode}` });
 
         // Act & Assert
-        await request(app.getHttpServer())
-          .get(`/users/error-${statusCode}`)
-          .expect(statusCode);
+        await request(app.getHttpServer()).get(`/users/error-${statusCode}`).expect(statusCode);
       }
     });
   });
@@ -491,9 +455,7 @@ describe('API Gateway E2E', () => {
           .get(`/api/templates/${i}`)
           .reply(200, { id: String(i), title: `Template ${i}` });
 
-        return request(app.getHttpServer())
-          .get(`/templates/${i}`)
-          .expect(200);
+        return request(app.getHttpServer()).get(`/templates/${i}`).expect(200);
       });
 
       // Act
@@ -508,9 +470,7 @@ describe('API Gateway E2E', () => {
 
     it('should handle concurrent requests to different services', async () => {
       // Arrange
-      nock(SERVICE_URLS['user-service'])
-        .get('/api/users/1')
-        .reply(200, { id: '1', type: 'user' });
+      nock(SERVICE_URLS['user-service']).get('/api/users/1').reply(200, { id: '1', type: 'user' });
 
       nock(SERVICE_URLS['template-service'])
         .get('/api/templates/1')
@@ -524,7 +484,10 @@ describe('API Gateway E2E', () => {
       const [userResponse, templateResponse, agentResponse] = await Promise.all([
         request(app.getHttpServer()).get('/users/1').expect(200),
         request(app.getHttpServer()).get('/templates/1').expect(200),
-        request(app.getHttpServer()).get('/ai-agents/1').set('Authorization', 'Bearer token').expect(200),
+        request(app.getHttpServer())
+          .get('/ai-agents/1')
+          .set('Authorization', 'Bearer token')
+          .expect(200),
       ]);
 
       // Assert

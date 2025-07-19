@@ -38,9 +38,9 @@ describe('ProxyService', () => {
     method: 'GET',
     path: '/users/profile',
     headers: {
-      'authorization': 'Bearer test-token',
+      authorization: 'Bearer test-token',
       'content-type': 'application/json',
-      'accept': 'application/json',
+      accept: 'application/json',
     },
     query: { limit: '10' },
     body: {},
@@ -108,9 +108,9 @@ describe('ProxyService', () => {
         method: 'GET',
         url: 'http://localhost:8091/api/users/profile',
         headers: {
-          'authorization': 'Bearer test-token',
+          authorization: 'Bearer test-token',
           'content-type': 'application/json',
-          'accept': 'application/json',
+          accept: 'application/json',
           'x-gateway-forwarded': 'true',
           'x-forwarded-host': 'localhost:8090',
         },
@@ -162,7 +162,7 @@ describe('ProxyService', () => {
       await expect(
         service.proxyRequest('unknown-service', mockRequest as any, mockResponse as any)
       ).rejects.toThrow(BadGatewayException);
-      
+
       await expect(
         service.proxyRequest('unknown-service', mockRequest as any, mockResponse as any)
       ).rejects.toThrow('Service unknown-service not found');
@@ -179,7 +179,7 @@ describe('ProxyService', () => {
       await expect(
         service.proxyRequest('user-service', mockRequest as any, mockResponse as any)
       ).rejects.toThrow(BadGatewayException);
-      
+
       await expect(
         service.proxyRequest('user-service', mockRequest as any, mockResponse as any)
       ).rejects.toThrow('Service user-service is unavailable');
@@ -214,7 +214,7 @@ describe('ProxyService', () => {
       await expect(
         service.proxyRequest('user-service', mockRequest as any, mockResponse as any)
       ).rejects.toThrow(BadGatewayException);
-      
+
       await expect(
         service.proxyRequest('user-service', mockRequest as any, mockResponse as any)
       ).rejects.toThrow('Proxy error: Something went wrong');
@@ -312,9 +312,9 @@ describe('ProxyService', () => {
       // Arrange
       const request: any = {
         headers: {
-          'authorization': 'Bearer token',
+          authorization: 'Bearer token',
           'content-type': 'application/json',
-          'accept': 'application/json',
+          accept: 'application/json',
           'user-agent': 'Test Agent',
           'x-custom-header': 'should-not-be-forwarded',
         },
@@ -329,9 +329,9 @@ describe('ProxyService', () => {
 
       // Assert
       expect(result).toEqual({
-        'authorization': 'Bearer token',
+        authorization: 'Bearer token',
         'content-type': 'application/json',
-        'accept': 'application/json',
+        accept: 'application/json',
         'user-agent': 'Test Agent',
         'x-gateway-forwarded': 'true',
         'x-forwarded-host': 'localhost:8090',
@@ -342,7 +342,7 @@ describe('ProxyService', () => {
       // Arrange
       const request = {
         headers: {
-          'accept': ['application/json', 'text/html'],
+          accept: ['application/json', 'text/html'],
         },
         get: jest.fn(() => 'localhost:8090'),
       };
@@ -378,17 +378,20 @@ describe('ProxyService', () => {
       });
 
       expect(httpService.get).toHaveBeenCalledTimes(3);
-      expect(httpService.get).toHaveBeenCalledWith(
-        'http://localhost:8091/health',
-        { timeout: 5000 }
-      );
+      expect(httpService.get).toHaveBeenCalledWith('http://localhost:8091/health', {
+        timeout: 5000,
+      });
     });
 
     it('should handle unhealthy services', async () => {
       // Arrange
       jest.spyOn(httpService, 'get').mockImplementation((url: string) => {
         if (url.includes('8091')) {
-          return of({ data: { status: 'ok' }, status: 200, config: { timeout: 5000 } } as AxiosResponse);
+          return of({
+            data: { status: 'ok' },
+            status: 200,
+            config: { timeout: 5000 },
+          } as AxiosResponse);
         } else {
           return throwError(() => new Error('Service unavailable'));
         }

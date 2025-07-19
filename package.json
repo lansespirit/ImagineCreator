@@ -49,6 +49,7 @@
   "license": "MIT",
   "devDependencies": {
     "@nx/eslint": "^21.2.4",
+    "@nx/eslint-plugin": "^21.3.0",
     "@nx/jest": "^21.2.4",
     "@nx/js": "^21.2.4",
     "@nx/nest": "^21.2.4",
@@ -58,6 +59,8 @@
     "@nx/webpack": "^21.2.4",
     "@nx/workspace": "^21.2.4",
     "@types/jest": "^30.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.37.0",
+    "@typescript-eslint/parser": "^8.37.0",
     "concurrently": "^9.1.0",
     "eslint": "^9.17.0",
     "jest": "^30.0.4",
@@ -65,6 +68,7 @@
     "nx": "^21.2.4",
     "prettier": "^3.4.2",
     "ts-jest": "^29.4.0",
+    "tslib": "^2.8.1",
     "typescript": "^5.8.3"
   },
   "engines": {
@@ -75,6 +79,8 @@
     "includedScripts": []
   },
   "dependencies": {
+    "@ag-ui/client": "^0.0.35",
+    "@ag-ui/core": "^0.0.35",
     "nestjs-i18n": "^10.5.1"
   }
 }

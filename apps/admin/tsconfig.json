@@ -19,14 +19,10 @@
     ],
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@imagine-creator/ui": ["../ui/src"]
     }
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "../../dist/apps/admin/.next/types/**/*.ts"
-  ],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "../../dist/apps/admin/.next/types/**/*.ts"],
   "exclude": ["node_modules"]
 }

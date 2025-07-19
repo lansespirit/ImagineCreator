@@ -20,12 +20,7 @@ import {
   LoginDtoValidation,
   UpdateUserDtoValidation,
 } from './dto/user.dto';
-import {
-  ApiResponse,
-  AuthResponseDto,
-  UserResponseDto,
-  UserRole,
-} from '@imagine-creator/shared';
+import { ApiResponse, AuthResponseDto, UserResponseDto, UserRole } from '@imagine-creator/shared';
 
 @Controller('users')
 export class UserController {
@@ -39,8 +34,9 @@ export class UserController {
     return {
       success: true,
       data: user,
-      message: 'User registered successfully',
-      timestamp: new Date().toISOString(),
+      meta: {
+        timestamp: new Date().toISOString(),
+      },
     };
   }
 
@@ -53,8 +49,9 @@ export class UserController {
     return {
       success: true,
       data: authResponse,
-      message: 'Login successful',
-      timestamp: new Date().toISOString(),
+      meta: {
+        timestamp: new Date().toISOString(),
+      },
     };
   }
 
@@ -67,8 +64,9 @@ export class UserController {
     return {
       success: true,
       data: authResponse,
-      message: 'Token refreshed successfully',
-      timestamp: new Date().toISOString(),
+      meta: {
+        timestamp: new Date().toISOString(),
+      },
     };
   }
 
@@ -80,8 +78,9 @@ export class UserController {
     return {
       success: true,
       data: req.user,
-      message: 'Profile retrieved successfully',
-      timestamp: new Date().toISOString(),
+      meta: {
+        timestamp: new Date().toISOString(),
+      },
     };
   }
 
@@ -91,30 +90,27 @@ export class UserController {
     @Request() req: { user: UserResponseDto },
     @Body(ValidationPipe) updateUserDto: UpdateUserDtoValidation
   ): Promise<ApiResponse<UserResponseDto>> {
-    const user = await this.userService.updateUser(
-      req.user.id,
-      updateUserDto
-    );
+    const user = await this.userService.updateUser(req.user.id, updateUserDto);
     return {
       success: true,
       data: user,
-      message: 'Profile updated successfully',
-      timestamp: new Date().toISOString(),
+      meta: {
+        timestamp: new Date().toISOString(),
+      },
     };
   }
 
   @Get(':id')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.MODERATOR)
-  async getUserById(
-    @Param('id') id: string
-  ): Promise<ApiResponse<UserResponseDto>> {
+  async getUserById(@Param('id') id: string): Promise<ApiResponse<UserResponseDto>> {
     const user = await this.userService.findById(id);
     return {
       success: true,
       data: user,
-      message: 'User retrieved successfully',
-      timestamp: new Date().toISOString(),
+      meta: {
+        timestamp: new Date().toISOString(),
+      },
     };
   }
 }

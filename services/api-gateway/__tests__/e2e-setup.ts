@@ -56,7 +56,7 @@ beforeAll(async () => {
 afterAll(async () => {
   // Clean up nock interceptors
   nock.cleanAll();
-  
+
   if (app) {
     await app.close();
   }
@@ -82,7 +82,7 @@ afterEach(() => {
 global.e2eUtils = {
   getApp: () => global.testApp,
   getModule: () => global.testModule,
-  
+
   // Mock service responses
   mockServiceHealth: (serviceName: string, isHealthy = true) => {
     const serviceUrl = SERVICE_URLS[serviceName];
@@ -90,7 +90,7 @@ global.e2eUtils = {
       throw new Error(`Unknown service: ${serviceName}`);
     }
 
-    const healthResponse = isHealthy 
+    const healthResponse = isHealthy
       ? { status: 'ok', service: serviceName }
       : { status: 'error', service: serviceName };
 
@@ -101,7 +101,7 @@ global.e2eUtils = {
 
   mockUserService: (endpoint: string, method = 'GET', response: any, statusCode = 200) => {
     const scope = nock(SERVICE_URLS['user-service']);
-    
+
     switch (method.toUpperCase()) {
       case 'GET':
         return scope.get(`/api/users${endpoint}`).reply(statusCode, response);
@@ -118,7 +118,7 @@ global.e2eUtils = {
 
   mockTemplateService: (endpoint: string, method = 'GET', response: any, statusCode = 200) => {
     const scope = nock(SERVICE_URLS['template-service']);
-    
+
     switch (method.toUpperCase()) {
       case 'GET':
         return scope.get(`/api/templates${endpoint}`).reply(statusCode, response);
@@ -135,7 +135,7 @@ global.e2eUtils = {
 
   mockAiAgentService: (endpoint: string, method = 'GET', response: any, statusCode = 200) => {
     const scope = nock(SERVICE_URLS['ai-agent-service']);
-    
+
     switch (method.toUpperCase()) {
       case 'GET':
         return scope.get(`/api/ai-agents${endpoint}`).reply(statusCode, response);
@@ -148,7 +148,7 @@ global.e2eUtils = {
 
   mockGenerationService: (endpoint: string, method = 'GET', response: any, statusCode = 200) => {
     const scope = nock(SERVICE_URLS['generation-service']);
-    
+
     switch (method.toUpperCase()) {
       case 'GET':
         return scope.get(`/api/generations${endpoint}`).reply(statusCode, response);

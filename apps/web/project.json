@@ -12,7 +12,7 @@
       }
     },
     "serve": {
-      "executor": "@nx/next:serve",
+      "executor": "@nx/next:server",
       "options": {
         "buildTarget": "web:build",
         "dev": true,

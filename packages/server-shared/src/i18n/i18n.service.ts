@@ -27,7 +27,7 @@ export class I18nTranslationService {
     context?: I18nContext
   ): Promise<string> {
     const locale = context?.locale || options.locale || 'en';
-    
+
     try {
       return await this.i18nService.translate(key, {
         lang: locale,
@@ -49,11 +49,11 @@ export class I18nTranslationService {
     context?: I18nContext
   ): Promise<Record<string, string>> {
     const translations: Record<string, string> = {};
-    
+
     for (const key of keys) {
       translations[key] = await this.translate(key, options, context);
     }
-    
+
     return translations;
   }
 
@@ -100,11 +100,7 @@ export class I18nTranslationService {
   /**
    * Format currency based on locale
    */
-  formatCurrency(
-    amount: number,
-    currency: string = 'USD',
-    locale: string = 'en'
-  ): string {
+  formatCurrency(amount: number, currency: string = 'USD', locale: string = 'en'): string {
     try {
       return new Intl.NumberFormat(locale, {
         style: 'currency',
@@ -122,11 +118,7 @@ export class I18nTranslationService {
   /**
    * Format date based on locale
    */
-  formatDate(
-    date: Date,
-    locale: string = 'en',
-    options: Intl.DateTimeFormatOptions = {}
-  ): string {
+  formatDate(date: Date, locale: string = 'en', options: Intl.DateTimeFormatOptions = {}): string {
     try {
       return new Intl.DateTimeFormat(locale, options).format(date);
     } catch (error) {

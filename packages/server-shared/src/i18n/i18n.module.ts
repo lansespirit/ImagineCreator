@@ -1,5 +1,11 @@
 import { Module } from '@nestjs/common';
-import { I18nModule, AcceptLanguageResolver, QueryResolver, HeaderResolver, CookieResolver } from 'nestjs-i18n';
+import {
+  I18nModule,
+  AcceptLanguageResolver,
+  QueryResolver,
+  HeaderResolver,
+  CookieResolver,
+} from 'nestjs-i18n';
 import { join } from 'path';
 import { i18nConfig } from '@imagine-creator/config';
 

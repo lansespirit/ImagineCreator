@@ -5,14 +5,16 @@
   "tags": ["scope:backend", "type:service"],
   "targets": {
     "build": {
-      "executor": "@nx/nest:build",
+      "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/services/generation-service"
+        "outputPath": "dist/services/generation-service",
+        "main": "services/generation-service/src/main.ts",
+        "tsConfig": "services/generation-service/tsconfig.json"
       }
     },
     "serve": {
-      "executor": "@nx/nest:serve",
+      "executor": "@nx/js:node",
       "options": {
         "buildTarget": "generation-service:build"
       }

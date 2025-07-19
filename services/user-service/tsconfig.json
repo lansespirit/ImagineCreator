@@ -12,7 +12,7 @@
     "baseUrl": "./",
     "incremental": true,
     "skipLibCheck": true,
-    
+
     // 启用严格模式 (按项目要求)
     "strict": true,
     "strictNullChecks": true,
@@ -26,7 +26,7 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "noPropertyAccessFromIndexSignature": true,
-    
+
     // 额外的类型检查
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -34,11 +34,11 @@
     "forceConsistentCasingInFileNames": true,
     "allowUnusedLabels": false,
     "allowUnreachableCode": false,
-    
+
     // 模块解析
     "esModuleInterop": true,
     "importHelpers": true,
-    
+
     "paths": {
       "@/*": ["src/*"],
       "@shared/*": ["../../packages/shared/src/*"],
@@ -48,13 +48,6 @@
       "@imagine-creator/config": ["../../packages/config/src/index.ts"]
     }
   },
-  "include": [
-    "src/**/*",
-    "test/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "coverage"
-  ]
+  "include": ["src/**/*", "test/**/*"],
+  "exclude": ["node_modules", "dist", "coverage"]
 }

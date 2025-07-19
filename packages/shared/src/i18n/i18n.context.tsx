@@ -64,16 +64,16 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
   const setLocale = (newLocale: SupportedLocale) => {
     if (isValidLocale(newLocale)) {
       setLocaleState(newLocale);
-      
+
       // Save to localStorage
       localStorage.setItem('locale', newLocale);
-      
+
       // Save to cookie
       document.cookie = `locale=${newLocale}; path=/; max-age=31536000; SameSite=Strict`;
-      
+
       // Update document language
       document.documentElement.lang = newLocale;
-      
+
       // Update document direction
       const localeInfo = getLocaleInfo(newLocale);
       document.documentElement.dir = localeInfo.direction;
@@ -83,7 +83,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
   const t = (key: string, params: Record<string, any> = {}): string => {
     const keys = key.split('.');
     let value: any = currentTranslations;
-    
+
     for (const k of keys) {
       if (value && typeof value === 'object' && k in value) {
         value = value[k];
@@ -93,22 +93,19 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
         return key;
       }
     }
-    
+
     if (typeof value !== 'string') {
       console.warn(`Translation value is not a string for key: ${key}`);
       return key;
     }
-    
+
     // Replace parameters in the translation
     return value.replace(/\\{\\{(\\w+)\\}\\}/g, (match, paramName) => {
       return params[paramName] ?? match;
     });
   };
 
-  const formatDate = (
-    date: Date,
-    options: Intl.DateTimeFormatOptions = {}
-  ): string => {
+  const formatDate = (date: Date, options: Intl.DateTimeFormatOptions = {}): string => {
     try {
       return new Intl.DateTimeFormat(locale, options).format(date);
     } catch (error) {
@@ -117,10 +114,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
     }
   };
 
-  const formatCurrency = (
-    amount: number,
-    currency: string = 'USD'
-  ): string => {
+  const formatCurrency = (amount: number, currency: string = 'USD'): string => {
     try {
       return new Intl.NumberFormat(locale, {
         style: 'currency',
@@ -135,10 +129,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
     }
   };
 
-  const formatNumber = (
-    number: number,
-    options: Intl.NumberFormatOptions = {}
-  ): string => {
+  const formatNumber = (number: number, options: Intl.NumberFormatOptions = {}): string => {
     try {
       return new Intl.NumberFormat(locale, options).format(number);
     } catch (error) {
@@ -151,7 +142,15 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
   const isRTL = localeInfo.direction === 'rtl';
 
   const availableLocales: SupportedLocale[] = [
-    'en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'fr', 'de', 'ru'
+    'en',
+    'zh-CN',
+    'zh-TW',
+    'ja',
+    'ko',
+    'es',
+    'fr',
+    'de',
+    'ru',
   ];
 
   const value: I18nContextType = {
@@ -166,22 +165,18 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({
     availableLocales,
   };
 
-  return (
-    <I18nContext.Provider value={value}>
-      {children}
-    </I18nContext.Provider>
-  );
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 };
 
 // Translation hook with key validation
 export const useTranslation = (namespace?: string) => {
   const { t, locale, localeInfo } = useI18n();
-  
+
   const translate = (key: string, params?: Record<string, any>) => {
     const fullKey = namespace ? `${namespace}.${key}` : key;
     return t(fullKey, params);
   };
-  
+
   return {
     t: translate,
     locale,
@@ -195,11 +190,11 @@ export const LocaleConditional: React.FC<{
   children: React.ReactNode;
 }> = ({ locales, children }) => {
   const { locale } = useI18n();
-  
+
   if (locales.includes(locale)) {
     return <>{children}</>;
   }
-  
+
   return null;
 };
 

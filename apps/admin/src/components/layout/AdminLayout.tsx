@@ -12,9 +12,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <AdminSidebar />
       <div className="admin-main">
         <AdminHeader />
-        <main className="admin-content">
-          {children}
-        </main>
+        <main className="admin-content">{children}</main>
       </div>
     </div>
   );

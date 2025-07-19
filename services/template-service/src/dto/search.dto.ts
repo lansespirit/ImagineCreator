@@ -1,4 +1,13 @@
-import { IsOptional, IsString, IsArray, IsNumber, IsBoolean, IsEnum, Min, Max } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsArray,
+  IsNumber,
+  IsBoolean,
+  IsEnum,
+  Min,
+  Max,
+} from 'class-validator';
 import { TagDimensionsMetadata } from '../types/tag-dimensions.types';
 
 export class SearchCriteriaDto {

@@ -1,4 +1,12 @@
-import { IsString, IsOptional, IsArray, IsNumber, IsBoolean, IsUUID, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsArray,
+  IsNumber,
+  IsBoolean,
+  IsUUID,
+  IsEnum,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { TagDimensionsMetadata } from '../types/tag-dimensions.types';
 

@@ -25,67 +25,43 @@ export class ProxyController {
 
   @All('users')
   @Public() // User service handles its own auth
-  async proxyToUserServiceBase(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToUserServiceBase(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('user-service', req, res);
   }
 
   @All('users/*path')
   @Public() // User service handles its own auth
-  async proxyToUserService(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToUserService(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('user-service', req, res);
   }
 
   @All('ai-agents')
-  async proxyToAiAgentServiceBase(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToAiAgentServiceBase(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('ai-agent-service', req, res);
   }
 
   @All('ai-agents/*path')
-  async proxyToAiAgentService(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToAiAgentService(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('ai-agent-service', req, res);
   }
 
   @All('templates')
-  async proxyToTemplateServiceBase(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToTemplateServiceBase(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('template-service', req, res);
   }
 
   @All('templates/*path')
-  async proxyToTemplateService(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToTemplateService(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('template-service', req, res);
   }
 
   @All('generations')
-  async proxyToGenerationServiceBase(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToGenerationServiceBase(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('generation-service', req, res);
   }
 
   @All('generations/*path')
-  async proxyToGenerationService(
-    @Req() req: Request,
-    @Res() res: Response
-  ): Promise<void> {
+  async proxyToGenerationService(@Req() req: Request, @Res() res: Response): Promise<void> {
     return this.proxyService.proxyRequest('generation-service', req, res);
   }
 }

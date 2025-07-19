@@ -1,14 +1,14 @@
 import { DataSource, EntityManager, QueryRunner } from 'typeorm';
 import { config } from 'dotenv';
 import { resolve } from 'path';
-import { 
-  User, 
-  Category, 
-  PromptTemplate, 
-  PromptEmbedding, 
-  GenerationTask, 
-  GeneratedImage, 
-  UserSession
+import {
+  User,
+  Category,
+  PromptTemplate,
+  PromptEmbedding,
+  GenerationTask,
+  GeneratedImage,
+  UserSession,
 } from '@imagine-creator/database';
 
 // Load test environment variables
@@ -16,7 +16,7 @@ config({ path: resolve(__dirname, '../../.env.test') });
 
 /**
  * Test Database Helper
- * 
+ *
  * Provides utilities for managing database connections and transactions during testing.
  * Supports both isolation strategies:
  * 1. Transaction-based isolation (faster, recommended for unit/integration tests)
@@ -52,7 +52,7 @@ export class TestDatabaseHelper {
       type: 'postgres',
       host: process.env['DB_HOST'] || 'localhost',
       port: parseInt(process.env['DB_PORT'] || '5442', 10),
-      username: process.env['DB_USER'] || 'imagine_user',
+      username: process.env['DB_USERNAME'] || 'imagine_user',
       password: process.env['DB_PASSWORD'] || 'imagine_pass',
       database: process.env['DB_NAME'] || 'test_db',
       entities: [
@@ -166,7 +166,6 @@ export class TestDatabaseHelper {
 
       // Re-enable foreign key constraints
       await this.dataSource.query('SET session_replication_role = DEFAULT;');
-
     } catch (error) {
       console.error('Failed to clean tables:', error);
       throw error;
@@ -178,7 +177,7 @@ export class TestDatabaseHelper {
    */
   async createTestUser(overrides: Partial<User> = {}): Promise<User> {
     const entityManager = this.getEntityManager();
-    
+
     const testUser = entityManager.create(User, {
       email: `test-${Date.now()}@example.com`,
       password: '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // 'password'
@@ -198,7 +197,7 @@ export class TestDatabaseHelper {
    */
   async createTestCategory(overrides: Partial<Category> = {}): Promise<Category> {
     const entityManager = this.getEntityManager();
-    
+
     const testCategory = entityManager.create(Category, {
       name: `Test Category ${Date.now()}`,
       description: 'Test category for integration tests',

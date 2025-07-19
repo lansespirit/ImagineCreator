@@ -36,12 +36,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     // This handles cases where instanceof fails due to module resolution issues
     if (
       exception instanceof HttpException ||
-      (exception && 
-       typeof exception === 'object' && 
-       'getStatus' in exception && 
-       'getResponse' in exception && 
-       typeof (exception as any).getStatus === 'function' && 
-       typeof (exception as any).getResponse === 'function')
+      (exception &&
+        typeof exception === 'object' &&
+        'getStatus' in exception &&
+        'getResponse' in exception &&
+        typeof (exception as any).getStatus === 'function' &&
+        typeof (exception as any).getResponse === 'function')
     ) {
       const httpException = exception as HttpException;
       status = httpException.getStatus();

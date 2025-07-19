@@ -21,7 +21,8 @@ global.console = {
 (global as any).testUtils = {
   generateUuid: () => Math.random().toString(36).substr(2, 9),
   createMockDate: () => new Date('2024-01-01T00:00:00.000Z'),
-  createMockJwtToken: () => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0LXVzZXItaWQiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJpYXQiOjE2ODQwMDAwMDAsImV4cCI6MTY4NDAwMzYwMH0.test-signature',
+  createMockJwtToken: () =>
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0LXVzZXItaWQiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJpYXQiOjE2ODQwMDAwMDAsImV4cCI6MTY4NDAwMzYwMH0.test-signature',
   createMockUser: () => ({
     id: (global as any).testUtils.generateUuid(),
     email: 'test@example.com',
@@ -65,7 +66,7 @@ beforeAll(() => {
   process.env['PORT'] = '8090';
   process.env['JWT_SECRET'] = 'test-jwt-secret-key-for-gateway';
   process.env['JWT_EXPIRES_IN'] = '1h';
-  
+
   // Mock service URLs for testing
   process.env['USER_SERVICE_URL'] = 'http://localhost:8091';
   process.env['TEMPLATE_SERVICE_URL'] = 'http://localhost:8093';

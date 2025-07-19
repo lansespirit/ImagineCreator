@@ -36,22 +36,14 @@ export class CustomLoggerService implements LoggerService {
   constructor(configService: ConfigService<AppConfig>) {
     this.serviceName = configService.get('serviceName') ?? 'user-service';
     this.logLevel = (
-      configService.get('nodeEnv') === 'production'
-        ? LogLevel.INFO
-        : LogLevel.DEBUG
+      configService.get('nodeEnv') === 'production' ? LogLevel.INFO : LogLevel.DEBUG
     ) as LogLevel;
     this.enableColors = configService.get('nodeEnv') !== 'production';
     this.enableTimestamp = true;
   }
 
   private shouldLog(level: LogLevel): boolean {
-    const levels = [
-      LogLevel.ERROR,
-      LogLevel.WARN,
-      LogLevel.INFO,
-      LogLevel.DEBUG,
-      LogLevel.VERBOSE,
-    ];
+    const levels = [LogLevel.ERROR, LogLevel.WARN, LogLevel.INFO, LogLevel.DEBUG, LogLevel.VERBOSE];
     return levels.indexOf(level) <= levels.indexOf(this.logLevel);
   }
 
@@ -102,32 +94,17 @@ export class CustomLoggerService implements LoggerService {
       return;
     }
 
-    const formattedMessage = this.formatMessage(
-      LogLevel.INFO,
-      message,
-      context,
-      metadata
-    );
+    const formattedMessage = this.formatMessage(LogLevel.INFO, message, context, metadata);
     this.logWithColor(LogLevel.INFO, formattedMessage);
   }
 
-  error(
-    message: string,
-    trace?: string,
-    context?: string,
-    metadata?: LogMetadata
-  ): void {
+  error(message: string, trace?: string, context?: string, metadata?: LogMetadata): void {
     if (!this.shouldLog(LogLevel.ERROR)) {
       return;
     }
 
     const errorMetadata = { ...metadata, stack: trace };
-    const formattedMessage = this.formatMessage(
-      LogLevel.ERROR,
-      message,
-      context,
-      errorMetadata
-    );
+    const formattedMessage = this.formatMessage(LogLevel.ERROR, message, context, errorMetadata);
     this.logWithColor(LogLevel.ERROR, formattedMessage);
   }
 
@@ -136,12 +113,7 @@ export class CustomLoggerService implements LoggerService {
       return;
     }
 
-    const formattedMessage = this.formatMessage(
-      LogLevel.WARN,
-      message,
-      context,
-      metadata
-    );
+    const formattedMessage = this.formatMessage(LogLevel.WARN, message, context, metadata);
     this.logWithColor(LogLevel.WARN, formattedMessage);
   }
 
@@ -150,12 +122,7 @@ export class CustomLoggerService implements LoggerService {
       return;
     }
 
-    const formattedMessage = this.formatMessage(
-      LogLevel.DEBUG,
-      message,
-      context,
-      metadata
-    );
+    const formattedMessage = this.formatMessage(LogLevel.DEBUG, message, context, metadata);
     this.logWithColor(LogLevel.DEBUG, formattedMessage);
   }
 
@@ -164,12 +131,7 @@ export class CustomLoggerService implements LoggerService {
       return;
     }
 
-    const formattedMessage = this.formatMessage(
-      LogLevel.VERBOSE,
-      message,
-      context,
-      metadata
-    );
+    const formattedMessage = this.formatMessage(LogLevel.VERBOSE, message, context, metadata);
     this.logWithColor(LogLevel.VERBOSE, formattedMessage);
   }
 

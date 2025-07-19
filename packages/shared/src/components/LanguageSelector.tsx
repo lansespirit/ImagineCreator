@@ -56,7 +56,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             <Globe className="h-4 w-4" />
           </div>
         );
-      
+
       case 'compact':
         return (
           <div className="flex items-center space-x-2">
@@ -65,7 +65,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             <ChevronDown className="h-3 w-3" />
           </div>
         );
-      
+
       default:
         return (
           <div className="flex items-center space-x-2">
@@ -91,12 +91,12 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           {renderTriggerContent()}
         </Button>
       </DropdownMenuTrigger>
-      
+
       <DropdownMenuContent align={align} className="w-56">
-        {availableLocales.map((localeCode) => {
+        {availableLocales.map(localeCode => {
           const info = getLocaleInfo(localeCode);
           const isSelected = locale === localeCode;
-          
+
           return (
             <DropdownMenuItem
               key={localeCode}
@@ -104,22 +104,16 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               className="flex items-center justify-between cursor-pointer"
             >
               <div className="flex items-center space-x-3">
-                {showFlag && (
-                  <span className="text-base">{info.flag}</span>
-                )}
+                {showFlag && <span className="text-base">{info.flag}</span>}
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{info.name}</span>
                   {showNativeName && info.nativeName !== info.name && (
-                    <span className="text-xs text-muted-foreground">
-                      {info.nativeName}
-                    </span>
+                    <span className="text-xs text-muted-foreground">{info.nativeName}</span>
                   )}
                 </div>
               </div>
-              
-              {isSelected && (
-                <Check className="h-4 w-4 text-primary" />
-              )}
+
+              {isSelected && <Check className="h-4 w-4 text-primary" />}
             </DropdownMenuItem>
           );
         })}
@@ -131,17 +125,17 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 // Utility function to get locale info (imported from config)
 const getLocaleInfo = (localeCode: string) => {
   const localeMapping = {
-    'en': { name: 'English', nativeName: 'English', flag: '🇺🇸' },
+    en: { name: 'English', nativeName: 'English', flag: '🇺🇸' },
     'zh-CN': { name: 'Chinese (Simplified)', nativeName: '简体中文', flag: '🇨🇳' },
     'zh-TW': { name: 'Chinese (Traditional)', nativeName: '繁體中文', flag: '🇹🇼' },
-    'ja': { name: 'Japanese', nativeName: '日本語', flag: '🇯🇵' },
-    'ko': { name: 'Korean', nativeName: '한국어', flag: '🇰🇷' },
-    'es': { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸' },
-    'fr': { name: 'French', nativeName: 'Français', flag: '🇫🇷' },
-    'de': { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪' },
-    'ru': { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺' },
+    ja: { name: 'Japanese', nativeName: '日本語', flag: '🇯🇵' },
+    ko: { name: 'Korean', nativeName: '한국어', flag: '🇰🇷' },
+    es: { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸' },
+    fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷' },
+    de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪' },
+    ru: { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺' },
   };
-  
+
   return localeMapping[localeCode as keyof typeof localeMapping] || localeMapping.en;
 };
 

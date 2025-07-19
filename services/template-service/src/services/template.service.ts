@@ -2,10 +2,19 @@ import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PromptTemplate, Category, PromptEmbedding } from '@imagine-creator/shared';
-import { CreateTemplateDto, UpdateTemplateDto, TemplateSearchDto, SimilarTemplatesDto } from '../dto/template.dto';
+import {
+  CreateTemplateDto,
+  UpdateTemplateDto,
+  TemplateSearchDto,
+  SimilarTemplatesDto,
+} from '../dto/template.dto';
 import { EmbeddingService } from './embedding.service';
 import { JwtPayload } from '../auth/jwt.strategy';
-import { TagDimensionsMetadata, getTagsFromMetadata, setTagsInMetadata } from '../types/tag-dimensions.types';
+import {
+  TagDimensionsMetadata,
+  getTagsFromMetadata,
+  setTagsInMetadata,
+} from '../types/tag-dimensions.types';
 
 @Injectable()
 export class TemplateService {
@@ -16,7 +25,7 @@ export class TemplateService {
     private readonly categoryRepository: Repository<Category>,
     @InjectRepository(PromptEmbedding)
     private readonly embeddingRepository: Repository<PromptEmbedding>,
-    private readonly embeddingService: EmbeddingService,
+    private readonly embeddingService: EmbeddingService
   ) {}
 
   async create(createTemplateDto: CreateTemplateDto, user: JwtPayload): Promise<PromptTemplate> {
@@ -42,7 +51,9 @@ export class TemplateService {
     return savedTemplate;
   }
 
-  async findAll(searchDto: TemplateSearchDto): Promise<{ templates: PromptTemplate[], total: number }> {
+  async findAll(
+    searchDto: TemplateSearchDto
+  ): Promise<{ templates: PromptTemplate[]; total: number }> {
     const {
       query,
       categoryId,
@@ -99,7 +110,9 @@ export class TemplateService {
     }
 
     if (modelCompatibility && modelCompatibility.length > 0) {
-      queryBuilder.andWhere('template.modelCompatibility && :modelCompatibility', { modelCompatibility });
+      queryBuilder.andWhere('template.modelCompatibility && :modelCompatibility', {
+        modelCompatibility,
+      });
     }
 
     if (minPrice !== undefined) {
@@ -133,17 +146,16 @@ export class TemplateService {
       'artisticStyle',
       'technicalParameters',
       'emotionalAtmosphere',
-      'generationModel'
+      'generationModel',
     ] as const;
 
     dimensions.forEach(dimension => {
       const tags = tagsDimensions[dimension];
       if (tags && tags.length > 0) {
         const paramName = `${dimension}Tags`;
-        queryBuilder.andWhere(
-          `template.metadata->'tags'->>'${dimension}' @> :${paramName}`,
-          { [paramName]: JSON.stringify(tags) }
-        );
+        queryBuilder.andWhere(`template.metadata->'tags'->>'${dimension}' @> :${paramName}`, {
+          [paramName]: JSON.stringify(tags),
+        });
       }
     });
   }
@@ -161,7 +173,11 @@ export class TemplateService {
     return template;
   }
 
-  async update(id: string, updateTemplateDto: UpdateTemplateDto, user: JwtPayload): Promise<PromptTemplate> {
+  async update(
+    id: string,
+    updateTemplateDto: UpdateTemplateDto,
+    user: JwtPayload
+  ): Promise<PromptTemplate> {
     const template = await this.findOne(id);
 
     if (template.creatorId !== user.sub && user.role !== 'admin') {
@@ -204,11 +220,15 @@ export class TemplateService {
 
   async findSimilar(similarTemplatesDto: SimilarTemplatesDto): Promise<PromptTemplate[]> {
     const { promptText, limit = 10, threshold = 0.7 } = similarTemplatesDto;
-    
+
     return this.embeddingService.findSimilarTemplates(promptText, limit, threshold);
   }
 
-  async findByCreator(creatorId: string, limit = 20, offset = 0): Promise<{ templates: PromptTemplate[], total: number }> {
+  async findByCreator(
+    creatorId: string,
+    limit = 20,
+    offset = 0
+  ): Promise<{ templates: PromptTemplate[]; total: number }> {
     const [templates, total] = await this.templateRepository.findAndCount({
       where: { creatorId },
       relations: ['category'],
@@ -242,7 +262,7 @@ export class TemplateService {
   async updateTemplateTags(
     templateId: string,
     tagsDimensions: TagDimensionsMetadata,
-    user: JwtPayload,
+    user: JwtPayload
   ): Promise<PromptTemplate> {
     const template = await this.templateRepository.findOne({
       where: { id: templateId },
@@ -279,7 +299,7 @@ export class TemplateService {
     templateId: string,
     dimension: keyof TagDimensionsMetadata,
     tags: string[],
-    user: JwtPayload,
+    user: JwtPayload
   ): Promise<PromptTemplate> {
     const template = await this.templateRepository.findOne({
       where: { id: templateId },
@@ -308,7 +328,7 @@ export class TemplateService {
     templateId: string,
     dimension: keyof TagDimensionsMetadata,
     tags: string[],
-    user: JwtPayload,
+    user: JwtPayload
   ): Promise<PromptTemplate> {
     const template = await this.templateRepository.findOne({
       where: { id: templateId },

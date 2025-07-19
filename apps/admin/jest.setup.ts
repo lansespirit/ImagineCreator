@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import '@testing-library/jest-dom';
 
 // Mock DOM APIs for admin components
 Object.defineProperty(window, 'matchMedia', {

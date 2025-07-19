@@ -5,9 +5,7 @@ import { CategoryController } from '../controllers/category.controller';
 import { CategoryService } from '../services/category.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Category]),
-  ],
+  imports: [TypeOrmModule.forFeature([Category])],
   controllers: [CategoryController],
   providers: [CategoryService],
   exports: [CategoryService],

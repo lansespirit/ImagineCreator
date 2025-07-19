@@ -1,11 +1,15 @@
 # Testing Best Practices for ImagineCreator Platform
 
 ## Overview
-This document outlines comprehensive testing practices for the ImagineCreator NestJS/Next.js monorepo, including lessons learned from production debugging and critical issue resolution.
+
+This document outlines comprehensive testing practices for the ImagineCreator
+NestJS/Next.js monorepo, including lessons learned from production debugging and
+critical issue resolution.
 
 ## 🚨 Critical Jest Mock Isolation Patterns
 
 ### Mandatory Mock Cleanup (CRITICAL)
+
 **Based on resolved production bugs - these patterns prevent test failures:**
 
 ```typescript
@@ -19,12 +23,12 @@ describe('ServiceName', () => {
       method: jest.fn().mockResolvedValue(defaultValue),
       // ... other methods
     };
-    
+
     const module = await Test.createTestingModule({
       providers: [
         ServiceName,
-        { provide: DependencyType, useValue: mockDependency }
-      ]
+        { provide: DependencyType, useValue: mockDependency },
+      ],
     }).compile();
 
     service = module.get<ServiceName>(ServiceName);
@@ -32,13 +36,14 @@ describe('ServiceName', () => {
 
   afterEach(() => {
     // CRITICAL: Use both cleanup methods
-    jest.clearAllMocks();     // Clears call history
-    jest.resetAllMocks();     // Resets implementations
+    jest.clearAllMocks(); // Clears call history
+    jest.resetAllMocks(); // Resets implementations
   });
 });
 ```
 
 ### Module-Level Mocking for External Dependencies
+
 ```typescript
 // At the top of test file - BEFORE imports
 jest.mock('rate-limiter-flexible', () => ({
@@ -52,11 +57,12 @@ import { RateLimiterMemory } from 'rate-limiter-flexible';
 ```
 
 ### Anti-Patterns That Cause Test Failures
+
 ```typescript
 // ❌ NEVER: Shared mock state across tests
 const globalMock = jest.fn();
 
-// ❌ NEVER: Persistent rejection behavior  
+// ❌ NEVER: Persistent rejection behavior
 mockService.method.mockRejectedValue(error); // Affects all subsequent tests
 
 // ❌ NEVER: Complex private property mocking
@@ -71,6 +77,7 @@ afterEach(() => {
 ## 🎯 Metrics System Testing Best Practices
 
 ### Event-Driven Service Testing
+
 **Testing services that emit events for real-time updates:**
 
 ```typescript
@@ -86,7 +93,7 @@ describe('MetricsService', () => {
     eventEmitter = {
       emit: jest.fn(),
     };
-    
+
     repository = {
       create: jest.fn(),
       save: jest.fn(),
@@ -126,6 +133,7 @@ describe('MetricsService', () => {
 ```
 
 ### WebSocket Gateway Testing
+
 **Testing real-time metric updates via WebSocket:**
 
 ```typescript
@@ -175,12 +183,16 @@ describe('MetricsGateway', () => {
     await gateway.handleSubscribeMetrics(mockSocket, subscriptionData);
 
     expect(mockSocket.join).toHaveBeenCalledWith('metrics-updates');
-    expect(mockSocket.emit).toHaveBeenCalledWith('subscription_updated', subscriptionData);
+    expect(mockSocket.emit).toHaveBeenCalledWith(
+      'subscription_updated',
+      subscriptionData
+    );
   });
 });
 ```
 
 ### Database Query Testing with TypeORM
+
 **Testing complex metrics queries and aggregations:**
 
 ```typescript
@@ -244,16 +256,31 @@ describe('MetricsService - Database Operations', () => {
       },
     ]);
 
-    await service.getAggregatedMetrics(AggregationPeriod.DAY, startDate, endDate, filters);
+    await service.getAggregatedMetrics(
+      AggregationPeriod.DAY,
+      startDate,
+      endDate,
+      filters
+    );
 
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('metric.userId = :userId', { userId: 'user-123' });
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('metric.type IN (:...types)', { types: [MetricType.USAGE] });
-    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('metric.category IN (:...categories)', { categories: ['image_generation'] });
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+      'metric.userId = :userId',
+      { userId: 'user-123' }
+    );
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+      'metric.type IN (:...types)',
+      { types: [MetricType.USAGE] }
+    );
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
+      'metric.category IN (:...categories)',
+      { categories: ['image_generation'] }
+    );
   });
 });
 ```
 
 ### Export Functionality Testing
+
 **Testing file downloads and different export formats:**
 
 ```typescript
@@ -277,9 +304,7 @@ describe('MetricsController - Export', () => {
 
     const module = await Test.createTestingModule({
       controllers: [MetricsController],
-      providers: [
-        { provide: MetricsService, useValue: service },
-      ],
+      providers: [{ provide: MetricsService, useValue: service }],
     }).compile();
 
     controller = module.get<MetricsController>(MetricsController);
@@ -357,6 +382,7 @@ describe('MetricsController - Export', () => {
 ```
 
 ### Frontend Metrics Component Testing
+
 **Testing React components with real-time updates:**
 
 ```typescript
@@ -433,6 +459,7 @@ describe('MetricsDashboard', () => {
 ```
 
 ### Integration Testing with Test Database
+
 **Testing metrics functionality with real database operations:**
 
 ```typescript
@@ -508,6 +535,7 @@ describe('MetricsService - Integration', () => {
 ```
 
 ### Performance Testing for Metrics
+
 **Testing high-volume metrics ingestion:**
 
 ```typescript
@@ -541,7 +569,7 @@ describe('MetricsService - Performance', () => {
   it('should handle high-volume metric recording efficiently', async () => {
     const startTime = Date.now();
     const promises = [];
-    
+
     repository.create.mockReturnValue({} as any);
     repository.save.mockResolvedValue({} as any);
 
@@ -557,7 +585,7 @@ describe('MetricsService - Performance', () => {
     }
 
     await Promise.all(promises);
-    
+
     const endTime = Date.now();
     const duration = endTime - startTime;
 
@@ -572,7 +600,8 @@ describe('MetricsService - Performance', () => {
 
 1. **Always use fresh mocks** for each test to prevent state leakage
 2. **Test both success and failure scenarios** for all metric operations
-3. **Mock external dependencies** (EventEmitter, WebSocket connections, file system)
+3. **Mock external dependencies** (EventEmitter, WebSocket connections, file
+   system)
 4. **Use integration tests** for complex database operations
 5. **Test real-time functionality** with proper WebSocket mocking
 6. **Validate export formats** by checking headers and content structure
@@ -580,6 +609,7 @@ describe('MetricsService - Performance', () => {
 8. **Test error handling** and edge cases thoroughly
 
 ## Primary Objectives
+
 Comprehensive testing strategy for the ImagineCreator platform:
 
 1. **Maintain 100% test suite reliability** with proper mock isolation
@@ -590,6 +620,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
 ## Phase 1: Test Code Analysis and Enhancement
 
 ### Test Coverage Assessment
+
 - **Analyze existing test files** in both backend and frontend directories
 - **Identify missing test cases** for:
   - Unit tests (components, services, utilities)
@@ -602,6 +633,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
   - Performance and security testing gaps
 
 ### Test Enhancement Requirements
+
 - **Write comprehensive test cases** for any missing functionality
 - **Follow testing best practices**:
   - Use descriptive test names following Given-When-Then pattern
@@ -624,6 +656,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
 ## Phase 2: Test Execution and Bug Resolution
 
 ### Systematic Testing Approach
+
 1. **Run all existing tests** and document failures
 2. **Execute tests in this order**:
    - Backend unit tests
@@ -637,6 +670,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
    - Provide detailed analysis of the problem
 
 ### Bug Fixing Protocol
+
 - **Analyze each bug systematically**:
   - Reproduce the issue consistently
   - Identify the exact location of the problem
@@ -655,14 +689,18 @@ Comprehensive testing strategy for the ImagineCreator platform:
 ## Technical Requirements
 
 ### Backend (NestJS) Focus Areas
-- **Database operations**: Connection handling, query optimization, transaction management
+
+- **Database operations**: Connection handling, query optimization, transaction
+  management
 - **API endpoints**: Request/response validation, error handling, status codes
 - **Authentication**: JWT handling, session management, permission checks
 - **Services and dependencies**: Dependency injection, service interactions
 - **Configuration**: Environment variables, application settings
 
 ### Frontend (Next.js) Focus Areas
-- **Component functionality**: Props handling, state management, lifecycle methods
+
+- **Component functionality**: Props handling, state management, lifecycle
+  methods
 - **API integration**: HTTP requests, error handling, loading states
 - **Routing**: Navigation, dynamic routes, middleware
 - **Forms**: Validation, submission, error display
@@ -671,6 +709,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
 ## Output Format Requirements
 
 ### For Each Issue Found:
+
 ```
 ## Issue #[NUMBER]: [Brief Description]
 **Location**: [File path and line number]
@@ -684,6 +723,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
 ```
 
 ### Summary Report:
+
 - Total issues found and resolved
 - Test coverage improvements made
 - Performance optimizations applied
@@ -691,6 +731,7 @@ Comprehensive testing strategy for the ImagineCreator platform:
 - Recommendations for future development
 
 ## Quality Assurance Standards
+
 - **All tests must pass** after fixes are applied
 - **Code coverage** should be maintained or improved
 - **Performance benchmarks** should not degrade
@@ -698,10 +739,12 @@ Comprehensive testing strategy for the ImagineCreator platform:
 - **Documentation** should be updated where necessary
 
 ## Communication Guidelines
+
 - Provide clear, actionable feedback
 - Explain technical decisions and trade-offs
 - Suggest best practices for future development
 - Highlight any potential risks or limitations of fixes applied
 - Offer recommendations for continuous improvement
 
-Execute this analysis methodically, ensuring no issues are overlooked and all fixes are thoroughly tested and validated.
+Execute this analysis methodically, ensuring no issues are overlooked and all
+fixes are thoroughly tested and validated.

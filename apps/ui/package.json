@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "Shared UI component library for ImagineCreator",
   "main": "dist/index.js",
-  "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
@@ -22,13 +21,26 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.525.0",
-    "tailwind-merge": "^3.3.1"
+    "tailwind-merge": "^3.3.1",
+    "tslib": "^2.8.1"
   },
   "peerDependencies": {
+    "@hookform/resolvers": "^5.1.1",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.60.0",
+    "zod": "^4.0.5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": false
+    },
+    "react-dom": {
+      "optional": false
+    }
   },
   "devDependencies": {
+    "@hookform/resolvers": "^5.1.1",
     "@storybook/addon-essentials": "^8.4.6",
     "@storybook/addon-interactions": "^8.4.6",
     "@storybook/addon-links": "^8.4.6",
@@ -40,6 +52,8 @@
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "storybook": "^8.4.6"
+    "react-hook-form": "^7.60.0",
+    "storybook": "^8.4.6",
+    "zod": "^4.0.5"
   }
 }

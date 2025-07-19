@@ -5,14 +5,16 @@
   "tags": ["scope:backend", "type:service"],
   "targets": {
     "build": {
-      "executor": "@nx/nest:build",
+      "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/services/user-service"
+        "outputPath": "dist/services/user-service",
+        "main": "services/user-service/src/main.ts",
+        "tsConfig": "services/user-service/tsconfig.json"
       }
     },
     "serve": {
-      "executor": "@nx/nest:serve",
+      "executor": "@nx/js:node",
       "options": {
         "buildTarget": "user-service:build"
       }

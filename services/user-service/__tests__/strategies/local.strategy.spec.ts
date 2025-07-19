@@ -70,9 +70,7 @@ describe('LocalStrategy', () => {
       userService.validateUser.mockResolvedValue(null);
 
       // Act & Assert
-      await expect(strategy.validate(email, password)).rejects.toThrow(
-        InvalidCredentialsException
-      );
+      await expect(strategy.validate(email, password)).rejects.toThrow(InvalidCredentialsException);
 
       expect(userService.validateUser).toHaveBeenCalledWith(email, password);
     });
@@ -84,9 +82,7 @@ describe('LocalStrategy', () => {
       userService.validateUser.mockRejectedValue(new Error('Database error'));
 
       // Act & Assert
-      await expect(strategy.validate(email, password)).rejects.toThrow(
-        'Database error'
-      );
+      await expect(strategy.validate(email, password)).rejects.toThrow('Database error');
     });
   });
 

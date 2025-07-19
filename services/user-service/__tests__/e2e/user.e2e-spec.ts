@@ -68,21 +68,12 @@ describe('User Service E2E Tests', () => {
       expect(response.body).toHaveProperty('data');
       expect(response.body.data).toHaveProperty('id');
       expect(response.body.data).toHaveProperty('email', registerDto.email);
-      expect(response.body.data).toHaveProperty(
-        'firstName',
-        registerDto.firstName
-      );
-      expect(response.body.data).toHaveProperty(
-        'lastName',
-        registerDto.lastName
-      );
+      expect(response.body.data).toHaveProperty('firstName', registerDto.firstName);
+      expect(response.body.data).toHaveProperty('lastName', registerDto.lastName);
       expect(response.body.data).toHaveProperty('role', UserRole.USER);
       expect(response.body.data).toHaveProperty('status', UserStatus.ACTIVE);
       expect(response.body.data).not.toHaveProperty('password'); // Password should not be returned
-      expect(response.body).toHaveProperty(
-        'message',
-        'User registered successfully'
-      );
+      expect(response.body).toHaveProperty('message', 'User registered successfully');
       expect(response.body).toHaveProperty('timestamp');
     });
 
@@ -95,10 +86,7 @@ describe('User Service E2E Tests', () => {
         lastName: 'User',
       };
 
-      await request(app.getHttpServer())
-        .post('/api/users/register')
-        .send(firstUserDto)
-        .expect(201);
+      await request(app.getHttpServer()).post('/api/users/register').send(firstUserDto).expect(201);
 
       // Try to register with the same email
       const duplicateDto = {
@@ -129,10 +117,7 @@ describe('User Service E2E Tests', () => {
         lastName: 'Test',
       };
 
-      await request(app.getHttpServer())
-        .post('/api/users/register')
-        .send(registerDto)
-        .expect(201);
+      await request(app.getHttpServer()).post('/api/users/register').send(registerDto).expect(201);
     });
 
     it('should authenticate user and return tokens', async () => {
@@ -171,10 +156,7 @@ describe('User Service E2E Tests', () => {
       };
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .post('/api/users/login')
-        .send(invalidLoginDto)
-        .expect(401);
+      await request(app.getHttpServer()).post('/api/users/login').send(invalidLoginDto).expect(401);
     });
 
     it('should reject login for non-existent user', async () => {
@@ -202,10 +184,7 @@ describe('User Service E2E Tests', () => {
         lastName: 'Test',
       };
 
-      await request(app.getHttpServer())
-        .post('/api/users/register')
-        .send(registerDto)
-        .expect(201);
+      await request(app.getHttpServer()).post('/api/users/register').send(registerDto).expect(201);
 
       const loginResponse = await request(app.getHttpServer())
         .post('/api/users/login')
@@ -231,10 +210,7 @@ describe('User Service E2E Tests', () => {
       expect(response.body.data).toHaveProperty('accessToken');
       expect(response.body.data).toHaveProperty('refreshToken');
       expect(response.body.data).toHaveProperty('user');
-      expect(response.body).toHaveProperty(
-        'message',
-        'Token refreshed successfully'
-      );
+      expect(response.body).toHaveProperty('message', 'Token refreshed successfully');
 
       // Update tokens
       accessToken = response.body.data.accessToken;
@@ -260,10 +236,7 @@ describe('User Service E2E Tests', () => {
         lastName: 'Test',
       };
 
-      await request(app.getHttpServer())
-        .post('/api/users/register')
-        .send(registerDto)
-        .expect(201);
+      await request(app.getHttpServer()).post('/api/users/register').send(registerDto).expect(201);
 
       const loginResponse = await request(app.getHttpServer())
         .post('/api/users/login')
@@ -286,17 +259,11 @@ describe('User Service E2E Tests', () => {
       // Assert
       expect(response.body).toHaveProperty('success', true);
       expect(response.body).toHaveProperty('data');
-      expect(response.body.data).toHaveProperty(
-        'email',
-        'protected-test@example.com'
-      );
+      expect(response.body.data).toHaveProperty('email', 'protected-test@example.com');
       expect(response.body.data).toHaveProperty('firstName', 'Protected');
       expect(response.body.data).toHaveProperty('lastName', 'Test');
       expect(response.body.data).not.toHaveProperty('password');
-      expect(response.body).toHaveProperty(
-        'message',
-        'Profile retrieved successfully'
-      );
+      expect(response.body).toHaveProperty('message', 'Profile retrieved successfully');
     });
 
     it('should update profile with valid token', async () => {
@@ -318,14 +285,8 @@ describe('User Service E2E Tests', () => {
       expect(response.body).toHaveProperty('data');
       expect(response.body.data).toHaveProperty('firstName', 'Updated');
       expect(response.body.data).toHaveProperty('lastName', 'Name');
-      expect(response.body.data).toHaveProperty(
-        'email',
-        'protected-test@example.com'
-      );
-      expect(response.body).toHaveProperty(
-        'message',
-        'Profile updated successfully'
-      );
+      expect(response.body.data).toHaveProperty('email', 'protected-test@example.com');
+      expect(response.body).toHaveProperty('message', 'Profile updated successfully');
     });
 
     it('should verify updated profile persists', async () => {
@@ -451,10 +412,7 @@ describe('User Service E2E Tests', () => {
       ];
 
       for (const testCase of invalidCases) {
-        await request(app.getHttpServer())
-          .post('/api/users/login')
-          .send(testCase.data)
-          .expect(400);
+        await request(app.getHttpServer()).post('/api/users/login').send(testCase.data).expect(400);
       }
     });
   });

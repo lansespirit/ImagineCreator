@@ -6,9 +6,7 @@ import { IntelligentSearchService } from '../services/intelligent-search.service
 import { AIAgentAnalysisService } from '../services/ai-agent-analysis.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PromptTemplate]),
-  ],
+  imports: [TypeOrmModule.forFeature([PromptTemplate])],
   controllers: [IntelligentSearchController],
   providers: [IntelligentSearchService, AIAgentAnalysisService],
   exports: [IntelligentSearchService, AIAgentAnalysisService],

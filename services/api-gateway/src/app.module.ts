@@ -1,5 +1,5 @@
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { HttpModule } from '@nestjs/axios';
@@ -14,34 +14,30 @@ import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
 import { LoggingMiddleware } from './middleware/logging.middleware';
 import { RateLimitMiddleware } from './middleware/rate-limit.middleware';
-import gatewayConfig from './config/gateway.config';
+import { TypeSafeConfigService } from './config/type-safe-config.service';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [gatewayConfig],
-      envFilePath: '.env',
+      envFilePath: ['.env.local', '.env'],
+      cache: true,
+      expandVariables: true,
     }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => {
-        const jwtSecret = configService.get('gateway.jwt.secret');
-        const jwtExpiresIn = configService.get('gateway.jwt.expiresIn');
-        
-        if (!jwtSecret) {
-          throw new Error('JWT secret is required');
-        }
-        
+      useFactory: (configService: TypeSafeConfigService) => {
+        const jwtConfig = configService.getJwtConfig();
+
         return {
-          secret: jwtSecret,
+          secret: jwtConfig.secret,
           signOptions: {
-            expiresIn: jwtExpiresIn || '1h',
+            expiresIn: jwtConfig.expiresIn,
           },
         };
       },
-      inject: [ConfigService],
+      inject: [TypeSafeConfigService],
     }),
     HttpModule.register({
       timeout: 30000,
@@ -50,6 +46,7 @@ import gatewayConfig from './config/gateway.config';
   ],
   controllers: [AppController, ProxyController],
   providers: [
+    TypeSafeConfigService,
     AppService,
     ProxyService,
     JwtStrategy,
@@ -65,12 +62,8 @@ import gatewayConfig from './config/gateway.config';
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer
-      .apply(LoggingMiddleware)
-      .forRoutes({ path: '*', method: RequestMethod.ALL });
-      
-    consumer
-      .apply(RateLimitMiddleware)
-      .forRoutes({ path: '*', method: RequestMethod.ALL });
+    consumer.apply(LoggingMiddleware).forRoutes({ path: '*', method: RequestMethod.ALL });
+
+    consumer.apply(RateLimitMiddleware).forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }

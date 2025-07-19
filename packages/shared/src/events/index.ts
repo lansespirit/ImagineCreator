@@ -53,9 +53,9 @@ export interface GenerationCompletedEvent extends BaseEvent {
   };
 }
 
-export type DomainEvent = 
-  | UserCreatedEvent 
-  | UserUpdatedEvent 
-  | TemplateCreatedEvent 
-  | GenerationStartedEvent 
+export type DomainEvent =
+  | UserCreatedEvent
+  | UserUpdatedEvent
+  | TemplateCreatedEvent
+  | GenerationStartedEvent
   | GenerationCompletedEvent;

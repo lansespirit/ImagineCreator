@@ -10,7 +10,7 @@ export class RateLimitMiddleware implements NestMiddleware {
 
   constructor(private configService: ConfigService<{ gateway: GatewayConfig }>) {
     const config = this.configService.get('gateway.rateLimit', { infer: true });
-    
+
     this.rateLimiter = new RateLimiterMemory({
       keyPrefix: 'api_gateway',
       points: config?.max || 100,
@@ -50,13 +50,13 @@ export class RateLimitMiddleware implements NestMiddleware {
     const forwarded = req.get('x-forwarded-for');
     const realIp = req.get('x-real-ip');
     const clientIp = forwarded?.split(',')[0] || realIp || req.connection.remoteAddress || req.ip;
-    
+
     // For authenticated requests, use user ID
     const user = (req as any).user;
     if (user && user.sub) {
       return `user:${user.sub}`;
     }
-    
+
     return `ip:${clientIp || 'unknown'}`;
   }
 }

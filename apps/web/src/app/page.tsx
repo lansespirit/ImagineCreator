@@ -1,6 +1,6 @@
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { MessageCircle, Sparkles, Image, Users } from 'lucide-react'
+import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { MessageCircle, Sparkles, Image } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -14,10 +14,18 @@ export default function HomePage() {
               <span className="text-2xl font-bold text-gray-900">ImagineCreator</span>
             </div>
             <nav className="hidden md:flex items-center space-x-6">
-              <a href="#features" className="text-gray-600 hover:text-gray-900">Features</a>
-              <a href="#how-it-works" className="text-gray-600 hover:text-gray-900">How it Works</a>
-              <a href="#pricing" className="text-gray-600 hover:text-gray-900">Pricing</a>
-              <Button variant="outline" size="sm">Login</Button>
+              <a href="#features" className="text-gray-600 hover:text-gray-900">
+                Features
+              </a>
+              <a href="#how-it-works" className="text-gray-600 hover:text-gray-900">
+                How it Works
+              </a>
+              <a href="#pricing" className="text-gray-600 hover:text-gray-900">
+                Pricing
+              </a>
+              <Button variant="outline" size="sm">
+                Login
+              </Button>
               <Button size="sm">Start Creating</Button>
             </nav>
           </div>
@@ -31,7 +39,8 @@ export default function HomePage() {
             AI-Powered Intelligent Image Creation Platform
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-            Through collaboration of multiple specialized AI assistants, enabling ordinary users to create professional-grade imagery
+            Through collaboration of multiple specialized AI assistants, enabling ordinary users to
+            create professional-grade imagery
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" className="px-8 py-3">
@@ -57,27 +66,30 @@ export default function HomePage() {
                 <MessageCircle className="h-12 w-12 text-blue-600 mb-4" />
                 <CardTitle>Intelligent Conversation Guidance</CardTitle>
                 <CardDescription>
-                  Reception Agent understands your needs and guides the entire creation process through natural language dialogue
+                  Reception Agent understands your needs and guides the entire creation process
+                  through natural language dialogue
                 </CardDescription>
               </CardHeader>
             </Card>
-            
+
             <Card className="border-0 shadow-lg">
               <CardHeader>
                 <Image className="h-12 w-12 text-purple-600 mb-4" />
                 <CardTitle>Professional Template Recommendations</CardTitle>
                 <CardDescription>
-                  Template Agent intelligently recommends the most suitable prompt templates based on your requirements
+                  Template Agent intelligently recommends the most suitable prompt templates based
+                  on your requirements
                 </CardDescription>
               </CardHeader>
             </Card>
-            
+
             <Card className="border-0 shadow-lg">
               <CardHeader>
                 <Sparkles className="h-12 w-12 text-green-600 mb-4" />
                 <CardTitle>Multi-Model Generation</CardTitle>
                 <CardDescription>
-                  Generation Agent calls various AI models to generate the best quality images for you
+                  Generation Agent calls various AI models to generate the best quality images for
+                  you
                 </CardDescription>
               </CardHeader>
             </Card>
@@ -99,7 +111,7 @@ export default function HomePage() {
               <h3 className="text-xl font-semibold mb-2">Describe Requirements</h3>
               <p className="text-gray-600">Describe the image you want using natural language</p>
             </div>
-            
+
             <div className="text-center">
               <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-purple-600">2</span>
@@ -107,7 +119,7 @@ export default function HomePage() {
               <h3 className="text-xl font-semibold mb-2">Select Template</h3>
               <p className="text-gray-600">AI recommends the most suitable prompt templates</p>
             </div>
-            
+
             <div className="text-center">
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl font-bold text-green-600">3</span>
@@ -153,43 +165,80 @@ export default function HomePage() {
                 <span className="text-xl font-bold">ImagineCreator</span>
               </div>
               <p className="text-gray-400">
-                Making AI creation accessible, enabling everyone to create professional-grade imagery
+                Making AI creation accessible, enabling everyone to create professional-grade
+                imagery
               </p>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Product</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white">Features</a></li>
-                <li><a href="#" className="hover:text-white">Pricing</a></li>
-                <li><a href="#" className="hover:text-white">API Docs</a></li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    Pricing
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    API Docs
+                  </a>
+                </li>
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Support</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white">User Guide</a></li>
-                <li><a href="#" className="hover:text-white">FAQ</a></li>
-                <li><a href="#" className="hover:text-white">Contact Us</a></li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    User Guide
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    FAQ
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    Contact Us
+                  </a>
+                </li>
               </ul>
             </div>
-            
+
             <div>
               <h3 className="font-semibold mb-4">Company</h3>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white">About Us</a></li>
-                <li><a href="#" className="hover:text-white">Privacy Policy</a></li>
-                <li><a href="#" className="hover:text-white">Terms of Service</a></li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-white">
+                    Terms of Service
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
-          
+
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
             <p>&copy; 2024 ImagineCreator. All rights reserved.</p>
           </div>
         </div>
       </footer>
     </div>
-  )
+  );
 }

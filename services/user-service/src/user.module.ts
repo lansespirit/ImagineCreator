@@ -7,20 +7,16 @@ import { UserController } from './user.controller';
 import { UserService } from './user.service';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { 
-  User, 
-  Category, 
-  PromptTemplate, 
-  PromptEmbedding, 
-  GenerationTask, 
-  GeneratedImage, 
-  UserSession 
-} from '@imagine-creator/database';
 import {
-  AppConfig,
-  appConfigFactory,
-  configValidationSchema,
-} from './config/app.config';
+  User,
+  Category,
+  PromptTemplate,
+  PromptEmbedding,
+  GenerationTask,
+  GeneratedImage,
+  UserSession,
+} from '@imagine-creator/database';
+import { AppConfig, appConfigFactory, configValidationSchema } from './config/app.config';
 import databaseConfig from './config/database.config';
 import { CustomLoggerService } from './loggers/logger.config';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
@@ -67,13 +63,7 @@ import { HealthController } from './controllers/health.controller';
     }),
   ],
   controllers: [UserController, HealthController],
-  providers: [
-    UserService,
-    LocalStrategy,
-    JwtStrategy,
-    CustomLoggerService,
-    LoggingInterceptor,
-  ],
+  providers: [UserService, LocalStrategy, JwtStrategy, CustomLoggerService, LoggingInterceptor],
   exports: [UserService, CustomLoggerService],
 })
 export class UserModule {}

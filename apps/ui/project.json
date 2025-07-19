@@ -5,15 +5,12 @@
   "tags": ["scope:shared", "type:ui"],
   "targets": {
     "build": {
-      "executor": "@nx/rollup:rollup",
+      "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/ui",
         "tsConfig": "apps/ui/tsconfig.lib.json",
-        "project": "apps/ui/package.json",
-        "entryFile": "apps/ui/src/index.ts",
-        "external": ["react/jsx-runtime"],
-        "rollupConfig": "apps/ui/rollup.config.js"
+        "main": "apps/ui/src/index.ts"
       }
     },
     "test": {

@@ -1,13 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import { UserModule } from './user.module';
+import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './filters/global-exception.filter';
 import { ResponseFormatInterceptor } from './interceptors/response-format.interceptor';
 import { LoggingInterceptor } from './interceptors/logging.interceptor';
 import { CustomLoggerService } from './loggers/logger.config';
+import { EnvironmentValidator } from './config/env.validator';
+import { UserServiceEnvSchema } from './config/env.schema';
+import { TypeSafeConfigService } from './config/type-safe-config.service';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(UserModule);
+  // Validate environment variables before starting the application
+  EnvironmentValidator.validate(UserServiceEnvSchema, process.env, 'user-service');
+
+  const app = await NestFactory.create(AppModule);
+
+  // Get configuration service for type-safe access to environment variables
+  const configService = app.get<TypeSafeConfigService>(TypeSafeConfigService);
 
   // Get the custom logger service
   const customLogger = app.get(CustomLoggerService);
@@ -30,7 +39,10 @@ async function bootstrap(): Promise<void> {
 
   // Enhanced CORS configuration
   app.enableCors({
-    origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
+    origin: (
+      origin: string | undefined,
+      callback: (error: Error | null, allow?: boolean) => void
+    ) => {
       // Allow requests with no origin (like mobile apps or curl requests)
       if (!origin) {
         return callback(null, true);
@@ -69,10 +81,8 @@ async function bootstrap(): Promise<void> {
 
   app.setGlobalPrefix('api');
 
-  await app.listen(8091);
-  customLogger.log(
-    'User Service started successfully on port 8091',
-    'Bootstrap'
-  );
+  const port = configService.get('PORT');
+  await app.listen(port);
+  customLogger.log(`User Service started successfully on port ${port}`, 'Bootstrap');
 }
 void bootstrap();

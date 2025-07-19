@@ -9,7 +9,10 @@ export const SUPPORTED_LOCALES_KEY = 'supportedLocales';
  * Decorator to specify supported locales for a route
  */
 export const SupportedLocales = (locales: SupportedLocale[]) => {
-  return Reflector.createDecorator<SupportedLocale[]>({ key: SUPPORTED_LOCALES_KEY, value: locales });
+  return Reflector.createDecorator<SupportedLocale[]>({
+    key: SUPPORTED_LOCALES_KEY,
+    value: locales,
+  });
 };
 
 @Injectable()
@@ -19,7 +22,7 @@ export class I18nGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const supportedLocales = this.reflector.getAllAndOverride<SupportedLocale[]>(
       SUPPORTED_LOCALES_KEY,
-      [context.getHandler(), context.getClass()],
+      [context.getHandler(), context.getClass()]
     );
 
     // If no specific locales are required, allow all
@@ -63,8 +66,11 @@ export class RegionRestrictedGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const restrictedRegions = this.reflector.get<string[]>('restrictedRegions', context.getHandler());
-    
+    const restrictedRegions = this.reflector.get<string[]>(
+      'restrictedRegions',
+      context.getHandler()
+    );
+
     if (!restrictedRegions || restrictedRegions.length === 0) {
       return true;
     }
@@ -74,21 +80,21 @@ export class RegionRestrictedGuard implements CanActivate {
 
     // Check if current locale is from a restricted region
     const regionCode = this.getRegionFromLocale(locale);
-    
+
     return !restrictedRegions.includes(regionCode);
   }
 
   private getRegionFromLocale(locale: string): string {
     const regionMapping: Record<string, string> = {
-      'en': 'US',
+      en: 'US',
       'zh-CN': 'CN',
       'zh-TW': 'TW',
-      'ja': 'JP',
-      'ko': 'KR',
-      'es': 'ES',
-      'fr': 'FR',
-      'de': 'DE',
-      'ru': 'RU',
+      ja: 'JP',
+      ko: 'KR',
+      es: 'ES',
+      fr: 'FR',
+      de: 'DE',
+      ru: 'RU',
     };
 
     return regionMapping[locale] || 'US';

@@ -1,6 +1,7 @@
 # TypeScript 5.8 最佳实践指南
 
 ## 版本信息
+
 - **TypeScript**: 5.8.3
 - **发布时间**: 2024年
 - **主要更新**: 类型安全增强、性能优化、新语法特性
@@ -32,7 +33,7 @@ function handleEvent(event: Event) {
 const dynamicKey = 'userId';
 const userObject = {
   [dynamicKey]: '12345', // TypeScript 5.8 保留计算属性名
-  name: 'John Doe'
+  name: 'John Doe',
 };
 
 type UserKeys = keyof typeof userObject; // 'userId' | 'name'
@@ -49,9 +50,12 @@ interface ApiResponse<T> {
 }
 
 function fetchData(url: string): Promise<ApiResponse<unknown>>;
-function fetchData<T>(url: string, validator: (data: unknown) => data is T): Promise<ApiResponse<T>>;
 function fetchData<T>(
-  url: string, 
+  url: string,
+  validator: (data: unknown) => data is T
+): Promise<ApiResponse<T>>;
+function fetchData<T>(
+  url: string,
   validator?: (data: unknown) => data is T
 ): Promise<ApiResponse<T | unknown>> {
   // 实现细节
@@ -73,11 +77,13 @@ interface User {
 }
 
 const isUser = (data: unknown): data is User => {
-  return typeof data === 'object' && 
-         data !== null && 
-         'id' in data && 
-         'email' in data && 
-         'name' in data;
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'id' in data &&
+    'email' in data &&
+    'name' in data
+  );
 };
 
 // TypeScript 5.8 能更好地推断返回类型
@@ -99,7 +105,7 @@ const userResponse = await fetchData('/api/users/1', isUser);
     "module": "commonjs",
     "lib": ["ES2022", "DOM"],
     "moduleResolution": "node",
-    
+
     // 严格类型检查选项
     "strict": true,
     "strictNullChecks": true,
@@ -113,7 +119,7 @@ const userResponse = await fetchData('/api/users/1', isUser);
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "noPropertyAccessFromIndexSignature": true,
-    
+
     // 额外的类型检查
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -121,11 +127,11 @@ const userResponse = await fetchData('/api/users/1', isUser);
     "noImplicitUseStrict": false,
     "allowUnusedLabels": false,
     "allowUnreachableCode": false,
-    
+
     // 装饰器支持
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    
+
     // 输出配置
     "declaration": true,
     "declarationMap": true,
@@ -133,13 +139,13 @@ const userResponse = await fetchData('/api/users/1', isUser);
     "outDir": "./dist",
     "removeComments": true,
     "importHelpers": true,
-    
+
     // 模块解析
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    
+
     // 路径映射
     "baseUrl": ".",
     "paths": {
@@ -148,21 +154,13 @@ const userResponse = await fetchData('/api/users/1', isUser);
       "@utils/*": ["src/utils/*"],
       "@types/*": ["src/types/*"]
     },
-    
+
     // 增量编译
     "incremental": true,
     "tsBuildInfoFile": "./dist/.tsbuildinfo"
   },
-  "include": [
-    "src/**/*",
-    "test/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.spec.ts",
-    "**/*.test.ts"
-  ],
+  "include": ["src/**/*", "test/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.test.ts"],
   "ts-node": {
     "require": ["tsconfig-paths/register"]
   }
@@ -224,16 +222,18 @@ function processApiResponse(response: unknown): string {
 
 // 类型守卫函数
 function isValidApiResponse(value: unknown): value is {
-  data: { users: Array<{ name: string }> }
+  data: { users: Array<{ name: string }> };
 } {
-  return typeof value === 'object' &&
-         value !== null &&
-         'data' in value &&
-         typeof (value as any).data === 'object' &&
-         'users' in (value as any).data &&
-         Array.isArray((value as any).data.users) &&
-         (value as any).data.users.length > 0 &&
-         typeof (value as any).data.users[0].name === 'string';
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'data' in value &&
+    typeof (value as any).data === 'object' &&
+    'users' in (value as any).data &&
+    Array.isArray((value as any).data.users) &&
+    (value as any).data.users.length > 0 &&
+    typeof (value as any).data.users[0].name === 'string'
+  );
 }
 
 // 使用zod进行运行时验证
@@ -241,11 +241,13 @@ import { z } from 'zod';
 
 const ApiResponseSchema = z.object({
   data: z.object({
-    users: z.array(z.object({
-      id: z.string(),
-      name: z.string(),
-      email: z.string().email(),
-    }))
+    users: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        email: z.string().email(),
+      })
+    ),
   }),
   status: z.number(),
   message: z.string(),
@@ -301,7 +303,7 @@ const apiRoutes = {
   getUsers: {
     method: 'GET',
     path: '/users',
-    handler: async (req) => ({ users: [] }),
+    handler: async req => ({ users: [] }),
     // 额外的路由配置
     cache: true,
     rateLimit: 100,
@@ -309,7 +311,7 @@ const apiRoutes = {
   createUser: {
     method: 'POST',
     path: '/users',
-    handler: async (req) => ({ user: req.body }),
+    handler: async req => ({ user: req.body }),
     validation: true,
     middleware: ['auth', 'validation'],
   },
@@ -333,14 +335,14 @@ type ResourceType = 'users' | 'posts' | 'comments';
 type ApiRoute<
   Method extends HttpMethod = HttpMethod,
   Version extends ApiVersion = ApiVersion,
-  Resource extends ResourceType = ResourceType
+  Resource extends ResourceType = ResourceType,
 > = `${Method} /api/${Version}/${Resource}`;
 
 // 使用示例
-type UserRoutes = 
-  | ApiRoute<'GET', 'v1', 'users'>     // "GET /api/v1/users"
-  | ApiRoute<'POST', 'v1', 'users'>    // "POST /api/v1/users"
-  | ApiRoute<'PUT', 'v1', 'users'>     // "PUT /api/v1/users"
+type UserRoutes =
+  | ApiRoute<'GET', 'v1', 'users'> // "GET /api/v1/users"
+  | ApiRoute<'POST', 'v1', 'users'> // "POST /api/v1/users"
+  | ApiRoute<'PUT', 'v1', 'users'> // "PUT /api/v1/users"
   | ApiRoute<'DELETE', 'v1', 'users'>; // "DELETE /api/v1/users"
 
 // 路由处理器映射
@@ -369,7 +371,7 @@ type ElementType = 'button' | 'input' | 'div' | 'span';
 
 type EventHandlerName<
   Event extends EventType,
-  Element extends ElementType
+  Element extends ElementType,
 > = `on${Capitalize<Event>}${Capitalize<Element>}`;
 
 // 生成事件处理器类型
@@ -378,10 +380,10 @@ type ButtonEventHandlers = {
 };
 
 const buttonHandlers: ButtonEventHandlers = {
-  onClickButton: (event) => console.log('Button clicked'),
-  onHoverButton: (event) => console.log('Button hovered'),
-  onFocusButton: (event) => console.log('Button focused'),
-  onBlurButton: (event) => console.log('Button blurred'),
+  onClickButton: event => console.log('Button clicked'),
+  onHoverButton: event => console.log('Button hovered'),
+  onFocusButton: event => console.log('Button focused'),
+  onBlurButton: event => console.log('Button blurred'),
 };
 ```
 
@@ -477,7 +479,7 @@ function AutoRegister(name: string) {
   return function <T extends { new (...args: any[]): {} }>(constructor: T) {
     // 注册类到全局容器
     GlobalContainer.register(name, constructor);
-    
+
     return class extends constructor {
       readonly registeredName = name;
       readonly registeredAt = new Date();
@@ -488,7 +490,7 @@ function AutoRegister(name: string) {
 @AutoRegister('UserService')
 class UserService {
   constructor(private userRepository: UserRepository) {}
-  
+
   async createUser(data: CreateUserDto): Promise<User> {
     // 实现
     return {} as User;
@@ -528,7 +530,7 @@ function Cache(ttl: number = 3600) {
     descriptor.value = async function (...args: any[]) {
       const cacheKey = `${propertyKey}:${JSON.stringify(args)}`;
       const cached = cache.get(cacheKey);
-      
+
       if (cached && Date.now() < cached.expiry) {
         return cached.data;
       }
@@ -557,21 +559,21 @@ function Retry(maxRetries: number = 3, delay: number = 1000) {
 
     descriptor.value = async function (...args: any[]) {
       let lastError: Error;
-      
+
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
           return await originalMethod.apply(this, args);
         } catch (error) {
           lastError = error as Error;
-          
+
           if (attempt === maxRetries) {
             throw error;
           }
-          
+
           await new Promise(resolve => setTimeout(resolve, delay * attempt));
         }
       }
-      
+
       throw lastError!;
     };
 
@@ -599,13 +601,19 @@ class ApiService {
 // 验证参数装饰器
 function ValidateParam(validator: (value: any) => boolean, message?: string) {
   return function (target: any, propertyKey: string, parameterIndex: number) {
-    const existingMetadata = Reflect.getMetadata('validate:params', target, propertyKey) || [];
+    const existingMetadata =
+      Reflect.getMetadata('validate:params', target, propertyKey) || [];
     existingMetadata.push({
       index: parameterIndex,
       validator,
       message: message || `Invalid parameter at index ${parameterIndex}`,
     });
-    Reflect.defineMetadata('validate:params', existingMetadata, target, propertyKey);
+    Reflect.defineMetadata(
+      'validate:params',
+      existingMetadata,
+      target,
+      propertyKey
+    );
   };
 }
 
@@ -616,20 +624,21 @@ function ValidateParams(
   descriptor: PropertyDescriptor
 ) {
   const originalMethod = descriptor.value;
-  
+
   descriptor.value = function (...args: any[]) {
-    const validations = Reflect.getMetadata('validate:params', target, propertyKey) || [];
-    
+    const validations =
+      Reflect.getMetadata('validate:params', target, propertyKey) || [];
+
     for (const validation of validations) {
       const value = args[validation.index];
       if (!validation.validator(value)) {
         throw new Error(validation.message);
       }
     }
-    
+
     return originalMethod.apply(this, args);
   };
-  
+
   return descriptor;
 }
 
@@ -642,7 +651,7 @@ class UserService {
       'Invalid email format'
     )
     email: string,
-    
+
     @ValidateParam(
       (password: string) => password.length >= 8,
       'Password must be at least 8 characters'
@@ -701,8 +710,8 @@ class UserService {
 }
 
 // 使用示例
-const userIdString = "550e8400-e29b-41d4-a716-446655440000";
-const emailString = "user@example.com";
+const userIdString = '550e8400-e29b-41d4-a716-446655440000';
+const emailString = 'user@example.com';
 
 // 需要先验证类型
 if (isValidUserId(userIdString) && isValidEmail(emailString)) {
@@ -793,19 +802,11 @@ type UpdateUserDto = PartialByKeys<CreateUserDto, 'email' | 'password'>;
 ```typescript
 // 深度嵌套对象类型
 type DeepNested<T, K extends keyof T = keyof T> = {
-  [P in K]: T[P] extends object 
-    ? DeepNested<T[P]> & T[P]
-    : T[P];
+  [P in K]: T[P] extends object ? DeepNested<T[P]> & T[P] : T[P];
 };
 
 // JSON类型定义
-type JSONValue = 
-  | string 
-  | number 
-  | boolean 
-  | null 
-  | JSONObject 
-  | JSONArray;
+type JSONValue = string | number | boolean | null | JSONObject | JSONArray;
 
 interface JSONObject {
   [key: string]: JSONValue;
@@ -822,18 +823,18 @@ type PathsToStringProps<T> = T extends string
 
 type Join<T extends string[], D extends string> = T extends readonly [
   infer F,
-  ...infer R
+  ...infer R,
 ]
   ? F extends string
     ? R extends readonly string[]
-      ? R["length"] extends 0
+      ? R['length'] extends 0
         ? F
         : `${F}${D}${Join<R, D>}`
       : never
     : never
-  : "";
+  : '';
 
-type Paths<T> = Join<PathsToStringProps<T>, ".">;
+type Paths<T> = Join<PathsToStringProps<T>, '.'>;
 
 // 使用示例
 interface NestedUser {
@@ -854,24 +855,21 @@ interface NestedUser {
 }
 
 type UserPaths = Paths<NestedUser>;
-// "profile.personal.name" | "profile.personal.age" | 
+// "profile.personal.name" | "profile.personal.age" |
 // "profile.professional.title" | "profile.professional.company" |
 // "settings.theme" | "settings.notifications"
 
 // 安全的属性访问
-function getNestedProperty<T, P extends Paths<T>>(
-  obj: T,
-  path: P
-): any {
+function getNestedProperty<T, P extends Paths<T>>(obj: T, path: P): any {
   return path.split('.').reduce((current, key) => current?.[key], obj as any);
 }
 
 const user: NestedUser = {
   profile: {
     personal: { name: 'John', age: 30 },
-    professional: { title: 'Developer', company: 'Tech Corp' }
+    professional: { title: 'Developer', company: 'Tech Corp' },
   },
-  settings: { theme: 'dark', notifications: true }
+  settings: { theme: 'dark', notifications: true },
 };
 
 const name = getNestedProperty(user, 'profile.personal.name'); // 类型安全
@@ -892,10 +890,10 @@ interface ExpensiveType {
 
 // ❌ 避免复杂的类型计算
 type ComplexMappedType<T> = {
-  [K in keyof T]: T[K] extends Function 
-    ? T[K] 
-    : T[K] extends object 
-      ? ComplexMappedType<T[K]> 
+  [K in keyof T]: T[K] extends Function
+    ? T[K]
+    : T[K] extends object
+      ? ComplexMappedType<T[K]>
       : T[K];
 };
 
@@ -932,7 +930,7 @@ const API_ENDPOINTS = {
   COMMENTS: '/api/comments',
 } as const;
 
-type ApiEndpoint = typeof API_ENDPOINTS[keyof typeof API_ENDPOINTS];
+type ApiEndpoint = (typeof API_ENDPOINTS)[keyof typeof API_ENDPOINTS];
 
 // 优化枚举使用
 const enum HttpStatus {
@@ -994,25 +992,21 @@ function findById<T extends Identifiable>(
       "@/services/*": ["src/services/*"],
       "@/utils/*": ["src/utils/*"],
       "@/types/*": ["src/types/*"],
-      
+
       // 共享模块路径
       "@shared/*": ["../shared/src/*"],
       "@shared/types/*": ["../shared/src/types/*"],
       "@shared/utils/*": ["../shared/src/utils/*"],
-      
+
       // 测试工具路径
       "@test/*": ["test/*"],
       "@test/utils/*": ["test/utils/*"],
       "@test/fixtures/*": ["test/fixtures/*"]
     },
-    
+
     // 类型查找路径
-    "typeRoots": [
-      "node_modules/@types",
-      "src/types",
-      "../shared/src/types"
-    ],
-    
+    "typeRoots": ["node_modules/@types", "src/types", "../shared/src/types"],
+
     // 模块查找路径
     "resolveJsonModule": true,
     "allowJs": false
@@ -1049,10 +1043,9 @@ function findById<T extends Identifiable>(
     "source.organizeImports": true,
     "source.fixAll.eslint": true
   },
-  "eslint.validate": [
-    "typescript"
-  ]
+  "eslint.validate": ["typescript"]
 }
 ```
 
-这份TypeScript 5.8最佳实践指南涵盖了新特性、类型安全、高级类型技巧和性能优化，为项目开发提供全面的TypeScript使用指导。
+这份TypeScript
+5.8最佳实践指南涵盖了新特性、类型安全、高级类型技巧和性能优化，为项目开发提供全面的TypeScript使用指导。

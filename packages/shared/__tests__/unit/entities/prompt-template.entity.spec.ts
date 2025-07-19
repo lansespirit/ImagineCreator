@@ -358,7 +358,7 @@ describe('PromptTemplate Entity', () => {
         const category = new Category();
         category.id = 'category-uuid';
         category.name = 'Art & Design';
-        
+
         template.categoryId = 'category-uuid';
         template.category = category;
 
@@ -383,7 +383,7 @@ describe('PromptTemplate Entity', () => {
         creator.email = 'creator@example.com';
         creator.firstName = 'John';
         creator.lastName = 'Doe';
-        
+
         template.creatorId = 'user-uuid';
         template.creator = creator;
 
@@ -417,7 +417,8 @@ describe('PromptTemplate Entity', () => {
       template.id = 'template-uuid';
       template.title = 'Cyberpunk Character Generator';
       template.description = 'Create amazing cyberpunk characters with this template';
-      template.promptText = 'A {{character_type}} in {{style}} style, {{lighting}} lighting, {{mood}} atmosphere';
+      template.promptText =
+        'A {{character_type}} in {{style}} style, {{lighting}} lighting, {{mood}} atmosphere';
       template.parameters = {
         character_type: { type: 'string', options: ['warrior', 'hacker', 'street_artist'] },
         style: { type: 'string', default: 'cyberpunk' },
@@ -531,7 +532,7 @@ describe('PromptTemplate Entity', () => {
     it('should have expected default values', () => {
       // Create new template and verify defaults would be applied by database
       const newTemplate = new PromptTemplate();
-      
+
       // These would be set by TypeORM defaults in real scenario
       expect(newTemplate.parameters).toBeUndefined(); // Would default to {}
       expect(newTemplate.modelCompatibility).toBeUndefined(); // Would default to []

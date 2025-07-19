@@ -2,7 +2,10 @@
 
 ## Overview
 
-This guide provides comprehensive instructions for implementing and using the metrics tracking system in the ImagineCreator platform. The system provides end-to-end metrics collection, real-time updates, dashboard visualization, and data export capabilities.
+This guide provides comprehensive instructions for implementing and using the
+metrics tracking system in the ImagineCreator platform. The system provides
+end-to-end metrics collection, real-time updates, dashboard visualization, and
+data export capabilities.
 
 ## Architecture Overview
 
@@ -34,6 +37,7 @@ npm install
 ```
 
 Required packages:
+
 - `@nestjs/websockets`: WebSocket support
 - `@nestjs/platform-socket.io`: Socket.IO platform
 - `@nestjs/event-emitter`: Event system
@@ -83,6 +87,7 @@ npm install
 ```
 
 Required packages:
+
 - `socket.io-client`: WebSocket client
 - `recharts`: Chart components
 - `axios`: HTTP client
@@ -131,11 +136,11 @@ export class ImageGenerationService {
 
   async generateImage(userId: string, options: any) {
     const startTime = Date.now();
-    
+
     try {
       // Your image generation logic here
       const result = await this.performImageGeneration(options);
-      
+
       // Record successful usage metric
       await this.metricsService.recordUsageMetric(userId, {
         category: 'image_generation',
@@ -195,24 +200,26 @@ export class MetricsMiddleware implements NestMiddleware {
     const startTime = Date.now();
     const originalSend = res.send;
 
-    res.send = function(data) {
+    res.send = function (data) {
       const duration = Date.now() - startTime;
       const userId = req.user?.id; // Assuming user is attached to request
 
       if (userId) {
         // Record API performance metric
-        metricsService.recordPerformanceMetric(userId, {
-          category: 'api_response',
-          operation: req.route?.path || req.path,
-          duration,
-          status: res.statusCode < 400 ? 'success' : 'error',
-          endpoint: req.path,
-          metadata: {
-            method: req.method,
-            statusCode: res.statusCode,
-            userAgent: req.get('User-Agent'),
-          },
-        }).catch(console.error);
+        metricsService
+          .recordPerformanceMetric(userId, {
+            category: 'api_response',
+            operation: req.route?.path || req.path,
+            duration,
+            status: res.statusCode < 400 ? 'success' : 'error',
+            endpoint: req.path,
+            metadata: {
+              method: req.method,
+              statusCode: res.statusCode,
+              userAgent: req.get('User-Agent'),
+            },
+          })
+          .catch(console.error);
       }
 
       return originalSend.call(this, data);
@@ -229,9 +236,7 @@ Apply the middleware:
 // app.module.ts
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(MetricsMiddleware)
-      .forRoutes('*');
+    consumer.apply(MetricsMiddleware).forRoutes('*');
   }
 }
 ```
@@ -251,7 +256,7 @@ export default function MetricsPage() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       <h1 className="text-3xl font-bold">Metrics Dashboard</h1>
-      
+
       {/* Real-time indicator */}
       <RealTimeMetricsIndicator
         subscribeToTypes={[MetricType.USAGE, MetricType.PERFORMANCE]}
@@ -259,7 +264,7 @@ export default function MetricsPage() {
         showRecentUpdates={true}
         maxRecentUpdates={5}
       />
-      
+
       {/* Main dashboard */}
       <MetricsDashboard />
     </div>
@@ -280,49 +285,51 @@ export const useMetricsTracking = () => {
     endDate: new Date(),
   });
 
-  const trackPageView = useCallback(async (page: string, referrer?: string) => {
-    await recordActivityMetric({
-      category: 'user_session',
-      activity: 'page_view',
-      duration: 1,
-      sessionId: sessionStorage.getItem('sessionId') || undefined,
-      userAgent: navigator.userAgent,
-      metadata: {
-        page,
-        referrer,
-        timestamp: new Date().toISOString(),
-      },
-    });
-  }, [recordActivityMetric]);
+  const trackPageView = useCallback(
+    async (page: string, referrer?: string) => {
+      await recordActivityMetric({
+        category: 'user_session',
+        activity: 'page_view',
+        duration: 1,
+        sessionId: sessionStorage.getItem('sessionId') || undefined,
+        userAgent: navigator.userAgent,
+        metadata: {
+          page,
+          referrer,
+          timestamp: new Date().toISOString(),
+        },
+      });
+    },
+    [recordActivityMetric]
+  );
 
-  const trackFeatureUsage = useCallback(async (
-    feature: string, 
-    action: string, 
-    metadata?: any
-  ) => {
-    await recordUsageMetric({
-      category: feature,
-      action,
-      value: 1,
-      metadata,
-    });
-  }, [recordUsageMetric]);
+  const trackFeatureUsage = useCallback(
+    async (feature: string, action: string, metadata?: any) => {
+      await recordUsageMetric({
+        category: feature,
+        action,
+        value: 1,
+        metadata,
+      });
+    },
+    [recordUsageMetric]
+  );
 
-  const trackButtonClick = useCallback(async (
-    buttonId: string, 
-    context?: string
-  ) => {
-    await recordUsageMetric({
-      category: 'ui_interaction',
-      action: 'button_click',
-      value: 1,
-      metadata: {
-        buttonId,
-        context,
-        timestamp: new Date().toISOString(),
-      },
-    });
-  }, [recordUsageMetric]);
+  const trackButtonClick = useCallback(
+    async (buttonId: string, context?: string) => {
+      await recordUsageMetric({
+        category: 'ui_interaction',
+        action: 'button_click',
+        value: 1,
+        metadata: {
+          buttonId,
+          context,
+          timestamp: new Date().toISOString(),
+        },
+      });
+    },
+    [recordUsageMetric]
+  );
 
   return {
     trackPageView,
@@ -455,7 +462,7 @@ export const LiveMetricsWidget: React.FC = () => {
         <h3 className="text-lg font-semibold">Live Metrics</h3>
         <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
       </div>
-      
+
       <div className="space-y-2">
         {recentMetrics.map((metric, index) => (
           <div key={index} className="text-sm p-2 bg-gray-50 rounded">
@@ -521,7 +528,7 @@ export class MetricsReportService {
   constructor(
     private readonly metricsService: MetricsService,
     private readonly exportService: MetricsExportService,
-    private readonly emailService: EmailService,
+    private readonly emailService: EmailService
   ) {}
 
   @Cron(CronExpression.EVERY_DAY_AT_6AM)
@@ -569,10 +576,13 @@ export class MetricsReportService {
     );
 
     // Export and distribute
-    const exportResult = await this.exportService.exportMetrics(aggregatedMetrics, {
-      format: 'xlsx',
-      filename: `monthly-report-${lastMonth.getFullYear()}-${lastMonth.getMonth() + 1}.xlsx`,
-    });
+    const exportResult = await this.exportService.exportMetrics(
+      aggregatedMetrics,
+      {
+        format: 'xlsx',
+        filename: `monthly-report-${lastMonth.getFullYear()}-${lastMonth.getMonth() + 1}.xlsx`,
+      }
+    );
 
     await this.emailService.sendMonthlyReport(exportResult);
   }
@@ -614,7 +624,7 @@ export const CustomReportGenerator: React.FC = () => {
   return (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold">Custom Report Generator</h3>
-      
+
       {/* Date range picker */}
       <div className="grid grid-cols-2 gap-4">
         <div>
@@ -732,11 +742,11 @@ export class MetricsCacheService {
   async getCachedSummary(userId: string, startDate: Date, endDate: Date) {
     const key = `metrics:summary:${userId}:${startDate.toISOString()}:${endDate.toISOString()}`;
     const cached = await this.redis.get(key);
-    
+
     if (cached) {
       return JSON.parse(cached);
     }
-    
+
     return null;
   }
 
@@ -754,7 +764,7 @@ export class MetricsCacheService {
   async invalidateUserCache(userId: string) {
     const pattern = `metrics:summary:${userId}:*`;
     const keys = await this.redis.keys(pattern);
-    
+
     if (keys.length > 0) {
       await this.redis.del(...keys);
     }
@@ -784,7 +794,7 @@ export class MetricsBatchService {
 
   addToBatch(metric: any) {
     this.batchQueue.push(metric);
-    
+
     if (this.batchQueue.length >= this.batchSize) {
       this.flushBatch();
     }
@@ -794,7 +804,7 @@ export class MetricsBatchService {
     if (this.batchQueue.length === 0) return;
 
     const batch = this.batchQueue.splice(0, this.batchSize);
-    
+
     try {
       // Bulk insert metrics
       await this.bulkInsertMetrics(batch);
@@ -868,13 +878,17 @@ artillery run artillery.yml
 ```typescript
 // metrics-health.controller.ts
 import { Controller, Get } from '@nestjs/common';
-import { HealthCheck, HealthCheckService, TypeOrmHealthIndicator } from '@nestjs/terminus';
+import {
+  HealthCheck,
+  HealthCheckService,
+  TypeOrmHealthIndicator,
+} from '@nestjs/terminus';
 
 @Controller('metrics/health')
 export class MetricsHealthController {
   constructor(
     private health: HealthCheckService,
-    private db: TypeOrmHealthIndicator,
+    private db: TypeOrmHealthIndicator
   ) {}
 
   @Get()
@@ -1010,4 +1024,6 @@ export class MetricsProfilerService {
 }
 ```
 
-This implementation guide provides a comprehensive foundation for implementing the metrics system. Adjust the configurations and implementations based on your specific requirements and infrastructure setup.
+This implementation guide provides a comprehensive foundation for implementing
+the metrics system. Adjust the configurations and implementations based on your
+specific requirements and infrastructure setup.

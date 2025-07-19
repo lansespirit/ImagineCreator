@@ -8,7 +8,7 @@ import { CreateCategoryDto, UpdateCategoryDto } from '../dto/category.dto';
 export class CategoryService {
   constructor(
     @InjectRepository(Category)
-    private readonly categoryRepository: Repository<Category>,
+    private readonly categoryRepository: Repository<Category>
   ) {}
 
   async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
@@ -116,7 +116,7 @@ export class CategoryService {
 
   async remove(id: string): Promise<void> {
     const category = await this.findOne(id);
-    
+
     // Check if category has children
     const childrenCount = await this.categoryRepository.count({
       where: { parent: { id } },
@@ -149,21 +149,18 @@ export class CategoryService {
   async getAncestors(id: string): Promise<Category[]> {
     const ancestors: Category[] = [];
     let current = await this.findOne(id);
-    
+
     while (current.parent) {
       ancestors.unshift(current.parent);
       current = await this.findOne(current.parent.id);
     }
-    
+
     return ancestors;
   }
 
   async reorder(categoryIds: string[]): Promise<void> {
     for (let i = 0; i < categoryIds.length; i++) {
-      await this.categoryRepository.update(
-        { id: categoryIds[i] },
-        { sortOrder: i + 1 }
-      );
+      await this.categoryRepository.update({ id: categoryIds[i] }, { sortOrder: i + 1 });
     }
   }
 }

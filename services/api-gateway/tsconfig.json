@@ -12,7 +12,7 @@
     "baseUrl": "./",
     "incremental": true,
     "skipLibCheck": true,
-    
+
     // Enable strict mode (project requirement)
     "strict": true,
     "strictNullChecks": true,
@@ -26,7 +26,7 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "noPropertyAccessFromIndexSignature": true,
-    
+
     // Additional type checking
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -34,23 +34,16 @@
     "forceConsistentCasingInFileNames": true,
     "allowUnusedLabels": false,
     "allowUnreachableCode": false,
-    
+
     // Module resolution
     "esModuleInterop": true,
     "importHelpers": true,
-    
+
     "paths": {
       "@/*": ["src/*"],
       "@shared/*": ["../shared/src/*"]
     }
   },
-  "include": [
-    "src/**/*",
-    "test/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "coverage"
-  ]
+  "include": ["src/**/*", "test/**/*"],
+  "exclude": ["node_modules", "dist", "coverage"]
 }

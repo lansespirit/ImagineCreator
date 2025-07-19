@@ -16,7 +16,7 @@ if (process.env['NODE_ENV'] === 'test') {
 beforeAll(async () => {
   // Initialize test database connection
   await testDb.initialize();
-  
+
   // Check if database is healthy
   const isHealthy = await testDb.healthCheck();
   if (!isHealthy) {

@@ -31,7 +31,7 @@ const userStats = [
 export function UserStats() {
   return (
     <div className="stats-grid mb-6">
-      {userStats.map((stat) => (
+      {userStats.map(stat => (
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">

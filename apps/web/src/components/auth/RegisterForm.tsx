@@ -38,9 +38,9 @@ export default function RegisterForm() {
     try {
       setError('');
       setSuccess('');
-      
+
       const response = await authApi.register(data);
-      
+
       if (response.success) {
         setSuccess('Registration successful! Please sign in to your account');
         setTimeout(() => {
@@ -58,9 +58,7 @@ export default function RegisterForm() {
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
         <CardTitle>Sign Up</CardTitle>
-        <CardDescription>
-          Create your new account
-        </CardDescription>
+        <CardDescription>Create your new account</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -69,13 +67,13 @@ export default function RegisterForm() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-          
+
           {success && (
             <Alert>
               <AlertDescription>{success}</AlertDescription>
             </Alert>
           )}
-          
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstName">First Name</Label>
@@ -88,17 +86,11 @@ export default function RegisterForm() {
                 <p className="text-sm text-red-500">{errors.firstName.message}</p>
               )}
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="lastName">Last Name</Label>
-              <Input
-                id="lastName"
-                placeholder="Enter your last name"
-                {...register('lastName')}
-              />
-              {errors.lastName && (
-                <p className="text-sm text-red-500">{errors.lastName.message}</p>
-              )}
+              <Input id="lastName" placeholder="Enter your last name" {...register('lastName')} />
+              {errors.lastName && <p className="text-sm text-red-500">{errors.lastName.message}</p>}
             </div>
           </div>
 
@@ -110,9 +102,7 @@ export default function RegisterForm() {
               placeholder="Enter your email address"
               {...register('email')}
             />
-            {errors.email && (
-              <p className="text-sm text-red-500">{errors.email.message}</p>
-            )}
+            {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
           </div>
 
           <div className="space-y-2">
@@ -123,16 +113,10 @@ export default function RegisterForm() {
               placeholder="Enter your password (at least 6 characters)"
               {...register('password')}
             />
-            {errors.password && (
-              <p className="text-sm text-red-500">{errors.password.message}</p>
-            )}
+            {errors.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
           </div>
 
-          <Button 
-            type="submit" 
-            className="w-full"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? 'Signing up...' : 'Sign Up'}
           </Button>
         </form>

@@ -8,7 +8,7 @@ export class LoggingMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
     const start = Date.now();
     const { method, originalUrl, ip, headers } = req;
-    
+
     // Generate request ID if not present
     const requestId = headers['x-request-id'] || this.generateRequestId();
     req.headers['x-request-id'] = requestId;

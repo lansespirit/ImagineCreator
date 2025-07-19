@@ -9,9 +9,9 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold">ImagineCreator</h1>
           <p className="text-gray-600 mt-2">AI-powered intelligent image creation platform</p>
         </div>
-        
+
         <LoginForm />
-        
+
         <div className="text-center mt-6">
           <p className="text-sm text-gray-600">
             Don't have an account?{' '}

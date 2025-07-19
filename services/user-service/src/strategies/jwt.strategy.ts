@@ -16,7 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!jwtConfig) {
       throw new Error('JWT configuration is required');
     }
-    
+
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,

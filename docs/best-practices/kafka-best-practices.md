@@ -1,6 +1,8 @@
 # Apache Kafka Best Practices Guide 2025
 
-This document outlines the latest best practices for Apache Kafka development, deployment, and operations based on 2025 industry standards and official recommendations.
+This document outlines the latest best practices for Apache Kafka development,
+deployment, and operations based on 2025 industry standards and official
+recommendations.
 
 ## Table of Contents
 
@@ -20,12 +22,14 @@ This document outlines the latest best practices for Apache Kafka development, d
 ### Hardware Requirements
 
 #### Recommended Specifications
+
 - **Memory**: Minimum 6 GB RAM for heap space, 32 GB+ for heavy production loads
 - **CPU**: 24+ cores preferred over faster clock speeds (concurrency > speed)
 - **Storage**: Multiple drives in RAID setup, XFS filesystem recommended
 - **Network**: High bandwidth network, single data center preferred
 
 #### Storage Considerations
+
 - **SSDs**: Not required due to Kafka's sequential I/O patterns
 - **NAS**: Should NOT be used (performance issues)
 - **Filesystem**: XFS is recommended over ext4
@@ -33,6 +37,7 @@ This document outlines the latest best practices for Apache Kafka development, d
 ### Infrastructure Architecture
 
 #### Broker Deployment
+
 ```yaml
 # Best Practice: Dedicated servers for Kafka brokers
 # Use zero-copy optimization by avoiding shared resources
@@ -43,6 +48,7 @@ Resources:
 ```
 
 #### KRaft Configuration (2025 Standard)
+
 ```yaml
 # docker-compose.yml example
 kafka:
@@ -63,6 +69,7 @@ kafka:
 ### Idempotent Producers (Default in Kafka 3.0+)
 
 #### Configuration
+
 ```javascript
 // JavaScript/Node.js Producer
 const producer = kafka.producer({
@@ -71,7 +78,7 @@ const producer = kafka.producer({
   maxInFlightRequests: 5,
   acks: 'all',
   retries: MAX_SAFE_INTEGER,
-  enableIdempotence: true
+  enableIdempotence: true,
 });
 ```
 
@@ -94,12 +101,13 @@ producer = KafkaProducer(
 ```
 
 #### Exactly-Once Semantics
+
 ```javascript
 // Transactional Producer for exactly-once semantics
 const producer = kafka.producer({
   transactionId: 'my-transactional-producer',
   maxInFlightRequests: 1,
-  idempotent: true
+  idempotent: true,
 });
 
 await producer.initTransactions();
@@ -108,10 +116,12 @@ try {
   await producer.beginTransaction();
   await producer.send({
     topic: 'user-events',
-    messages: [{
-      key: userId,
-      value: JSON.stringify(userData)
-    }]
+    messages: [
+      {
+        key: userId,
+        value: JSON.stringify(userData),
+      },
+    ],
   });
   await producer.commitTransaction();
 } catch (error) {
@@ -123,17 +133,18 @@ try {
 ### Performance Configuration
 
 #### Batching & Compression
+
 ```javascript
 const producer = kafka.producer({
   // Batching for throughput
-  batchSize: 16384,        // 16KB batches
-  lingerMs: 5,             // Wait 5ms to fill batch
-  
+  batchSize: 16384, // 16KB batches
+  lingerMs: 5, // Wait 5ms to fill batch
+
   // Compression (LZ4 recommended for performance)
   compression: COMPRESSION_TYPES.LZ4,
-  
+
   // Buffer settings
-  bufferMemory: 33554432,  // 32MB buffer
+  bufferMemory: 33554432, // 32MB buffer
 });
 ```
 
@@ -142,36 +153,37 @@ const producer = kafka.producer({
 ### Idempotent Consumer Pattern
 
 #### Database-Based Deduplication
+
 ```javascript
 // Idempotent consumer with database tracking
 class IdempotentConsumer {
   async processMessage(message) {
     const messageId = message.headers.messageId || message.key;
-    
+
     // Check if already processed
     const processed = await this.db.query(
       'SELECT id FROM processed_messages WHERE message_id = ?',
       [messageId]
     );
-    
+
     if (processed.length > 0) {
       console.log(`Message ${messageId} already processed, skipping`);
       return;
     }
-    
+
     // Process message within transaction
     const transaction = await this.db.beginTransaction();
     try {
       // Business logic
       await this.processBusinessLogic(message);
-      
+
       // Mark as processed
       await this.db.query(
         'INSERT INTO processed_messages (message_id, processed_at) VALUES (?, ?)',
         [messageId, new Date()],
         { transaction }
       );
-      
+
       await transaction.commit();
     } catch (error) {
       await transaction.rollback();
@@ -182,6 +194,7 @@ class IdempotentConsumer {
 ```
 
 #### At-Least-Once Processing
+
 ```javascript
 const consumer = kafka.consumer({
   groupId: 'user-service-group',
@@ -189,7 +202,7 @@ const consumer = kafka.consumer({
   enableAutoCommit: false,
   // Heartbeat settings
   sessionTimeout: 30000,
-  heartbeatInterval: 3000
+  heartbeatInterval: 3000,
 });
 
 await consumer.subscribe({ topic: 'user-events' });
@@ -198,22 +211,25 @@ await consumer.run({
   eachMessage: async ({ topic, partition, message }) => {
     try {
       await processMessage(message);
-      
+
       // Commit offset only after successful processing
-      await consumer.commitOffsets([{
-        topic,
-        partition,
-        offset: (parseInt(message.offset) + 1).toString()
-      }]);
+      await consumer.commitOffsets([
+        {
+          topic,
+          partition,
+          offset: (parseInt(message.offset) + 1).toString(),
+        },
+      ]);
     } catch (error) {
       console.error('Processing failed:', error);
       // Handle error (retry, dead letter queue, etc.)
     }
-  }
+  },
 });
 ```
 
 ### Consumer Group Management
+
 ```javascript
 // Proper consumer group configuration
 const consumer = kafka.consumer({
@@ -222,37 +238,39 @@ const consumer = kafka.consumer({
   partitionAssigners: [PartitionAssigners.roundRobin],
   // Fetch settings
   minBytes: 1,
-  maxBytes: 1048576,        // 1MB
+  maxBytes: 1048576, // 1MB
   maxWaitTimeInMs: 5000,
   // Retry settings
   retry: {
     initialRetryTime: 100,
-    retries: 8
-  }
+    retries: 8,
+  },
 });
 ```
 
 ## KRaft Mode (No Zookeeper)
 
 ### Benefits of KRaft
+
 - **Simplified Architecture**: One less component to manage
 - **Faster Startup**: No Zookeeper dependency delays
 - **Better Performance**: Reduced network hops
 - **Future-Proof**: Zookeeper will be deprecated
 
 ### KRaft Cluster Configuration
+
 ```yaml
 # Multi-node KRaft setup
 kafka-1:
   environment:
     KAFKA_NODE_ID: 1
     KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093'
-    
+
 kafka-2:
   environment:
     KAFKA_NODE_ID: 2
     KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093'
-    
+
 kafka-3:
   environment:
     KAFKA_NODE_ID: 3
@@ -260,24 +278,27 @@ kafka-3:
 ```
 
 ### Production KRaft Settings
+
 ```yaml
 # Production-ready KRaft configuration
-KAFKA_LOG_RETENTION_HOURS: 168           # 7 days
-KAFKA_LOG_RETENTION_BYTES: 1073741824    # 1GB per partition
-KAFKA_LOG_SEGMENT_BYTES: 1073741824      # 1GB segments
-KAFKA_NUM_PARTITIONS: 3                  # Default partitions
-KAFKA_DEFAULT_REPLICATION_FACTOR: 3      # Replication factor
-KAFKA_MIN_INSYNC_REPLICAS: 2             # Minimum in-sync replicas
+KAFKA_LOG_RETENTION_HOURS: 168 # 7 days
+KAFKA_LOG_RETENTION_BYTES: 1073741824 # 1GB per partition
+KAFKA_LOG_SEGMENT_BYTES: 1073741824 # 1GB segments
+KAFKA_NUM_PARTITIONS: 3 # Default partitions
+KAFKA_DEFAULT_REPLICATION_FACTOR: 3 # Replication factor
+KAFKA_MIN_INSYNC_REPLICAS: 2 # Minimum in-sync replicas
 ```
 
 ## Security Best Practices
 
 ### Authentication Methods (2025 Recommended)
+
 1. **mTLS** (Mutual TLS) - Most secure
 2. **SASL SCRAM** - Username/password with hashing
 3. **SASL GSSAPI** - Kerberos integration
 
 #### mTLS Configuration
+
 ```yaml
 # SSL/TLS Configuration
 KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'SSL:SSL,SASL_SSL:SASL_SSL'
@@ -291,6 +312,7 @@ KAFKA_SSL_CLIENT_AUTH: 'required'
 ```
 
 #### SASL SCRAM Configuration
+
 ```yaml
 KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'SASL_SSL:SASL_SSL'
 KAFKA_ADVERTISED_LISTENERS: 'SASL_SSL://kafka:9093'
@@ -299,6 +321,7 @@ KAFKA_SASL_ENABLED_MECHANISMS: 'SCRAM-SHA-512'
 ```
 
 ### ACL (Access Control Lists)
+
 ```bash
 # Create ACLs for topic access
 kafka-acls --bootstrap-server localhost:9093 \
@@ -319,6 +342,7 @@ kafka-acls --bootstrap-server localhost:9093 \
 ## Performance Optimization
 
 ### JVM Tuning (Production)
+
 ```bash
 # Recommended JVM settings for Kafka 2025
 export KAFKA_HEAP_OPTS="-Xms6g -Xmx6g"
@@ -332,6 +356,7 @@ export KAFKA_JVM_PERFORMANCE_OPTS="-XX:MetaspaceSize=96m \
 ```
 
 ### Partition Strategy
+
 ```javascript
 // Custom partitioning for optimal distribution
 const producer = kafka.producer({
@@ -342,11 +367,12 @@ const producer = kafka.producer({
     }
     // Round-robin for messages without keys
     return Math.floor(Math.random() * partitionMetadata.length);
-  }
+  },
 });
 ```
 
 ### Topic Configuration
+
 ```bash
 # Create topic with optimal settings
 kafka-topics --bootstrap-server localhost:9102 \
@@ -365,24 +391,28 @@ kafka-topics --bootstrap-server localhost:9102 \
 ### Key Metrics to Monitor
 
 #### Producer Metrics
+
 - `kafka.producer.record-send-rate`
 - `kafka.producer.batch-size-avg`
 - `kafka.producer.record-error-rate`
 - `kafka.producer.buffer-available-bytes`
 
 #### Consumer Metrics
+
 - `kafka.consumer.lag`
 - `kafka.consumer.fetch-rate`
 - `kafka.consumer.records-consumed-rate`
 - `kafka.consumer.commit-rate`
 
 #### Broker Metrics
+
 - `kafka.server.replica-manager.under-replicated-partitions`
 - `kafka.server.broker-topic-metrics.bytes-in-per-sec`
 - `kafka.server.broker-topic-metrics.bytes-out-per-sec`
 - `kafka.server.replica-manager.leader-count`
 
 ### Monitoring Implementation
+
 ```javascript
 // Application-level monitoring
 const prometheus = require('prom-client');
@@ -390,13 +420,13 @@ const prometheus = require('prom-client');
 const producerLatency = new prometheus.Histogram({
   name: 'kafka_producer_duration_seconds',
   help: 'Duration of Kafka producer operations',
-  labelNames: ['topic', 'partition']
+  labelNames: ['topic', 'partition'],
 });
 
 const consumerLag = new prometheus.Gauge({
   name: 'kafka_consumer_lag',
   help: 'Current consumer lag',
-  labelNames: ['topic', 'partition', 'group']
+  labelNames: ['topic', 'partition', 'group'],
 });
 
 // Instrument producer
@@ -410,6 +440,7 @@ producerLatency.observe({ topic, partition }, (Date.now() - startTime) / 1000);
 ### Error Handling Patterns
 
 #### Circuit Breaker Pattern
+
 ```javascript
 class KafkaCircuitBreaker {
   constructor(threshold = 5, timeout = 60000) {
@@ -454,6 +485,7 @@ class KafkaCircuitBreaker {
 ```
 
 #### Retry Strategy
+
 ```javascript
 // Exponential backoff retry
 async function sendWithRetry(producer, message, maxRetries = 3) {
@@ -464,7 +496,7 @@ async function sendWithRetry(producer, message, maxRetries = 3) {
       if (attempt === maxRetries) {
         throw error;
       }
-      
+
       const backoffTime = Math.pow(2, attempt) * 1000; // Exponential backoff
       await new Promise(resolve => setTimeout(resolve, backoffTime));
     }
@@ -473,12 +505,13 @@ async function sendWithRetry(producer, message, maxRetries = 3) {
 ```
 
 ### Schema Management
+
 ```javascript
 // Schema Registry integration (if using Confluent)
 const { SchemaRegistry } = require('@kafkajs/confluent-schema-registry');
 
 const registry = new SchemaRegistry({
-  host: 'http://localhost:8081'
+  host: 'http://localhost:8081',
 });
 
 const producer = kafka.producer({
@@ -486,13 +519,14 @@ const producer = kafka.producer({
   valueSerializer: async (topic, message) => {
     const schemaId = await registry.getLatestSchemaId(topic + '-value');
     return registry.encode(schemaId, message);
-  }
+  },
 });
 ```
 
 ## Topic Management
 
 ### Naming Conventions
+
 ```bash
 # Recommended topic naming pattern
 <domain>.<entity>.<event-type>
@@ -505,6 +539,7 @@ notification.email.sent
 ```
 
 ### Topic Creation Strategy
+
 ```yaml
 # Infrastructure as Code - Topic definitions
 topics:
@@ -512,20 +547,21 @@ topics:
     partitions: 12
     replication: 3
     config:
-      retention.ms: 604800000      # 7 days
+      retention.ms: 604800000 # 7 days
       compression.type: lz4
       min.insync.replicas: 2
-      
+
   image-generation-tasks:
     partitions: 6
     replication: 3
     config:
-      retention.ms: 86400000       # 1 day
+      retention.ms: 86400000 # 1 day
       compression.type: snappy
       min.insync.replicas: 2
 ```
 
 ### Dead Letter Queue Pattern
+
 ```javascript
 // Dead Letter Queue implementation
 class DeadLetterQueueHandler {
@@ -543,13 +579,13 @@ class DeadLetterQueueHandler {
         'original-topic': originalTopic,
         'error-message': error.message,
         'failed-at': new Date().toISOString(),
-        'retry-count': (message.headers['retry-count'] || 0) + 1
-      }
+        'retry-count': (message.headers['retry-count'] || 0) + 1,
+      },
     };
 
     await this.producer.send({
       topic: this.dlqTopic,
-      messages: [dlqMessage]
+      messages: [dlqMessage],
     });
   }
 }
@@ -560,6 +596,7 @@ class DeadLetterQueueHandler {
 ### Common Issues & Solutions
 
 #### High Consumer Lag
+
 ```bash
 # Check consumer group status
 kafka-consumer-groups --bootstrap-server localhost:9102 \
@@ -573,6 +610,7 @@ kafka-consumer-groups --bootstrap-server localhost:9102 \
 ```
 
 #### Under-Replicated Partitions
+
 ```bash
 # Check cluster health
 kafka-topics --bootstrap-server localhost:9102 \
@@ -586,6 +624,7 @@ kafka-topics --bootstrap-server localhost:9102 \
 ```
 
 #### Memory Issues
+
 ```bash
 # Monitor JVM heap usage
 jstat -gc <kafka-pid> 1s
@@ -595,6 +634,7 @@ export KAFKA_JVM_PERFORMANCE_OPTS="-XX:+UseG1GC -XX:MaxGCPauseMillis=20"
 ```
 
 ### Log Analysis
+
 ```bash
 # Enable debug logging for specific components
 log4j.logger.kafka.controller=DEBUG
@@ -605,13 +645,15 @@ log4j.logger.kafka.request.logger=DEBUG
 ## Conclusion
 
 Following these best practices ensures:
+
 - **Reliability**: Exactly-once semantics and fault tolerance
 - **Performance**: Optimal throughput and latency
 - **Security**: Proper authentication and authorization
 - **Maintainability**: Clear code patterns and monitoring
 - **Scalability**: Efficient resource utilization and partitioning
 
-Keep monitoring Kafka releases and community updates, as best practices continue to evolve with new features and performance improvements.
+Keep monitoring Kafka releases and community updates, as best practices continue
+to evolve with new features and performance improvements.
 
 ---
 

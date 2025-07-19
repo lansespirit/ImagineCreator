@@ -33,6 +33,9 @@ export interface InputProps extends BaseComponentProps {
   readonly?: boolean;
   required?: boolean;
   type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
+  min?: string | number;
+  max?: string | number;
+  step?: string | number;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
@@ -44,27 +47,62 @@ export interface LoadingProps extends BaseComponentProps {
   variant?: 'spinner' | 'dots' | 'pulse';
 }
 
-// Modal props
-export interface ModalProps extends BaseComponentProps {
-  open: boolean;
-  onClose: () => void;
-  title?: string;
-  size?: SizeVariant;
+// Form component types
+export interface FormFieldProps extends BaseComponentProps {
+  label?: string;
+  error?: string;
+  required?: boolean;
+  description?: string;
 }
 
-// Table props
-export interface TableColumn {
-  key: string;
+export interface LabelProps extends BaseComponentProps {
+  variant?: 'default' | 'required' | 'optional';
+  size?: 'sm' | 'md' | 'lg';
+  htmlFor?: string;
+}
+
+export interface TextareaProps extends BaseComponentProps {
+  value?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+  required?: boolean;
+  rows?: number;
+  cols?: number;
+  resize?: 'none' | 'vertical' | 'horizontal' | 'both';
+  onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  onBlur?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
+  onFocus?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
+}
+
+export interface SelectOption {
+  value: string;
   label: string;
-  sortable?: boolean;
-  width?: string;
-  align?: 'left' | 'center' | 'right';
+  disabled?: boolean;
 }
 
-export interface TableProps extends BaseComponentProps {
-  columns: TableColumn[];
-  data: Record<string, any>[];
-  loading?: boolean;
-  emptyMessage?: string;
-  onRowClick?: (row: Record<string, any>) => void;
+export interface SelectProps extends BaseComponentProps {
+  value?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  options?: SelectOption[];
+  onChange?: (event: React.ChangeEvent<HTMLSelectElement>) => void;
+  onBlur?: (event: React.FocusEvent<HTMLSelectElement>) => void;
+  onFocus?: (event: React.FocusEvent<HTMLSelectElement>) => void;
+}
+
+export interface CheckboxProps extends BaseComponentProps {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  label?: string;
+  description?: string;
+  disabled?: boolean;
+  required?: boolean;
+  indeterminate?: boolean;
+  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+  onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
 }

@@ -31,14 +31,19 @@ describe('useRealTimeMetrics', () => {
 
     mockIo.mockReturnValue(mockSocket);
     mockLocalStorage.getItem.mockReturnValue('test-auth-token');
-    
+
     // Set up environment variables
     process.env.NEXT_PUBLIC_API_URL = 'http://localhost:8091';
   });
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.resetAllMocks();
     delete process.env.NEXT_PUBLIC_API_URL;
+    
+    // Restore the mock setup after reset
+    mockIo.mockReturnValue(mockSocket);
+    mockLocalStorage.getItem.mockReturnValue('test-auth-token');
   });
 
   it('should initialize with default values', () => {
@@ -77,9 +82,7 @@ describe('useRealTimeMetrics', () => {
 
     // Simulate successful connection
     act(() => {
-      const connectHandler = mockSocket.on.mock.calls.find(
-        ([event]) => event === 'connect'
-      )?.[1];
+      const connectHandler = mockSocket.on.mock.calls.find(([event]) => event === 'connect')?.[1];
       connectHandler?.();
     });
 
@@ -93,9 +96,7 @@ describe('useRealTimeMetrics', () => {
 
     // First connect
     act(() => {
-      const connectHandler = mockSocket.on.mock.calls.find(
-        ([event]) => event === 'connect'
-      )?.[1];
+      const connectHandler = mockSocket.on.mock.calls.find(([event]) => event === 'connect')?.[1];
       connectHandler?.();
     });
 
@@ -114,9 +115,7 @@ describe('useRealTimeMetrics', () => {
 
   it('should handle metric updates', async () => {
     const onMetricUpdate = jest.fn();
-    const { result } = renderHook(() => 
-      useRealTimeMetrics({ onMetricUpdate })
-    );
+    const { result } = renderHook(() => useRealTimeMetrics({ onMetricUpdate }));
 
     const metricUpdate = {
       type: MetricType.USAGE,
@@ -141,9 +140,7 @@ describe('useRealTimeMetrics', () => {
 
   it('should handle system metric updates', async () => {
     const onSystemMetricUpdate = jest.fn();
-    const { result } = renderHook(() => 
-      useRealTimeMetrics({ onSystemMetricUpdate })
-    );
+    const { result } = renderHook(() => useRealTimeMetrics({ onSystemMetricUpdate }));
 
     const systemUpdate = {
       type: MetricType.SYSTEM,
@@ -168,9 +165,7 @@ describe('useRealTimeMetrics', () => {
 
   it('should handle live stats updates', async () => {
     const onLiveStats = jest.fn();
-    const { result } = renderHook(() => 
-      useRealTimeMetrics({ onLiveStats })
-    );
+    const { result } = renderHook(() => useRealTimeMetrics({ onLiveStats }));
 
     const liveStats = {
       userId: 'user-123',
@@ -308,7 +303,7 @@ describe('useRealTimeMetrics', () => {
     const subscribeTypes = [MetricType.USAGE];
     const subscribeCategories = ['image_generation'];
 
-    renderHook(() => 
+    renderHook(() =>
       useRealTimeMetrics({
         subscribeToTypes: subscribeTypes,
         subscribeToCategories: subscribeCategories,
@@ -317,9 +312,7 @@ describe('useRealTimeMetrics', () => {
 
     // Simulate connection
     act(() => {
-      const connectHandler = mockSocket.on.mock.calls.find(
-        ([event]) => event === 'connect'
-      )?.[1];
+      const connectHandler = mockSocket.on.mock.calls.find(([event]) => event === 'connect')?.[1];
       connectHandler?.();
     });
 
@@ -356,9 +349,7 @@ describe('useRealTimeMetrics', () => {
     const errorData = { message: 'WebSocket error' };
 
     act(() => {
-      const errorHandler = mockSocket.on.mock.calls.find(
-        ([event]) => event === 'error'
-      )?.[1];
+      const errorHandler = mockSocket.on.mock.calls.find(([event]) => event === 'error')?.[1];
       errorHandler?.(errorData);
     });
 
@@ -375,9 +366,7 @@ describe('useRealTimeMetrics', () => {
 
     // Simulate connection
     act(() => {
-      const connectHandler = mockSocket.on.mock.calls.find(
-        ([event]) => event === 'connect'
-      )?.[1];
+      const connectHandler = mockSocket.on.mock.calls.find(([event]) => event === 'connect')?.[1];
       connectHandler?.();
     });
 

@@ -23,7 +23,7 @@ export class I18nMiddleware implements NestMiddleware {
     // 4. Default locale
 
     let locale = this.detectLocale(req);
-    
+
     // Validate and set locale
     if (!isValidLocale(locale)) {
       locale = i18nConfig.defaultLocale;
@@ -31,10 +31,10 @@ export class I18nMiddleware implements NestMiddleware {
 
     // Set locale in request
     req.locale = locale;
-    
+
     // Set locale in response headers
     res.setHeader('Content-Language', locale);
-    
+
     // Set locale cookie if not present
     if (!req.cookies?.locale) {
       res.cookie('locale', locale, {
@@ -102,13 +102,13 @@ export class I18nMiddleware implements NestMiddleware {
       if (isValidLocale(lang.locale)) {
         return lang.locale;
       }
-      
+
       // Check language part only (e.g., 'en' from 'en-US')
       const langPart = lang.locale.split('-')[0];
       if (isValidLocale(langPart)) {
         return langPart;
       }
-      
+
       // Check with country code mapping
       const mappedLocale = this.mapLanguageToSupportedLocale(lang.locale);
       if (mappedLocale) {

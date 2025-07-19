@@ -11,7 +11,7 @@ describe('LoggingMiddleware', () => {
 
   beforeEach(() => {
     middleware = new LoggingMiddleware();
-    
+
     mockRequest = {
       method: 'GET',
       originalUrl: '/api/test',
@@ -58,9 +58,7 @@ describe('LoggingMiddleware', () => {
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining(`[${existingRequestId}]`)
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining(`[${existingRequestId}]`));
       expect(mockRequest.headers['x-request-id']).toBe(existingRequestId);
     });
 
@@ -72,25 +70,19 @@ describe('LoggingMiddleware', () => {
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Mozilla/5.0 Test Browser')
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('Mozilla/5.0 Test Browser'));
     });
 
     it('should mask authorization header', () => {
       // Arrange
-      mockRequest.headers = { 'authorization': 'Bearer real-jwt-token' };
+      mockRequest.headers = { authorization: 'Bearer real-jwt-token' };
 
       // Act
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Auth: Bearer ***')
-      );
-      expect(loggerSpy).not.toHaveBeenCalledWith(
-        expect.stringContaining('real-jwt-token')
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('Auth: Bearer ***'));
+      expect(loggerSpy).not.toHaveBeenCalledWith(expect.stringContaining('real-jwt-token'));
     });
 
     it('should show "none" for no authorization', () => {
@@ -98,9 +90,7 @@ describe('LoggingMiddleware', () => {
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Auth: none')
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('Auth: none'));
     });
 
     it('should set up response finish listener', () => {
@@ -124,10 +114,10 @@ describe('LoggingMiddleware', () => {
 
       // Act
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-      
+
       // Simulate response finish after some time
       setTimeout(() => finishCallback(), 100);
-      
+
       // Trigger the finish callback immediately for testing
       finishCallback!();
 
@@ -152,9 +142,7 @@ describe('LoggingMiddleware', () => {
       finishCallback!();
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('0bytes')
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('0bytes'));
     });
 
     it('should handle different HTTP methods', () => {
@@ -165,10 +153,8 @@ describe('LoggingMiddleware', () => {
       methods.forEach(method => {
         mockRequest.method = method;
         middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
-        
-        expect(loggerSpy).toHaveBeenCalledWith(
-          expect.stringContaining(`${method} /api/test`)
-        );
+
+        expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining(`${method} /api/test`));
       });
     });
 
@@ -188,10 +174,8 @@ describe('LoggingMiddleware', () => {
         mockResponse.statusCode = statusCode;
         middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
         finishCallback!();
-        
-        expect(loggerSpy).toHaveBeenCalledWith(
-          expect.stringContaining(`- ${statusCode} -`)
-        );
+
+        expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining(`- ${statusCode} -`));
       });
     });
 
@@ -203,23 +187,20 @@ describe('LoggingMiddleware', () => {
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('- undefined -')
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('- undefined -'));
     });
 
     it('should handle long URLs', () => {
       // Arrange
-      const longUrl = '/api/very/long/path/with/many/segments/and/query?param1=value1&param2=value2&param3=value3';
+      const longUrl =
+        '/api/very/long/path/with/many/segments/and/query?param1=value1&param2=value2&param3=value3';
       mockRequest.originalUrl = longUrl;
 
       // Act
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining(longUrl)
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining(longUrl));
     });
   });
 
@@ -263,26 +244,22 @@ describe('LoggingMiddleware', () => {
       // Arrange
       mockRequest.headers = {
         'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
         'x-request-id': 'custom-request-id',
         'x-forwarded-for': '192.168.1.1, 10.0.0.1',
         'content-type': 'application/json',
-        'accept': 'application/json, text/plain, */*',
+        accept: 'application/json, text/plain, */*',
       };
 
       // Act
       middleware.use(mockRequest as Request, mockResponse as Response, mockNext);
 
       // Assert
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('[custom-request-id]')
-      );
-      expect(loggerSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Auth: Bearer ***')
-      );
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('[custom-request-id]'));
+      expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('Auth: Bearer ***'));
     });
 
-    it('should measure timing accurately', (done) => {
+    it('should measure timing accurately', done => {
       // Arrange
       let finishCallback: () => void;
       (mockResponse.on as jest.Mock).mockImplementation((event, callback) => {
@@ -297,17 +274,17 @@ describe('LoggingMiddleware', () => {
       // Simulate delay and then finish
       setTimeout(() => {
         finishCallback();
-        
+
         // Assert that timing was captured
         expect(loggerSpy).toHaveBeenCalledWith(
           expect.stringMatching(/\[.+\] GET \/api\/test - 200 - \d+ms - 0bytes/)
         );
-        
+
         // Extract the timing from the log call
         const logCall = loggerSpy.mock.calls.find(call => call[0].includes('200 -'));
         const timingMatch = logCall[0].match(/- (\d+)ms/);
         const timing = parseInt(timingMatch[1]);
-        
+
         // Should be at least 10ms due to setTimeout
         expect(timing).toBeGreaterThanOrEqual(10);
         done();

@@ -1,6 +1,13 @@
 import axios, { AxiosResponse } from 'axios';
 import { useAuthStore } from '@/store/auth';
-import { CreateUserDto, LoginDto, UpdateUserDto, AuthResponse, User, ApiResponse } from '@/types/user';
+import {
+  CreateUserDto,
+  LoginDto,
+  UpdateUserDto,
+  AuthResponse,
+  User,
+  ApiResponse,
+} from '@/types/user';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8091/api';
 
@@ -13,35 +20,39 @@ const api = axios.create({
 
 // Request interceptor to add auth token
 api.interceptors.request.use(
-  (config) => {
+  config => {
     const { accessToken } = useAuthStore.getState();
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  error => Promise.reject(error)
 );
 
 // Response interceptor to handle token refresh
 api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
+  response => response,
+  async error => {
     const originalRequest = error.config;
-    
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
-      
+
       const { refreshToken, clearTokens } = useAuthStore.getState();
-      
+
       if (refreshToken) {
         try {
           const response = await refreshAccessToken(refreshToken);
-          useAuthStore.getState().login(response.data);
-          
-          // Retry original request with new token
-          originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
-          return api(originalRequest);
+          if (response?.data) {
+            useAuthStore.getState().login(response.data);
+
+            // Retry original request with new token
+            originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
+            return api(originalRequest);
+          } else {
+            throw new Error('Invalid refresh response');
+          }
         } catch (refreshError) {
           clearTokens();
           window.location.href = '/login';
@@ -52,7 +63,7 @@ api.interceptors.response.use(
         window.location.href = '/login';
       }
     }
-    
+
     return Promise.reject(error);
   }
 );
@@ -65,7 +76,10 @@ export const authApi = {
   },
 
   login: async (credentials: LoginDto): Promise<ApiResponse<AuthResponse>> => {
-    const response: AxiosResponse<ApiResponse<AuthResponse>> = await api.post('/users/login', credentials);
+    const response: AxiosResponse<ApiResponse<AuthResponse>> = await api.post(
+      '/users/login',
+      credentials
+    );
     return response.data;
   },
 
@@ -80,7 +94,9 @@ export const authApi = {
   },
 
   refreshToken: async (refreshToken: string): Promise<ApiResponse<AuthResponse>> => {
-    const response: AxiosResponse<ApiResponse<AuthResponse>> = await api.post('/users/refresh', { refreshToken });
+    const response: AxiosResponse<ApiResponse<AuthResponse>> = await api.post('/users/refresh', {
+      refreshToken,
+    });
     return response.data;
   },
 };

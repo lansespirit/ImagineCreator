@@ -6,9 +6,7 @@ import { TemplateService } from '../services/template.service';
 import { EmbeddingService } from '../services/embedding.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PromptTemplate, Category, PromptEmbedding]),
-  ],
+  imports: [TypeOrmModule.forFeature([PromptTemplate, Category, PromptEmbedding])],
   controllers: [TemplateController],
   providers: [TemplateService, EmbeddingService],
   exports: [TemplateService, EmbeddingService],

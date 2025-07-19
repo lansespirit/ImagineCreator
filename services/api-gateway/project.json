@@ -5,14 +5,16 @@
   "tags": ["scope:backend", "type:service"],
   "targets": {
     "build": {
-      "executor": "@nx/nest:build",
+      "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/services/api-gateway"
+        "outputPath": "dist/services/api-gateway",
+        "main": "services/api-gateway/src/main.ts",
+        "tsConfig": "services/api-gateway/tsconfig.json"
       }
     },
     "serve": {
-      "executor": "@nx/nest:serve",
+      "executor": "@nx/js:node",
       "options": {
         "buildTarget": "api-gateway:build"
       }

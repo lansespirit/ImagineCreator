@@ -95,7 +95,8 @@ describe('Shared Package Integration', () => {
       const premiumTemplate = new PromptTemplate();
       premiumTemplate.title = 'Premium AI Art Template';
       premiumTemplate.description = 'High-quality professional template';
-      premiumTemplate.promptText = 'Professional {{subject}} with {{quality}} quality, {{lighting}} lighting';
+      premiumTemplate.promptText =
+        'Professional {{subject}} with {{quality}} quality, {{lighting}} lighting';
       premiumTemplate.creatorId = admin.id;
       premiumTemplate.creator = admin;
       premiumTemplate.price = 49.99;
@@ -261,7 +262,9 @@ describe('Shared Package Integration', () => {
       expect(duplicateException.message).toContain(existingEmail);
 
       // Scenario 3: Unauthorized operation
-      const unauthorizedException = new UnauthorizedException('Registration requires valid invitation');
+      const unauthorizedException = new UnauthorizedException(
+        'Registration requires valid invitation'
+      );
       expect(unauthorizedException.getStatus()).toBe(401);
       expect(unauthorizedException.message).toContain('invitation');
     });
@@ -284,7 +287,8 @@ describe('Shared Package Integration', () => {
       complexTemplate.id = 'complex-123';
       complexTemplate.title = 'Advanced Cyberpunk Scene Creator';
       complexTemplate.description = 'Create detailed cyberpunk scenes with multiple elements';
-      complexTemplate.promptText = 'A detailed cyberpunk {{scene_type}} featuring {{characters}}, {{architecture}}, {{lighting}}, {{weather}}, {{time_of_day}}, {{mood}}';
+      complexTemplate.promptText =
+        'A detailed cyberpunk {{scene_type}} featuring {{characters}}, {{architecture}}, {{lighting}}, {{weather}}, {{time_of_day}}, {{mood}}';
       complexTemplate.parameters = {
         scene_type: {
           type: 'string',
@@ -371,7 +375,9 @@ describe('Shared Package Integration', () => {
       // Assert - Complex parameters
       expect(complexTemplate.parameters.scene_type.options).toHaveLength(5);
       expect(complexTemplate.parameters.characters.maxItems).toBe(5);
-      expect(complexTemplate.parameters.architecture.properties.style.options).toContain('blade-runner');
+      expect(complexTemplate.parameters.architecture.properties.style.options).toContain(
+        'blade-runner'
+      );
 
       // Assert - Rich metadata
       expect(complexTemplate.metadata.tags.industryDomain).toContain('film');

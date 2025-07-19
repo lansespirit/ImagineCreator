@@ -8,10 +8,7 @@
   "moduleFileExtensions": ["ts", "tsx", "js", "jsx"],
   "coverageDirectory": "../../coverage/apps/ui",
   "setupFilesAfterEnv": ["<rootDir>/jest.setup.ts"],
-  "testMatch": [
-    "<rootDir>/__tests__/**/*.(test|spec).(ts|tsx|js|jsx)",
-    "<rootDir>/**/*.(test|spec).(ts|tsx|js|jsx)"
-  ],
+  "testMatch": ["<rootDir>/__tests__/**/*.(test|spec).(ts|tsx|js|jsx)", "<rootDir>/**/*.(test|spec).(ts|tsx|js|jsx)"],
   "collectCoverageFrom": [
     "src/**/*.{ts,tsx}",
     "!src/**/*.d.ts",

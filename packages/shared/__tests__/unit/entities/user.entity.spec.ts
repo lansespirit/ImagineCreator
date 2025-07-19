@@ -103,7 +103,7 @@ describe('User Entity', () => {
       const plainPassword = 'plainPassword123';
       const hashedPassword = 'hashedPassword456';
       user.password = plainPassword;
-      
+
       mockBcrypt.hash.mockResolvedValue(hashedPassword as never);
 
       // Act
@@ -179,7 +179,7 @@ describe('User Entity', () => {
       const plainPassword = 'plainPassword123';
       const hashedPassword = 'hashedPassword456';
       user.password = hashedPassword;
-      
+
       mockBcrypt.compare.mockResolvedValue(true as never);
 
       // Act
@@ -195,7 +195,7 @@ describe('User Entity', () => {
       const plainPassword = 'wrongPassword';
       const hashedPassword = 'hashedPassword456';
       user.password = hashedPassword;
-      
+
       mockBcrypt.compare.mockResolvedValue(false as never);
 
       // Act
@@ -239,7 +239,9 @@ describe('User Entity', () => {
       mockBcrypt.compare.mockRejectedValue(bcryptError);
 
       // Act & Assert
-      await expect(user.validatePassword('plainPassword')).rejects.toThrow('Bcrypt comparison failed');
+      await expect(user.validatePassword('plainPassword')).rejects.toThrow(
+        'Bcrypt comparison failed'
+      );
     });
   });
 
@@ -321,7 +323,7 @@ describe('User Entity', () => {
     it('should have default role as USER', () => {
       // Create new user without explicitly setting role
       const newUser = new User();
-      
+
       // In a real TypeORM scenario, defaults would be applied by the database
       // For testing purposes, we verify the enum default value
       expect(UserRole.USER).toBe('user');
@@ -330,7 +332,7 @@ describe('User Entity', () => {
     it('should have default status as ACTIVE', () => {
       // Create new user without explicitly setting status
       const newUser = new User();
-      
+
       // In a real TypeORM scenario, defaults would be applied by the database
       // For testing purposes, we verify the enum default value
       expect(UserStatus.ACTIVE).toBe('active');
@@ -339,7 +341,7 @@ describe('User Entity', () => {
     it('should have default emailVerified as false', () => {
       // Create new user without explicitly setting emailVerified
       const newUser = new User();
-      
+
       // In a real TypeORM scenario, defaults would be applied by the database
       // For testing purposes, we assume the default would be false
       expect(newUser.emailVerified).toBeUndefined(); // Not set in constructor

@@ -14,7 +14,12 @@
     "reflect-metadata": "^0.2.2",
     "zod": "^4.0.5"
   },
+  "peerDependencies": {
+    "@nestjs/config": "^4.0.2",
+    "@nestjs/common": "^11.1.4"
+  },
   "devDependencies": {
+    "@nestjs/config": "^4.0.2",
     "@nestjs/common": "^11.1.4",
     "@types/bcrypt": "^5.0.2",
     "@types/node": "^24.0.14",

@@ -53,9 +53,12 @@ describe('JwtAuthGuard', () => {
     it('should call super.canActivate for protected routes', () => {
       // Arrange
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
-      
+
       // Mock the parent class method
-      const superCanActivateSpy = jest.spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate');
+      const superCanActivateSpy = jest.spyOn(
+        Object.getPrototypeOf(Object.getPrototypeOf(guard)),
+        'canActivate'
+      );
       superCanActivateSpy.mockReturnValue(true);
 
       // Act
@@ -72,9 +75,12 @@ describe('JwtAuthGuard', () => {
     it('should call super.canActivate when isPublic is undefined', () => {
       // Arrange
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(undefined);
-      
+
       // Mock the parent class method
-      const superCanActivateSpy = jest.spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate');
+      const superCanActivateSpy = jest.spyOn(
+        Object.getPrototypeOf(Object.getPrototypeOf(guard)),
+        'canActivate'
+      );
       superCanActivateSpy.mockReturnValue(true);
 
       // Act
@@ -87,9 +93,12 @@ describe('JwtAuthGuard', () => {
     it('should call super.canActivate when isPublic is null', () => {
       // Arrange
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(null);
-      
+
       // Mock the parent class method
-      const superCanActivateSpy = jest.spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate');
+      const superCanActivateSpy = jest.spyOn(
+        Object.getPrototypeOf(Object.getPrototypeOf(guard)),
+        'canActivate'
+      );
       superCanActivateSpy.mockReturnValue(true);
 
       // Act
@@ -102,9 +111,12 @@ describe('JwtAuthGuard', () => {
     it('should handle async result from super.canActivate', async () => {
       // Arrange
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
-      
+
       // Mock the parent class method to return a Promise
-      const superCanActivateSpy = jest.spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate');
+      const superCanActivateSpy = jest.spyOn(
+        Object.getPrototypeOf(Object.getPrototypeOf(guard)),
+        'canActivate'
+      );
       superCanActivateSpy.mockReturnValue(Promise.resolve(true));
 
       // Act
@@ -118,13 +130,18 @@ describe('JwtAuthGuard', () => {
     it('should propagate errors from super.canActivate', async () => {
       // Arrange
       jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
-      
+
       // Mock the parent class method to throw an error
-      const superCanActivateSpy = jest.spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate');
+      const superCanActivateSpy = jest.spyOn(
+        Object.getPrototypeOf(Object.getPrototypeOf(guard)),
+        'canActivate'
+      );
       superCanActivateSpy.mockRejectedValue(new Error('Authentication failed'));
 
       // Act & Assert
-      await expect(guard.canActivate(mockExecutionContext as ExecutionContext)).rejects.toThrow('Authentication failed');
+      await expect(guard.canActivate(mockExecutionContext as ExecutionContext)).rejects.toThrow(
+        'Authentication failed'
+      );
     });
   });
 
@@ -172,7 +189,7 @@ describe('JwtAuthGuard', () => {
       class TestController {
         @Public()
         publicMethod() {}
-        
+
         protectedMethod() {}
       }
 
@@ -231,7 +248,7 @@ describe('Public Decorator', () => {
 
   it('should be applicable to methods and classes', () => {
     // Test that the decorator can be applied without errors
-    
+
     // Method application
     class TestClass {
       @Public()

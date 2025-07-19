@@ -1,10 +1,10 @@
 // Shared utilities and types for ImagineCreator microservices
 
-// Interfaces
-export * from './interfaces';
+// Primary API response types (authoritative source)
+export * from './types/api-response';
 
-// Types
-export * from './types';
+// Other interfaces (excluding duplicated API response types)
+export * from './interfaces';
 
 // Constants
 export * from './constants';
@@ -21,4 +21,13 @@ export * from './exceptions/user.exceptions';
 
 // Export API endpoints separately to avoid conflicts
 export { API_ENDPOINTS } from './api';
-export type { ErrorResponse } from './api';
+
+// Re-export enum types after api-response to avoid conflicts
+export * from './types/enums';
+export * from './types/graphql';
+
+// Type-safe configuration system (temporarily disabled due to dependency issues)
+// export * from './config/env.schema';
+// export * from './config/env.validator';
+// export * from './config/type-safe-config.service';
+// export * from './config/type-safe-config.module';

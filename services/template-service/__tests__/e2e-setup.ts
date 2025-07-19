@@ -34,10 +34,7 @@ beforeAll(async () => {
 
   try {
     moduleFixture = await Test.createTestingModule({
-      imports: [
-        TypeOrmModule.forRoot(testDbConfig),
-        AppModule,
-      ],
+      imports: [TypeOrmModule.forRoot(testDbConfig), AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();

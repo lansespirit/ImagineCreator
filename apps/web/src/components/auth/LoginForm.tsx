@@ -37,9 +37,9 @@ export default function LoginForm() {
     try {
       setError('');
       setLoading(true);
-      
+
       const response = await authApi.login(data);
-      
+
       if (response.success && response.data) {
         login(response.data);
         router.push('/dashboard');
@@ -57,9 +57,7 @@ export default function LoginForm() {
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
         <CardTitle>Sign In</CardTitle>
-        <CardDescription>
-          Use your email and password to sign in to your account
-        </CardDescription>
+        <CardDescription>Use your email and password to sign in to your account</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -68,7 +66,7 @@ export default function LoginForm() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-          
+
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -77,9 +75,7 @@ export default function LoginForm() {
               placeholder="Enter your email address"
               {...register('email')}
             />
-            {errors.email && (
-              <p className="text-sm text-red-500">{errors.email.message}</p>
-            )}
+            {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
           </div>
 
           <div className="space-y-2">
@@ -90,16 +86,10 @@ export default function LoginForm() {
               placeholder="Enter your password"
               {...register('password')}
             />
-            {errors.password && (
-              <p className="text-sm text-red-500">{errors.password.message}</p>
-            )}
+            {errors.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
           </div>
 
-          <Button 
-            type="submit" 
-            className="w-full"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>

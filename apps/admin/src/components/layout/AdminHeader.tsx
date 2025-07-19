@@ -3,7 +3,7 @@
 import { Bell, Search, User } from 'lucide-react';
 import { Button } from '@imagine-creator/ui';
 import { Input } from '@imagine-creator/ui';
-import { 
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,

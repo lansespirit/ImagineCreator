@@ -33,7 +33,7 @@ describe('User Exceptions', () => {
       expect(byEmail.message).toBe('User with email: user@example.com not found');
       expect(byId.message).toBe('User with ID: 123-456-789 not found');
       expect(byUsername.message).toBe('User with username: johndoe not found');
-      
+
       expect(byEmail.getStatus()).toBe(HttpStatus.NOT_FOUND);
       expect(byId.getStatus()).toBe(HttpStatus.NOT_FOUND);
       expect(byUsername.getStatus()).toBe(HttpStatus.NOT_FOUND);
@@ -54,7 +54,7 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(exception).toBeInstanceOf(Error);
-      expect(exception.name).toBe('HttpException');
+      expect(exception.constructor.name).toBe('UserNotFoundException');
     });
   });
 
@@ -80,9 +80,11 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(simpleEmail.message).toBe('User with email user@domain.com already exists');
-      expect(complexEmail.message).toBe('User with email user.name+tag@sub.domain.co.uk already exists');
+      expect(complexEmail.message).toBe(
+        'User with email user.name+tag@sub.domain.co.uk already exists'
+      );
       expect(shortEmail.message).toBe('User with email a@b.c already exists');
-      
+
       expect(simpleEmail.getStatus()).toBe(HttpStatus.CONFLICT);
       expect(complexEmail.getStatus()).toBe(HttpStatus.CONFLICT);
       expect(shortEmail.getStatus()).toBe(HttpStatus.CONFLICT);
@@ -103,7 +105,7 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(exception).toBeInstanceOf(Error);
-      expect(exception.name).toBe('HttpException');
+      expect(exception.constructor.name).toBe('UserAlreadyExistsException');
     });
   });
 
@@ -133,7 +135,7 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(exception).toBeInstanceOf(Error);
-      expect(exception.name).toBe('HttpException');
+      expect(exception.constructor.name).toBe('InvalidCredentialsException');
     });
   });
 
@@ -163,7 +165,7 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(exception).toBeInstanceOf(Error);
-      expect(exception.name).toBe('HttpException');
+      expect(exception.constructor.name).toBe('UserNotActiveException');
     });
   });
 
@@ -209,7 +211,7 @@ describe('User Exceptions', () => {
       expect(tokenExpired.message).toBe('Token expired');
       expect(invalidToken.message).toBe('Invalid access token');
       expect(noToken.message).toBe('No token provided');
-      
+
       expect(tokenExpired.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
       expect(invalidToken.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
       expect(noToken.getStatus()).toBe(HttpStatus.UNAUTHORIZED);
@@ -221,7 +223,7 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(exception).toBeInstanceOf(Error);
-      expect(exception.name).toBe('HttpException');
+      expect(exception.constructor.name).toBe('UnauthorizedException');
     });
   });
 
@@ -267,7 +269,7 @@ describe('User Exceptions', () => {
       expect(adminOnly.message).toBe('Admin access required');
       expect(resourceOwner.message).toBe('Only resource owner can access');
       expect(rolePermission.message).toBe('Role does not have required permissions');
-      
+
       expect(adminOnly.getStatus()).toBe(HttpStatus.FORBIDDEN);
       expect(resourceOwner.getStatus()).toBe(HttpStatus.FORBIDDEN);
       expect(rolePermission.getStatus()).toBe(HttpStatus.FORBIDDEN);
@@ -279,7 +281,7 @@ describe('User Exceptions', () => {
 
       // Assert
       expect(exception).toBeInstanceOf(Error);
-      expect(exception.name).toBe('HttpException');
+      expect(exception.constructor.name).toBe('ForbiddenException');
     });
   });
 
@@ -298,7 +300,7 @@ describe('User Exceptions', () => {
       // Assert
       exceptions.forEach(exception => {
         expect(exception).toBeInstanceOf(Error);
-        expect(exception.name).toBe('HttpException');
+        expect(exception.constructor.name).toMatch(/Exception$/);
         expect(typeof exception.getStatus).toBe('function');
         expect(typeof exception.getResponse).toBe('function');
       });
@@ -330,8 +332,19 @@ describe('User Exceptions', () => {
       const userExists = new UserAlreadyExistsException('test@example.com');
 
       // Assert
-      expect(userNotFound.getResponse()).toContain('User with email: test@example.com not found');
-      expect(userExists.getResponse()).toContain('User with email test@example.com already exists');
+      const userNotFoundResponse = userNotFound.getResponse();
+      const userExistsResponse = userExists.getResponse();
+
+      expect(userNotFoundResponse).toEqual(
+        expect.objectContaining({
+          message: 'User with email: test@example.com not found',
+        })
+      );
+      expect(userExistsResponse).toEqual(
+        expect.objectContaining({
+          message: 'User with email test@example.com already exists',
+        })
+      );
     });
   });
 
@@ -339,7 +352,7 @@ describe('User Exceptions', () => {
     it('should handle login failure scenario', () => {
       // Simulate login with wrong password
       const exception = new InvalidCredentialsException();
-      
+
       expect(exception.message).toBe('Invalid credentials');
       expect(exception.getStatus()).toBe(401);
     });
@@ -348,7 +361,7 @@ describe('User Exceptions', () => {
       // Simulate registration attempt with existing email
       const email = 'existing.user@example.com';
       const exception = new UserAlreadyExistsException(email);
-      
+
       expect(exception.message).toBe(`User with email ${email} already exists`);
       expect(exception.getStatus()).toBe(409);
     });
@@ -356,7 +369,7 @@ describe('User Exceptions', () => {
     it('should handle access to suspended account', () => {
       // Simulate access attempt by suspended user
       const exception = new UserNotActiveException();
-      
+
       expect(exception.message).toBe('User account is not active');
       expect(exception.getStatus()).toBe(403);
     });
@@ -364,7 +377,7 @@ describe('User Exceptions', () => {
     it('should handle admin resource access by regular user', () => {
       // Simulate unauthorized access attempt
       const exception = new ForbiddenException('Admin privileges required');
-      
+
       expect(exception.message).toBe('Admin privileges required');
       expect(exception.getStatus()).toBe(403);
     });
@@ -373,7 +386,7 @@ describe('User Exceptions', () => {
       // Simulate user lookup by different identifiers
       const byEmail = new UserNotFoundException('email: notfound@example.com');
       const byId = new UserNotFoundException('ID: 999999');
-      
+
       expect(byEmail.getStatus()).toBe(404);
       expect(byId.getStatus()).toBe(404);
       expect(byEmail.message).toContain('notfound@example.com');

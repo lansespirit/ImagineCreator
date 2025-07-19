@@ -114,10 +114,8 @@ describe('User API Integration Tests', () => {
       expect(response.body).toHaveProperty('data');
       expect(response.body.data).toHaveProperty('id');
       expect(response.body.data).toHaveProperty('email', mockUser.email);
-      expect(response.body).toHaveProperty(
-        'message',
-        'User registered successfully'
-      );
+      expect(response.body).toHaveProperty('meta');
+      expect(response.body.meta).toHaveProperty('timestamp');
     });
 
     it('should return 409 when user already exists', async () => {
@@ -132,10 +130,7 @@ describe('User API Integration Tests', () => {
       userRepository.findOne.mockResolvedValue(mockUser); // 用户已存在
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .post('/api/users/register')
-        .send(registerDto)
-        .expect(409);
+      await request(app.getHttpServer()).post('/api/users/register').send(registerDto).expect(409);
     });
 
     it('should return 400 for invalid input', async () => {
@@ -148,10 +143,7 @@ describe('User API Integration Tests', () => {
       };
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .post('/api/users/register')
-        .send(invalidDto)
-        .expect(400);
+      await request(app.getHttpServer()).post('/api/users/register').send(invalidDto).expect(400);
     });
   });
 
@@ -186,7 +178,8 @@ describe('User API Integration Tests', () => {
       expect(response.body.data).toHaveProperty('user');
       expect(response.body.data).toHaveProperty('accessToken');
       expect(response.body.data).toHaveProperty('refreshToken');
-      expect(response.body).toHaveProperty('message', 'Login successful');
+      expect(response.body).toHaveProperty('meta');
+      expect(response.body.meta).toHaveProperty('timestamp');
     });
 
     it('should return 401 for invalid credentials', async () => {
@@ -199,10 +192,7 @@ describe('User API Integration Tests', () => {
       userRepository.findOne.mockResolvedValue(null);
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .post('/api/users/login')
-        .send(loginDto)
-        .expect(401);
+      await request(app.getHttpServer()).post('/api/users/login').send(loginDto).expect(401);
     });
 
     it('should return 400 for invalid input format', async () => {
@@ -213,10 +203,7 @@ describe('User API Integration Tests', () => {
       };
 
       // Act & Assert
-      await request(app.getHttpServer())
-        .post('/api/users/login')
-        .send(invalidDto)
-        .expect(400);
+      await request(app.getHttpServer()).post('/api/users/login').send(invalidDto).expect(400);
     });
   });
 
@@ -250,11 +237,11 @@ describe('User API Integration Tests', () => {
       // Arrange
       const jwtRefreshSecret = process.env['JWT_REFRESH_SECRET'];
       const jwtRefreshExpiresIn = process.env['JWT_REFRESH_EXPIRES_IN'];
-      
+
       if (!jwtRefreshSecret || !jwtRefreshExpiresIn) {
         throw new Error('JWT configuration not properly set');
       }
-      
+
       const refreshToken = jwtService.sign(
         {
           sub: mockUser.id,
@@ -279,10 +266,8 @@ describe('User API Integration Tests', () => {
       expect(response.body).toHaveProperty('data');
       expect(response.body.data).toHaveProperty('accessToken');
       expect(response.body.data).toHaveProperty('refreshToken');
-      expect(response.body).toHaveProperty(
-        'message',
-        'Token refreshed successfully'
-      );
+      expect(response.body).toHaveProperty('meta');
+      expect(response.body.meta).toHaveProperty('timestamp');
     });
 
     it('should return 401 for invalid refresh token', async () => {
@@ -297,9 +282,7 @@ describe('User API Integration Tests', () => {
   describe('GET /api/users/:id', () => {
     it('should return 401 without token', async () => {
       // Act & Assert
-      await request(app.getHttpServer())
-        .get(`/api/users/${mockUser.id}`)
-        .expect(401);
+      await request(app.getHttpServer()).get(`/api/users/${mockUser.id}`).expect(401);
     });
   });
 
@@ -326,11 +309,10 @@ describe('User API Integration Tests', () => {
       // Assert
       expect(response.body).toHaveProperty('success');
       expect(response.body).toHaveProperty('data');
-      expect(response.body).toHaveProperty('message');
-      expect(response.body).toHaveProperty('timestamp');
+      expect(response.body).toHaveProperty('meta');
+      expect(response.body.meta).toHaveProperty('timestamp');
       expect(typeof response.body.success).toBe('boolean');
-      expect(typeof response.body.message).toBe('string');
-      expect(typeof response.body.timestamp).toBe('string');
+      expect(typeof response.body.meta.timestamp).toBe('string');
     });
   });
 });

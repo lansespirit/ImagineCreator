@@ -53,7 +53,7 @@ export class UserService {
     }
 
     if (user.status !== UserStatus.ACTIVE) {
-      throw new UserNotActiveException();
+      throw new UserNotActiveException(user.id, user.status);
     }
 
     const isPasswordValid = await user.validatePassword(loginDto.password);
@@ -93,10 +93,7 @@ export class UserService {
     return this.toResponseDto(user);
   }
 
-  async updateUser(
-    id: string,
-    updateUserDto: UpdateUserDto
-  ): Promise<UserResponseDto> {
+  async updateUser(id: string, updateUserDto: UpdateUserDto): Promise<UserResponseDto> {
     const user = await this.userRepository.findOne({ where: { id } });
 
     if (!user) {
@@ -109,10 +106,7 @@ export class UserService {
     return this.toResponseDto(updatedUser);
   }
 
-  async validateUser(
-    email: string,
-    password: string
-  ): Promise<UserResponseDto | null> {
+  async validateUser(email: string, password: string): Promise<UserResponseDto | null> {
     const user = await this.userRepository.findOne({ where: { email } });
 
     if (!user || user.status !== UserStatus.ACTIVE) {
@@ -133,7 +127,7 @@ export class UserService {
       if (!jwtConfig) {
         throw new Error('JWT configuration is required');
       }
-      
+
       const payload = this.jwtService.verify(refreshToken, {
         secret: jwtConfig.refreshSecret,
       });
@@ -157,9 +151,7 @@ export class UserService {
     }
   }
 
-  private async generateTokens(
-    user: User
-  ): Promise<{ accessToken: string; refreshToken: string }> {
+  private async generateTokens(user: User): Promise<{ accessToken: string; refreshToken: string }> {
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,

@@ -1,4 +1,4 @@
-// 共享工具函数
+// Utility functions for API responses
 export const createApiResponse = <T>(
   success: boolean,
   data?: T,
@@ -8,7 +8,7 @@ export const createApiResponse = <T>(
     success,
     timestamp: new Date().toISOString(),
   };
-  
+
   // Only add optional properties if they are defined
   if (data !== undefined) {
     response.data = data;
@@ -16,10 +16,13 @@ export const createApiResponse = <T>(
   if (error !== undefined) {
     response.error = error;
   }
-  
+
   return response;
 };
 
 export const generateId = (): string => {
   return Math.random().toString(36).substring(2, 15);
 };
+
+// Export type-safe utilities for working with enums and constants
+export * from './type-safe-utils';

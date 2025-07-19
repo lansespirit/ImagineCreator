@@ -2,19 +2,27 @@
 
 ## Overview
 
-This document outlines the latest best practices for PostgreSQL 17 development, incorporating significant performance improvements, new features, and optimization strategies released in 2025.
+This document outlines the latest best practices for PostgreSQL 17 development,
+incorporating significant performance improvements, new features, and
+optimization strategies released in 2025.
 
 ## Key New Features in PostgreSQL 17
 
 ### Performance Improvements
 
 #### Enhanced Write Operations
-- **WAL Processing**: Enhancements to write-ahead log (WAL) processing double PostgreSQL's ability to handle concurrent transactions
-- **Improved Vacuum**: Memory footprint reduced by up to 20 times with 20% faster vacuum operations
-- **Better Query Optimization**: Eliminates redundant IS NOT NULL checks and improves B-tree index scans
+
+- **WAL Processing**: Enhancements to write-ahead log (WAL) processing double
+  PostgreSQL's ability to handle concurrent transactions
+- **Improved Vacuum**: Memory footprint reduced by up to 20 times with 20%
+  faster vacuum operations
+- **Better Query Optimization**: Eliminates redundant IS NOT NULL checks and
+  improves B-tree index scans
 
 #### WAL Summarizer
-A new feature that tracks changes more efficiently, reducing the need to scan large log files:
+
+A new feature that tracks changes more efficiently, reducing the need to scan
+large log files:
 
 ```sql
 -- Check WAL summarizer status
@@ -26,6 +34,7 @@ SET wal_summarizer_max_lag = '1min';
 ```
 
 #### Incremental Backups
+
 Support for incremental backups that capture only changes since the last backup:
 
 ```bash
@@ -39,6 +48,7 @@ pg_combinebackup /backup/base /backup/incremental -o /restore/location
 ### JSON Enhancements
 
 #### JSON_TABLE Function
+
 Convert JSON data into standard PostgreSQL tables:
 
 ```sql
@@ -55,6 +65,7 @@ FROM JSON_TABLE(
 ```
 
 ### Enhanced Common Table Expressions (CTEs)
+
 Optimized materialized CTEs for better query planning:
 
 ```sql
@@ -63,9 +74,9 @@ WITH RECURSIVE department_hierarchy AS (
     SELECT id, name, parent_id, 1 as level
     FROM departments
     WHERE parent_id IS NULL
-    
+
     UNION ALL
-    
+
     SELECT d.id, d.name, d.parent_id, dh.level + 1
     FROM departments d
     JOIN department_hierarchy dh ON d.parent_id = dh.id
@@ -79,6 +90,7 @@ ORDER BY level, name;
 ### 1. Configuration Tuning
 
 #### Memory Configuration
+
 ```postgresql
 # postgresql.conf optimizations for PostgreSQL 17
 
@@ -99,6 +111,7 @@ max_connections = 200                     # Adjust based on workload
 ```
 
 #### Query Optimization Settings
+
 ```postgresql
 # Query planner settings
 random_page_cost = 1.1                   # For SSDs
@@ -115,6 +128,7 @@ max_parallel_maintenance_workers = 4      # Parallel maintenance workers
 ### 2. Index Optimization
 
 #### B-tree Index Best Practices
+
 ```sql
 -- Composite index ordering (most selective first)
 CREATE INDEX idx_orders_status_date ON orders (status, created_at)
@@ -129,6 +143,7 @@ CREATE INDEX idx_users_email_lower ON users (lower(email));
 ```
 
 #### Advanced Index Types
+
 ```sql
 -- GIN index for JSONB columns
 CREATE INDEX idx_documents_metadata ON documents USING gin (metadata);
@@ -143,6 +158,7 @@ CREATE INDEX idx_users_uuid ON users USING hash (uuid);
 ### 3. Query Performance Optimization
 
 #### Efficient Query Patterns
+
 ```sql
 -- Use EXISTS instead of IN for subqueries
 SELECT u.*
@@ -160,7 +176,7 @@ ORDER BY created_at DESC, id DESC
 LIMIT 20 OFFSET 0;
 
 -- Use window functions for ranking
-SELECT 
+SELECT
     name,
     category,
     price,
@@ -169,6 +185,7 @@ FROM products;
 ```
 
 #### Avoiding Common Performance Pitfalls
+
 ```sql
 -- Bad: Leading wildcard prevents index usage
 SELECT * FROM users WHERE email LIKE '%@example.com';
@@ -181,13 +198,14 @@ SELECT * FROM users WHERE reverse(email) LIKE reverse('%@example.com');
 SELECT * FROM orders WHERE EXTRACT(YEAR FROM created_at) = 2025;
 
 -- Good: Use range conditions
-SELECT * FROM orders 
+SELECT * FROM orders
 WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01';
 ```
 
 ### 4. Connection and Resource Management
 
 #### Connection Pooling
+
 ```sql
 -- Configure connection pooling with PgBouncer
 # pgbouncer.ini
@@ -205,6 +223,7 @@ default_pool_size = 25
 ```
 
 #### Resource Limits
+
 ```sql
 -- Set statement timeout to prevent long-running queries
 SET statement_timeout = '30s';
@@ -219,9 +238,10 @@ SET idle_in_transaction_session_timeout = '10min';
 ### 5. Monitoring and Maintenance
 
 #### Performance Monitoring Queries
+
 ```sql
 -- Check long-running queries
-SELECT 
+SELECT
     pid,
     now() - pg_stat_activity.query_start AS duration,
     query,
@@ -230,7 +250,7 @@ FROM pg_stat_activity
 WHERE (now() - pg_stat_activity.query_start) > interval '5 minutes';
 
 -- Check index usage
-SELECT 
+SELECT
     schemaname,
     tablename,
     attname,
@@ -241,7 +261,7 @@ WHERE schemaname = 'public'
 ORDER BY n_distinct DESC;
 
 -- Monitor vacuum and analyze statistics
-SELECT 
+SELECT
     schemaname,
     tablename,
     last_vacuum,
@@ -252,6 +272,7 @@ FROM pg_stat_user_tables;
 ```
 
 #### Automated Maintenance
+
 ```sql
 -- Configure autovacuum for high-write tables
 ALTER TABLE domains SET (
@@ -269,13 +290,14 @@ SELECT cron.schedule('vacuum-analyze', '0 2 * * *', 'VACUUM ANALYZE;');
 ## JSONB Best Practices
 
 ### 1. Efficient JSONB Operations
+
 ```sql
 -- Use JSONB operators for efficient queries
-SELECT * FROM domains 
+SELECT * FROM domains
 WHERE metadata @> '{"pattern": "Alpha_DoubleWord"}';
 
 -- Extract specific fields efficiently
-SELECT 
+SELECT
     name,
     metadata->>'pattern' as pattern,
     metadata->'brandability'->>'score' as brandability_score
@@ -287,6 +309,7 @@ WHERE jsonb_path_exists(metadata, '$.components[*] ? (@.type == "ADJECTIVE")');
 ```
 
 ### 2. JSONB Indexing Strategies
+
 ```sql
 -- GIN index for general JSONB queries
 CREATE INDEX idx_domains_metadata ON domains USING gin (metadata);
@@ -304,6 +327,7 @@ CREATE INDEX idx_domains_pattern_score ON domains (
 ## High-Performance Patterns
 
 ### 1. Partitioning Strategies
+
 ```sql
 -- Range partitioning by date
 CREATE TABLE domains_partitioned (
@@ -323,12 +347,13 @@ FOR VALUES FROM ('2025-02-01') TO ('2025-03-01');
 ```
 
 ### 2. Bulk Operations
+
 ```sql
 -- Efficient bulk insert with COPY
 COPY domains (name, tld, metadata) FROM STDIN WITH (FORMAT csv, HEADER);
 
 -- Bulk update with UPDATE...FROM
-UPDATE domains 
+UPDATE domains
 SET metadata = metadata || temp_updates.new_metadata
 FROM temp_updates
 WHERE domains.id = temp_updates.domain_id;
@@ -336,11 +361,12 @@ WHERE domains.id = temp_updates.domain_id;
 -- Bulk upsert with ON CONFLICT
 INSERT INTO domains (name, tld, metadata)
 VALUES ($1, $2, $3)
-ON CONFLICT (name, tld) 
+ON CONFLICT (name, tld)
 DO UPDATE SET metadata = EXCLUDED.metadata;
 ```
 
 ### 3. Parallel Processing
+
 ```sql
 -- Enable parallel query execution
 SET max_parallel_workers_per_gather = 4;
@@ -348,7 +374,7 @@ SET parallel_tuple_cost = 0.1;
 SET parallel_setup_cost = 1000;
 
 -- Parallel aggregation
-SELECT 
+SELECT
     tld,
     COUNT(*) as domain_count,
     AVG((metadata->'brandability'->>'score')::numeric) as avg_brandability
@@ -360,6 +386,7 @@ GROUP BY tld;
 ## Security Best Practices
 
 ### 1. Authentication and Authorization
+
 ```sql
 -- Create roles with specific permissions
 CREATE ROLE dmqa_read_only;
@@ -378,9 +405,10 @@ USING (user_id = current_user_id());
 ```
 
 ### 2. Data Encryption
+
 ```sql
 -- Enable transparent data encryption
-ALTER TABLE domains ALTER COLUMN sensitive_data TYPE TEXT 
+ALTER TABLE domains ALTER COLUMN sensitive_data TYPE TEXT
 USING pgp_sym_encrypt(sensitive_data, 'encryption_key');
 
 -- Use SSL connections
@@ -393,6 +421,7 @@ ssl_key_file = '/path/to/server.key'
 ## Backup and Recovery
 
 ### 1. Backup Strategies
+
 ```bash
 # Full backup with compression
 pg_dump -h localhost -U dmqa_user -d dmqa \
@@ -406,6 +435,7 @@ pg_basebackup -D /backup/incremental \
 ```
 
 ### 2. Point-in-Time Recovery
+
 ```bash
 # Configure continuous archiving
 # postgresql.conf
@@ -421,6 +451,7 @@ recovery_target_time = '2025-01-15 14:30:00'
 ## Monitoring and Alerting
 
 ### 1. Key Metrics to Monitor
+
 ```sql
 -- Database connections
 SELECT count(*) as active_connections
@@ -428,7 +459,7 @@ FROM pg_stat_activity
 WHERE state = 'active';
 
 -- Cache hit ratio
-SELECT 
+SELECT
     schemaname,
     tablename,
     heap_blks_read,
@@ -439,7 +470,7 @@ WHERE heap_blks_read > 0
 ORDER BY cache_hit_ratio;
 
 -- Index usage
-SELECT 
+SELECT
     schemaname,
     tablename,
     indexname,
@@ -451,16 +482,17 @@ ORDER BY idx_scan DESC;
 ```
 
 ### 2. Alerting Thresholds
+
 ```sql
 -- Monitor replication lag
-SELECT 
+SELECT
     client_addr,
     state,
     pg_wal_lsn_diff(pg_current_wal_lsn(), flush_lsn) as lag_bytes
 FROM pg_stat_replication;
 
 -- Monitor table bloat
-SELECT 
+SELECT
     schemaname,
     tablename,
     n_dead_tup,
@@ -474,6 +506,7 @@ ORDER BY dead_tuple_ratio DESC;
 ## Integration with Application
 
 ### 1. Connection Management in Go
+
 ```go
 import (
     "context"
@@ -486,18 +519,19 @@ func setupDatabase() (*pgxpool.Pool, error) {
     if err != nil {
         return nil, err
     }
-    
+
     // Configure connection pool
     config.MaxConns = 30
     config.MinConns = 5
     config.MaxConnLifetime = time.Hour
     config.MaxConnIdleTime = time.Minute * 30
-    
+
     return pgxpool.NewWithConfig(context.Background(), config)
 }
 ```
 
 ### 2. Efficient Query Patterns
+
 ```go
 // Use prepared statements for repeated queries
 const findDomainQuery = `
@@ -520,12 +554,18 @@ func FindDomain(ctx context.Context, db *pgxpool.Pool, name, tld string) (*Domai
 
 ## Conclusion
 
-PostgreSQL 17 introduces significant performance improvements and new features that can dramatically improve your database performance. Key areas to focus on include:
+PostgreSQL 17 introduces significant performance improvements and new features
+that can dramatically improve your database performance. Key areas to focus on
+include:
 
-1. **Performance**: Leverage enhanced WAL processing, improved vacuum operations, and better query optimization
-2. **Monitoring**: Implement comprehensive monitoring and alerting for key metrics
+1. **Performance**: Leverage enhanced WAL processing, improved vacuum
+   operations, and better query optimization
+2. **Monitoring**: Implement comprehensive monitoring and alerting for key
+   metrics
 3. **Maintenance**: Use automated maintenance and proper configuration tuning
 4. **Security**: Implement proper authentication, authorization, and encryption
 5. **Backup**: Utilize incremental backups and point-in-time recovery
 
-By following these best practices and leveraging PostgreSQL 17's new features, you can build a highly performant, scalable, and reliable database system for your DMQA application.
+By following these best practices and leveraging PostgreSQL 17's new features,
+you can build a highly performant, scalable, and reliable database system for
+your DMQA application.

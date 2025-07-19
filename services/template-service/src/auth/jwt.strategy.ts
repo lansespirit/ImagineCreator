@@ -17,7 +17,7 @@ export interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(configService: ConfigService<{ app: AppConfig }>) {
     const jwtSecret = configService.get('app.jwt.secret', { infer: true });
-    
+
     if (!jwtSecret) {
       throw new Error('JWT secret is required');
     }

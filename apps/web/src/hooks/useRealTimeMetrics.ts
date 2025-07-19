@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
-import { MetricType } from '@imagine-creator/shared';
+import { MetricType } from '@imagine-creator/shared/client';
 
 interface MetricUpdate {
   type: MetricType;
@@ -103,7 +103,7 @@ export const useRealTimeMetrics = (
         transports: ['websocket'],
         reconnection: autoReconnect,
         reconnectionAttempts: maxReconnectAttempts,
-        reconnectionDelay,
+        reconnectionDelay: reconnectDelay,
       });
 
       socketRef.current = socket;
@@ -113,7 +113,7 @@ export const useRealTimeMetrics = (
         setIsConnected(true);
         reconnectAttemptsRef.current = 0;
         onConnectionStatusChange?.(true);
-        
+
         // Auto-subscribe if types or categories are specified
         if (subscribeToTypes.length > 0 || subscribeToCategories.length > 0) {
           subscribe(subscribeToTypes, subscribeToCategories);
@@ -125,9 +125,9 @@ export const useRealTimeMetrics = (
         onConnectionStatusChange?.(false);
       });
 
-      socket.on('connect_error', (error) => {
+      socket.on('connect_error', error => {
         onError?.(new Error(`Connection failed: ${error.message}`));
-        
+
         if (autoReconnect && reconnectAttemptsRef.current < maxReconnectAttempts) {
           reconnectAttemptsRef.current += 1;
           reconnectTimeoutRef.current = setTimeout(() => {
@@ -152,23 +152,32 @@ export const useRealTimeMetrics = (
         onLiveStats?.(stats);
       });
 
-      socket.on('subscription_updated', (data) => {
+      socket.on('subscription_updated', data => {
         console.log('Subscription updated:', data);
       });
 
-      socket.on('error', (error) => {
+      socket.on('error', error => {
         onError?.(new Error(error.message));
       });
 
       // Heartbeat
-      socket.on('pong', (data) => {
+      socket.on('pong', data => {
         console.log('Heartbeat received:', data.timestamp);
       });
-
     } catch (error) {
       onError?.(error instanceof Error ? error : new Error('Failed to connect'));
     }
-  }, [getAuthToken, autoReconnect, subscribeToTypes, subscribeToCategories, onMetricUpdate, onSystemMetricUpdate, onLiveStats, onConnectionStatusChange, onError]);
+  }, [
+    getAuthToken,
+    autoReconnect,
+    subscribeToTypes,
+    subscribeToCategories,
+    onMetricUpdate,
+    onSystemMetricUpdate,
+    onLiveStats,
+    onConnectionStatusChange,
+    onError,
+  ]);
 
   // Subscribe to specific metric types and categories
   const subscribe = useCallback((types?: MetricType[], categories?: string[]) => {
@@ -306,9 +315,7 @@ export const useRealTimeActivityMetrics = (
   });
 };
 
-export const useRealTimeSystemMetrics = (
-  onUpdate?: (update: SystemMetricUpdate) => void
-) => {
+export const useRealTimeSystemMetrics = (onUpdate?: (update: SystemMetricUpdate) => void) => {
   return useRealTimeMetrics({
     subscribeToTypes: [MetricType.SYSTEM],
     onSystemMetricUpdate: onUpdate,

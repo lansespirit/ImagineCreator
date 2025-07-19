@@ -51,11 +51,7 @@ export class HealthController {
 
       return healthCheck;
     } catch (error) {
-      this.logger.error(
-        'Health check failed',
-        (error as Error).stack,
-        'HealthController'
-      );
+      this.logger.error('Health check failed', (error as Error).stack, 'HealthController');
 
       return {
         status: 'error',

@@ -10,11 +10,13 @@ async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
 
   // Global pipes
-  app.useGlobalPipes(new ValidationPipe({
-    transform: true,
-    whitelist: true,
-    forbidNonWhitelisted: true,
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    })
+  );
 
   // CORS configuration
   const corsConfig = configService.get('app.cors', { infer: true });
@@ -28,9 +30,9 @@ async function bootstrap(): Promise<void> {
   // Get port from configuration
   const port = configService.get('app.port', { infer: true }) || 8093;
   const dbConfig = configService.get('app.database', { infer: true });
-  
+
   await app.listen(port);
-  
+
   logger.log(`🚀 Template Service started successfully on port ${port}`);
   logger.log(`🌐 Environment: ${process.env['NODE_ENV'] || 'development'}`);
   if (dbConfig && 'host' in dbConfig && 'port' in dbConfig) {

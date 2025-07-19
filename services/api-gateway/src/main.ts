@@ -1,29 +1,34 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import compression from 'compression';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { GatewayConfig } from './config/gateway.config';
+import { EnvironmentValidator } from './config/env.validator';
+import { ApiGatewayEnvSchema } from './config/env.schema';
+import { TypeSafeConfigService } from './config/type-safe-config.service';
 
 async function bootstrap(): Promise<void> {
+  // Validate environment variables before starting the application
+  EnvironmentValidator.validate(ApiGatewayEnvSchema, process.env, 'api-gateway');
+
   const app = await NestFactory.create(AppModule);
-  const configService = app.get(ConfigService<{ gateway: GatewayConfig }>);
-  const gatewayConfig = configService.get('gateway', { infer: true });
+  const configService = app.get<TypeSafeConfigService>(TypeSafeConfigService);
   const logger = new Logger('Bootstrap');
 
   // Security middleware
-  app.use(helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        scriptSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'https:'],
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          scriptSrc: ["'self'"],
+          imgSrc: ["'self'", 'data:', 'https:'],
+        },
       },
-    },
-    crossOriginEmbedderPolicy: false,
-  }));
+      crossOriginEmbedderPolicy: false,
+    })
+  );
 
   // Compression middleware
   app.use(compression());
@@ -39,9 +44,15 @@ async function bootstrap(): Promise<void> {
   );
 
   // CORS configuration
+  const corsOrigins = [
+    'http://localhost:3010',
+    'http://localhost:3000',
+    'https://localhost:3010',
+    'https://localhost:3000',
+  ];
   app.enableCors({
-    origin: gatewayConfig?.cors.origin || ['http://localhost:3010'],
-    credentials: gatewayConfig?.cors.credentials || true,
+    origin: corsOrigins,
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: [
       'Origin',
@@ -57,18 +68,24 @@ async function bootstrap(): Promise<void> {
   });
 
   // Global prefix
-  app.setGlobalPrefix(gatewayConfig?.globalPrefix || 'api');
+  app.setGlobalPrefix('api');
 
   // Start the server
-  const port = gatewayConfig?.port || 8090;
+  const port = configService.get('PORT');
   await app.listen(port);
-  
+
   logger.log(`🚀 API Gateway started successfully on port ${port}`);
-  logger.log(`🌐 Environment: ${process.env['NODE_ENV'] || 'development'}`);
-  logger.log(`📡 Services configured: ${gatewayConfig?.services.length || 0}`);
+  logger.log(`🌐 Environment: ${configService.get('NODE_ENV')}`);
+  logger.log(`📡 Service URLs configured`);
+
+  const serviceUrls = configService.getServiceUrls();
+  logger.log(`   - User Service: ${serviceUrls.userService}`);
+  logger.log(`   - AI Agent Service: ${serviceUrls.aiAgentService}`);
+  logger.log(`   - Template Service: ${serviceUrls.templateService}`);
+  logger.log(`   - Generation Service: ${serviceUrls.generationService}`);
 }
 
-bootstrap().catch((error) => {
+bootstrap().catch(error => {
   console.error('Failed to start API Gateway:', error);
   process.exit(1);
 });

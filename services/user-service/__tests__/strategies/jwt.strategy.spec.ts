@@ -99,9 +99,7 @@ describe('JwtStrategy', () => {
       userService.findById.mockRejectedValue(new Error('User not found'));
 
       // Act & Assert
-      await expect(strategy.validate(mockJwtPayload)).rejects.toThrow(
-        UnauthorizedException
-      );
+      await expect(strategy.validate(mockJwtPayload)).rejects.toThrow(UnauthorizedException);
 
       expect(userService.findById).toHaveBeenCalledWith(mockJwtPayload.sub);
     });
@@ -111,9 +109,7 @@ describe('JwtStrategy', () => {
       userService.findById.mockRejectedValue(new Error('Database error'));
 
       // Act & Assert
-      await expect(strategy.validate(mockJwtPayload)).rejects.toThrow(
-        UnauthorizedException
-      );
+      await expect(strategy.validate(mockJwtPayload)).rejects.toThrow(UnauthorizedException);
     });
   });
 

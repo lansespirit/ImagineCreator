@@ -43,9 +43,9 @@ export default function ProfileForm() {
     try {
       setError('');
       setSuccess('');
-      
+
       const response = await authApi.updateProfile(data);
-      
+
       if (response.success && response.data) {
         updateUser(response.data);
         setSuccess('Profile updated successfully!');
@@ -70,9 +70,7 @@ export default function ProfileForm() {
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
         <CardTitle>Profile</CardTitle>
-        <CardDescription>
-          Manage your personal information
-        </CardDescription>
+        <CardDescription>Manage your personal information</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -81,19 +79,20 @@ export default function ProfileForm() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-          
+
           {success && (
             <Alert>
               <AlertDescription>{success}</AlertDescription>
             </Alert>
           )}
-          
+
           {/* Avatar Section */}
           <div className="flex items-center space-x-4">
             <Avatar className="h-20 w-20">
               <AvatarImage src={user.avatar} alt={user.fullName} />
               <AvatarFallback className="text-lg">
-                {user.firstName[0]}{user.lastName[0]}
+                {user.firstName[0]}
+                {user.lastName[0]}
               </AvatarFallback>
             </Avatar>
             <div>
@@ -118,17 +117,11 @@ export default function ProfileForm() {
                 <p className="text-sm text-red-500">{errors.firstName.message}</p>
               )}
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="lastName">Last Name</Label>
-              <Input
-                id="lastName"
-                placeholder="Enter your last name"
-                {...register('lastName')}
-              />
-              {errors.lastName && (
-                <p className="text-sm text-red-500">{errors.lastName.message}</p>
-              )}
+              <Input id="lastName" placeholder="Enter your last name" {...register('lastName')} />
+              {errors.lastName && <p className="text-sm text-red-500">{errors.lastName.message}</p>}
             </div>
           </div>
 
@@ -140,9 +133,7 @@ export default function ProfileForm() {
               placeholder="Enter avatar image URL"
               {...register('avatar')}
             />
-            {errors.avatar && (
-              <p className="text-sm text-red-500">{errors.avatar.message}</p>
-            )}
+            {errors.avatar && <p className="text-sm text-red-500">{errors.avatar.message}</p>}
           </div>
 
           {/* Account Info */}
@@ -154,17 +145,10 @@ export default function ProfileForm() {
 
           <div className="space-y-2">
             <Label>Registration Date</Label>
-            <Input 
-              value={new Date(user.createdAt).toLocaleDateString('zh-CN')} 
-              disabled 
-            />
+            <Input value={new Date(user.createdAt).toLocaleDateString('zh-CN')} disabled />
           </div>
 
-          <Button 
-            type="submit" 
-            className="w-full"
-            disabled={isSubmitting}
-          >
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? 'Updating...' : 'Update Profile'}
           </Button>
         </form>

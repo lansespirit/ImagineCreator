@@ -15,16 +15,16 @@ export class I18nResponseInterceptor<T> implements NestInterceptor<T, LocalizedR
   intercept(context: ExecutionContext, next: CallHandler): Observable<LocalizedResponse<T>> {
     const i18n = I18nContext.current(context);
     const locale = i18n?.lang || 'en';
-    
+
     return next.handle().pipe(
-      map((data) => ({
+      map(data => ({
         data,
         locale,
         timestamp: new Date().toISOString(),
         ...(data?.message && {
           message: i18n?.translate(data.message) || data.message,
         }),
-      })),
+      }))
     );
   }
 }
@@ -33,9 +33,9 @@ export class I18nResponseInterceptor<T> implements NestInterceptor<T, LocalizedR
 export class I18nErrorInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const i18n = I18nContext.current(context);
-    
+
     return next.handle().pipe(
-      map((data) => {
+      map(data => {
         if (data?.error) {
           const errorMessage = i18n?.translate(`errors.${data.error.code}`) || data.error.message;
           return {
@@ -47,7 +47,7 @@ export class I18nErrorInterceptor implements NestInterceptor {
           };
         }
         return data;
-      }),
+      })
     );
   }
 }
@@ -56,22 +56,23 @@ export class I18nErrorInterceptor implements NestInterceptor {
 export class I18nValidationInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const i18n = I18nContext.current(context);
-    
+
     return next.handle().pipe(
-      map((data) => {
+      map(data => {
         if (data?.validationErrors) {
           const localizedErrors = data.validationErrors.map((error: any) => ({
             ...error,
-            message: i18n?.translate(`validation.${error.code}`, { args: error.args }) || error.message,
+            message:
+              i18n?.translate(`validation.${error.code}`, { args: error.args }) || error.message,
           }));
-          
+
           return {
             ...data,
             validationErrors: localizedErrors,
           };
         }
         return data;
-      }),
+      })
     );
   }
 }

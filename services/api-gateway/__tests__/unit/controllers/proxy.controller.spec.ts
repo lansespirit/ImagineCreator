@@ -129,7 +129,10 @@ describe('ProxyController', () => {
       jest.spyOn(proxyService, 'proxyRequest').mockResolvedValue(undefined);
 
       // Act
-      await controller.proxyToAiAgentServiceBase(aiAgentRequest as Request, mockResponse as Response);
+      await controller.proxyToAiAgentServiceBase(
+        aiAgentRequest as Request,
+        mockResponse as Response
+      );
 
       // Assert
       expect(proxyService.proxyRequest).toHaveBeenCalledWith(
@@ -163,7 +166,10 @@ describe('ProxyController', () => {
       jest.spyOn(proxyService, 'proxyRequest').mockResolvedValue(undefined);
 
       // Act
-      await controller.proxyToTemplateServiceBase(templateRequest as Request, mockResponse as Response);
+      await controller.proxyToTemplateServiceBase(
+        templateRequest as Request,
+        mockResponse as Response
+      );
 
       // Assert
       expect(proxyService.proxyRequest).toHaveBeenCalledWith(
@@ -218,7 +224,10 @@ describe('ProxyController', () => {
       jest.spyOn(proxyService, 'proxyRequest').mockResolvedValue(undefined);
 
       // Act
-      await controller.proxyToGenerationServiceBase(generationRequest as Request, mockResponse as Response);
+      await controller.proxyToGenerationServiceBase(
+        generationRequest as Request,
+        mockResponse as Response
+      );
 
       // Assert
       expect(proxyService.proxyRequest).toHaveBeenCalledWith(
@@ -281,7 +290,7 @@ describe('ProxyController', () => {
       // Act & Assert
       for (const { path, service } of exactPaths) {
         const request = { ...mockRequest, path };
-        
+
         if (service === 'user-service') {
           await controller.proxyToUserServiceBase(request as Request, mockResponse as Response);
         } else if (service === 'template-service') {
@@ -289,14 +298,13 @@ describe('ProxyController', () => {
         } else if (service === 'ai-agent-service') {
           await controller.proxyToAiAgentServiceBase(request as Request, mockResponse as Response);
         } else if (service === 'generation-service') {
-          await controller.proxyToGenerationServiceBase(request as Request, mockResponse as Response);
+          await controller.proxyToGenerationServiceBase(
+            request as Request,
+            mockResponse as Response
+          );
         }
 
-        expect(proxyService.proxyRequest).toHaveBeenCalledWith(
-          service,
-          request,
-          mockResponse
-        );
+        expect(proxyService.proxyRequest).toHaveBeenCalledWith(service, request, mockResponse);
       }
     });
 
@@ -314,7 +322,7 @@ describe('ProxyController', () => {
       // Act & Assert
       for (const { path, service } of nestedPaths) {
         const request = { ...mockRequest, path };
-        
+
         if (service === 'user-service') {
           await controller.proxyToUserService(request as Request, mockResponse as Response);
         } else if (service === 'template-service') {
@@ -325,11 +333,7 @@ describe('ProxyController', () => {
           await controller.proxyToGenerationService(request as Request, mockResponse as Response);
         }
 
-        expect(proxyService.proxyRequest).toHaveBeenCalledWith(
-          service,
-          request,
-          mockResponse
-        );
+        expect(proxyService.proxyRequest).toHaveBeenCalledWith(service, request, mockResponse);
       }
     });
   });
@@ -343,9 +347,9 @@ describe('ProxyController', () => {
       // Act & Assert
       for (const method of methods) {
         const request = { ...mockRequest, method, path: '/users/profile' };
-        
+
         await controller.proxyToUserService(request as Request, mockResponse as Response);
-        
+
         expect(proxyService.proxyRequest).toHaveBeenCalledWith(
           'user-service',
           request,
@@ -376,7 +380,10 @@ describe('ProxyController', () => {
       const requests = [
         { request: { ...mockRequest, path: '/users/1' }, method: 'proxyToUserService' },
         { request: { ...mockRequest, path: '/templates/1' }, method: 'proxyToTemplateService' },
-        { request: { ...mockRequest, path: '/ai-agents/analyze' }, method: 'proxyToAiAgentService' },
+        {
+          request: { ...mockRequest, path: '/ai-agents/analyze' },
+          method: 'proxyToAiAgentService',
+        },
       ];
 
       // Act

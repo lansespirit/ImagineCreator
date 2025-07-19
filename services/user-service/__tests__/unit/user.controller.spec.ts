@@ -103,8 +103,9 @@ describe('UserController', () => {
       expect(result).toEqual({
         success: true,
         data: mockUserResponse,
-        message: 'User registered successfully',
-        timestamp: expect.any(String),
+        meta: {
+          timestamp: expect.any(String),
+        },
       });
     });
 
@@ -114,9 +115,7 @@ describe('UserController', () => {
       userService.createUser.mockRejectedValue(error);
 
       // Act & Assert
-      await expect(controller.register(mockCreateUserDto)).rejects.toThrow(
-        error
-      );
+      await expect(controller.register(mockCreateUserDto)).rejects.toThrow(error);
       expect(userService.createUser).toHaveBeenCalledWith(mockCreateUserDto);
     });
   });
@@ -134,8 +133,9 @@ describe('UserController', () => {
       expect(result).toEqual({
         success: true,
         data: mockAuthResponse,
-        message: 'Login successful',
-        timestamp: expect.any(String),
+        meta: {
+          timestamp: expect.any(String),
+        },
       });
     });
 
@@ -164,8 +164,9 @@ describe('UserController', () => {
       expect(result).toEqual({
         success: true,
         data: mockAuthResponse,
-        message: 'Token refreshed successfully',
-        timestamp: expect.any(String),
+        meta: {
+          timestamp: expect.any(String),
+        },
       });
     });
 
@@ -176,9 +177,7 @@ describe('UserController', () => {
       userService.refreshToken.mockRejectedValue(error);
 
       // Act & Assert
-      await expect(controller.refreshToken(refreshToken)).rejects.toThrow(
-        error
-      );
+      await expect(controller.refreshToken(refreshToken)).rejects.toThrow(error);
       expect(userService.refreshToken).toHaveBeenCalledWith(refreshToken);
     });
   });
@@ -192,8 +191,9 @@ describe('UserController', () => {
       expect(result).toEqual({
         success: true,
         data: mockUserResponse,
-        message: 'Profile retrieved successfully',
-        timestamp: expect.any(String),
+        meta: {
+          timestamp: expect.any(String),
+        },
       });
     });
 
@@ -208,21 +208,16 @@ describe('UserController', () => {
       userService.updateUser.mockResolvedValue(updatedUser);
 
       // Act
-      const result = await controller.updateProfile(
-        mockRequest,
-        mockUpdateUserDto
-      );
+      const result = await controller.updateProfile(mockRequest, mockUpdateUserDto);
 
       // Assert
-      expect(userService.updateUser).toHaveBeenCalledWith(
-        mockUserResponse.id,
-        mockUpdateUserDto
-      );
+      expect(userService.updateUser).toHaveBeenCalledWith(mockUserResponse.id, mockUpdateUserDto);
       expect(result).toEqual({
         success: true,
         data: updatedUser,
-        message: 'Profile updated successfully',
-        timestamp: expect.any(String),
+        meta: {
+          timestamp: expect.any(String),
+        },
       });
     });
 
@@ -232,13 +227,8 @@ describe('UserController', () => {
       userService.updateUser.mockRejectedValue(error);
 
       // Act & Assert
-      await expect(
-        controller.updateProfile(mockRequest, mockUpdateUserDto)
-      ).rejects.toThrow(error);
-      expect(userService.updateUser).toHaveBeenCalledWith(
-        mockUserResponse.id,
-        mockUpdateUserDto
-      );
+      await expect(controller.updateProfile(mockRequest, mockUpdateUserDto)).rejects.toThrow(error);
+      expect(userService.updateUser).toHaveBeenCalledWith(mockUserResponse.id, mockUpdateUserDto);
     });
   });
 
@@ -256,8 +246,9 @@ describe('UserController', () => {
       expect(result).toEqual({
         success: true,
         data: mockUserResponse,
-        message: 'User retrieved successfully',
-        timestamp: expect.any(String),
+        meta: {
+          timestamp: expect.any(String),
+        },
       });
     });
 

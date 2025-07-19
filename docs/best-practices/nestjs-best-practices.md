@@ -1,6 +1,7 @@
 # NestJS 11.x 最佳实践指南
 
 ## 版本信息
+
 - **NestJS**: 11.1.3 (最新稳定版)
 - **发布时间**: 2024年
 - **主要更新**: 性能优化、新特性增强、微服务改进
@@ -29,8 +30,8 @@ export class UserService {
       context: 'UserService.createUser',
       metadata: {
         requestId: 'req-123',
-        source: 'web-api'
-      }
+        source: 'web-api',
+      },
     });
 
     // 更好的嵌套对象格式化
@@ -39,11 +40,14 @@ export class UserService {
         email: userData.email,
         profile: {
           name: `${userData.firstName} ${userData.lastName}`,
-          preferences: new Map([['theme', 'dark'], ['lang', 'en']])
-        }
-      }
+          preferences: new Map([
+            ['theme', 'dark'],
+            ['lang', 'en'],
+          ]),
+        },
+      },
     });
-    
+
     return this.userRepository.save(userData);
   }
 }
@@ -65,19 +69,19 @@ export class UserController {
   ): Promise<ActivityResponse> {
     // fromDate 和 toDate 自动转换为 Date 对象
     const activities = await this.userService.getUserActivities(
-      id, 
-      fromDate, 
-      toDate, 
+      id,
+      fromDate,
+      toDate,
       timezone
     );
-    
+
     return {
       success: true,
       data: activities,
       period: {
         from: fromDate.toISOString(),
-        to: toDate.toISOString()
-      }
+        to: toDate.toISOString(),
+      },
     };
   }
 }
@@ -92,22 +96,24 @@ export class UserController {
 export class MessageService {
   constructor(
     @Inject('KAFKA_CLIENT') private readonly kafkaClient: ClientKafka,
-    @Inject('REDIS_CLIENT') private readonly redisClient: ClientRedis,
+    @Inject('REDIS_CLIENT') private readonly redisClient: ClientRedis
   ) {}
 
   async sendKafkaMessage(topic: string, message: any): Promise<void> {
     // 直接访问底层Kafka客户端进行自定义操作
     const kafkaInstance = this.kafkaClient.unwrap();
-    
+
     await kafkaInstance.send({
       topic,
-      messages: [{
-        value: JSON.stringify(message),
-        headers: {
-          'content-type': 'application/json',
-          'timestamp': Date.now().toString()
-        }
-      }]
+      messages: [
+        {
+          value: JSON.stringify(message),
+          headers: {
+            'content-type': 'application/json',
+            timestamp: Date.now().toString(),
+          },
+        },
+      ],
     });
   }
 
@@ -161,9 +167,12 @@ import { IntrinsicException } from '@nestjs/common';
 
 @Injectable()
 export class UserService {
-  async validateUserCredentials(email: string, password: string): Promise<User> {
+  async validateUserCredentials(
+    email: string,
+    password: string
+  ): Promise<User> {
     const user = await this.userRepository.findOne({ where: { email } });
-    
+
     if (!user) {
       // 使用 IntrinsicException 避免自动日志记录敏感信息
       throw new IntrinsicException('Invalid credentials', 'AUTH_FAILED');
@@ -186,6 +195,7 @@ export class UserService {
 ### 2.1 模块化设计原则
 
 #### 功能模块组织
+
 ```typescript
 // 用户模块 - 遵循单一职责原则
 @Module({
@@ -196,8 +206,8 @@ export class UserService {
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get('JWT_SECRET'),
-        signOptions: { 
-          expiresIn: configService.get('JWT_EXPIRES_IN', '15m') 
+        signOptions: {
+          expiresIn: configService.get('JWT_EXPIRES_IN', '15m'),
         },
       }),
     }),
@@ -225,6 +235,7 @@ export class UserModule {}
 ```
 
 #### 共享模块设计
+
 ```typescript
 // 共享模块 - 提供通用服务
 @Global()
@@ -254,6 +265,7 @@ export class SharedModule {}
 ### 2.2 依赖注入最佳实践
 
 #### 接口驱动设计
+
 ```typescript
 // 定义接口
 export interface IUserRepository {
@@ -277,16 +289,16 @@ export class TypeOrmUserRepository implements IUserRepository {
   ) {}
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.userRepository.findOne({ 
+    return this.userRepository.findOne({
       where: { email },
-      relations: ['profile'] 
+      relations: ['profile'],
     });
   }
 
   async findById(id: string): Promise<User | null> {
-    return this.userRepository.findOne({ 
+    return this.userRepository.findOne({
       where: { id },
-      relations: ['profile'] 
+      relations: ['profile'],
     });
   }
 
@@ -310,12 +322,12 @@ export class UserService {
   constructor(
     @Inject('IUserRepository') private readonly userRepository: IUserRepository,
     @Inject('IEmailService') private readonly emailService: IEmailService,
-    @Inject('ILogger') private readonly logger: ILogger,
+    @Inject('ILogger') private readonly logger: ILogger
   ) {}
 
   async createUser(userData: CreateUserDto): Promise<User> {
     this.logger.log('Creating new user', { email: userData.email });
-    
+
     const existingUser = await this.userRepository.findByEmail(userData.email);
     if (existingUser) {
       throw new ConflictException('User already exists');
@@ -328,12 +340,12 @@ export class UserService {
     });
 
     const savedUser = await this.userRepository.save(user);
-    
+
     // 异步发送欢迎邮件
     this.emailService.sendWelcomeEmail(savedUser).catch(error => {
-      this.logger.error('Failed to send welcome email', { 
-        userId: savedUser.id, 
-        error: error.message 
+      this.logger.error('Failed to send welcome email', {
+        userId: savedUser.id,
+        error: error.message,
       });
     });
 
@@ -345,6 +357,7 @@ export class UserService {
 ### 2.3 中间件和拦截器
 
 #### 请求日志中间件
+
 ```typescript
 @Injectable()
 export class RequestLoggerMiddleware implements NestMiddleware {
@@ -353,7 +366,7 @@ export class RequestLoggerMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
     const startTime = Date.now();
     const requestId = randomUUID();
-    
+
     // 添加请求ID到请求对象
     req['requestId'] = requestId;
 
@@ -368,7 +381,7 @@ export class RequestLoggerMiddleware implements NestMiddleware {
 
     res.on('finish', () => {
       const duration = Date.now() - startTime;
-      
+
       this.logger.log('Request completed', {
         requestId,
         method: req.method,
@@ -395,6 +408,7 @@ export class RequestLoggerMiddleware implements NestMiddleware {
 ```
 
 #### 响应格式化拦截器
+
 ```typescript
 @Injectable()
 export class ResponseFormatInterceptor implements NestInterceptor {
@@ -446,7 +460,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const errorResponse = exception.getResponse();
-      
+
       if (typeof errorResponse === 'object' && errorResponse !== null) {
         message = (errorResponse as any).message || exception.message;
         errorCode = (errorResponse as any).errorCode || 'HTTP_ERROR';
@@ -472,7 +486,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     this.logger.error('Unhandled exception', {
       requestId,
       error: {
-        message: exception instanceof Error ? exception.message : 'Unknown error',
+        message:
+          exception instanceof Error ? exception.message : 'Unknown error',
         stack: exception instanceof Error ? exception.stack : undefined,
         name: exception instanceof Error ? exception.name : 'UnknownError',
       },
@@ -513,7 +528,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         username: configService.get('DB_USERNAME'),
         password: configService.get('DB_PASSWORD'),
         database: configService.get('DB_NAME'),
-        
+
         // 连接池配置
         extra: {
           max: configService.get('DB_POOL_MAX', 20),
@@ -522,14 +537,15 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           idle: configService.get('DB_POOL_IDLE', 10000),
           evict: configService.get('DB_POOL_EVICT', 1000),
         },
-        
+
         // 性能优化
         synchronize: false,
-        logging: configService.get('NODE_ENV') === 'development' ? 'all' : ['error'],
+        logging:
+          configService.get('NODE_ENV') === 'development' ? 'all' : ['error'],
         entities: ['dist/**/*.entity{.ts,.js}'],
         migrations: ['dist/migrations/*{.ts,.js}'],
         migrationsRun: true,
-        
+
         // 查询优化
         cache: {
           type: 'redis',
@@ -553,10 +569,10 @@ export class DatabaseModule {}
 export class CacheService {
   private memoryCache = new Map<string, { data: any; expiry: number }>();
   private readonly maxMemoryItems = 1000;
-  
+
   constructor(
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-    @Inject('ILogger') private readonly logger: ILogger,
+    @Inject('ILogger') private readonly logger: ILogger
   ) {}
 
   async get<T>(key: string): Promise<T | null> {
@@ -572,10 +588,10 @@ export class CacheService {
       const redisData = await this.redisClient.get(key);
       if (redisData) {
         const parsed = JSON.parse(redisData);
-        
+
         // 回填内存缓存
         this.setMemoryCache(key, parsed, 60000); // 1分钟
-        
+
         this.logger.debug('Cache hit: redis', { key });
         return parsed;
       }
@@ -592,9 +608,12 @@ export class CacheService {
     try {
       await this.redisClient.setex(key, ttl, JSON.stringify(value));
     } catch (error) {
-      this.logger.error('Failed to set Redis cache', { key, error: error.message });
+      this.logger.error('Failed to set Redis cache', {
+        key,
+        error: error.message,
+      });
     }
-    
+
     // 设置内存缓存（较短过期时间）
     const memoryTtl = Math.min(ttl * 1000, 60000); // 最多1分钟
     this.setMemoryCache(key, value, memoryTtl);
@@ -628,7 +647,10 @@ export class CacheService {
         await this.redisClient.del(...keys);
       }
     } catch (error) {
-      this.logger.error('Failed to invalidate Redis cache', { pattern, error: error.message });
+      this.logger.error('Failed to invalidate Redis cache', {
+        pattern,
+        error: error.message,
+      });
     }
   }
 }
@@ -642,7 +664,7 @@ export class CacheService {
 export class QueueService {
   constructor(
     @Inject('KAFKA_CLIENT') private readonly kafkaClient: ClientKafka,
-    @Inject('ILogger') private readonly logger: ILogger,
+    @Inject('ILogger') private readonly logger: ILogger
   ) {}
 
   async addEmailJob(emailData: {
@@ -657,12 +679,12 @@ export class QueueService {
         timestamp: Date.now(),
         data: emailData,
       });
-      
+
       this.logger.log('Email job queued', { to: emailData.to });
     } catch (error) {
-      this.logger.error('Failed to queue email job', { 
-        to: emailData.to, 
-        error: error.message 
+      this.logger.error('Failed to queue email job', {
+        to: emailData.to,
+        error: error.message,
       });
       throw error;
     }
@@ -671,21 +693,21 @@ export class QueueService {
   @EventPattern('email.send')
   async handleEmailJob(data: any): Promise<void> {
     const { id, data: emailData } = data;
-    
+
     try {
       this.logger.log('Processing email job', { id, to: emailData.to });
-      
+
       // 处理邮件发送逻辑
       await this.sendEmail(emailData);
-      
+
       this.logger.log('Email job completed', { id, to: emailData.to });
     } catch (error) {
-      this.logger.error('Email job failed', { 
-        id, 
-        to: emailData.to, 
-        error: error.message 
+      this.logger.error('Email job failed', {
+        id,
+        to: emailData.to,
+        error: error.message,
       });
-      
+
       // 重试逻辑或死信队列处理
       await this.handleFailedEmailJob(id, emailData, error);
     }
@@ -697,8 +719,8 @@ export class QueueService {
   }
 
   private async handleFailedEmailJob(
-    id: string, 
-    emailData: any, 
+    id: string,
+    emailData: any,
     error: Error
   ): Promise<void> {
     // 重试逻辑或发送到死信队列
@@ -718,7 +740,7 @@ export class QueueService {
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(
     private configService: ConfigService,
-    @Inject('IUserRepository') private userRepository: IUserRepository,
+    @Inject('IUserRepository') private userRepository: IUserRepository
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -731,7 +753,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
   async validate(payload: JwtPayload): Promise<User> {
     const { sub: userId, email, iat, exp } = payload;
-    
+
     // 验证token是否在有效期内
     const now = Math.floor(Date.now() / 1000);
     if (exp <= now) {
@@ -763,7 +785,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 export class RolesGuard implements CanActivate {
   constructor(
     private reflector: Reflector,
-    @Inject('ILogger') private readonly logger: ILogger,
+    @Inject('ILogger') private readonly logger: ILogger
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
@@ -785,7 +807,7 @@ export class RolesGuard implements CanActivate {
     }
 
     const hasRole = requiredRoles.some(role => user.roles?.includes(role));
-    
+
     if (!hasRole) {
       this.logger.warn('User lacks required roles', {
         userId: user.id,
@@ -806,9 +828,7 @@ export class RolesGuard implements CanActivate {
 // 自定义验证管道
 @Injectable()
 export class ValidationPipe implements PipeTransform<any> {
-  constructor(
-    @Inject('ILogger') private readonly logger: ILogger,
-  ) {}
+  constructor(@Inject('ILogger') private readonly logger: ILogger) {}
 
   async transform(value: any, { metatype }: ArgumentMetadata): Promise<any> {
     if (!metatype || !this.toValidate(metatype)) {
@@ -861,7 +881,8 @@ export class CreateUserDto {
   @MinLength(8, { message: 'Password must be at least 8 characters long' })
   @MaxLength(128, { message: 'Password must not exceed 128 characters' })
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
-    message: 'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character',
+    message:
+      'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character',
   })
   password: string;
 
@@ -869,14 +890,18 @@ export class CreateUserDto {
   @MinLength(2, { message: 'First name must be at least 2 characters long' })
   @MaxLength(50, { message: 'First name must not exceed 50 characters' })
   @Transform(({ value }) => value?.trim())
-  @Matches(/^[a-zA-Z\s]+$/, { message: 'First name must contain only letters and spaces' })
+  @Matches(/^[a-zA-Z\s]+$/, {
+    message: 'First name must contain only letters and spaces',
+  })
   firstName: string;
 
   @IsString({ message: 'Last name must be a string' })
   @MinLength(2, { message: 'Last name must be at least 2 characters long' })
   @MaxLength(50, { message: 'Last name must not exceed 50 characters' })
   @Transform(({ value }) => value?.trim())
-  @Matches(/^[a-zA-Z\s]+$/, { message: 'Last name must contain only letters and spaces' })
+  @Matches(/^[a-zA-Z\s]+$/, {
+    message: 'Last name must contain only letters and spaces',
+  })
   lastName: string;
 
   @IsOptional()
@@ -898,7 +923,7 @@ export class HealthController {
     private health: HealthCheckService,
     private db: TypeOrmHealthIndicator,
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-    @Inject('ILogger') private readonly logger: ILogger,
+    @Inject('ILogger') private readonly logger: ILogger
   ) {}
 
   @Get()
@@ -911,9 +936,9 @@ export class HealthController {
         () => this.checkExternalServices(),
       ]);
 
-      this.logger.log('Health check completed', { 
+      this.logger.log('Health check completed', {
         status: result.status,
-        info: result.info 
+        info: result.info,
       });
 
       return result;
@@ -953,7 +978,7 @@ export class HealthController {
 
     const results = checks.map((check, index) => {
       const serviceName = ['email', 'storage'][index];
-      return check.status === 'fulfilled' 
+      return check.status === 'fulfilled'
         ? { [serviceName]: check.value }
         : { [serviceName]: { status: 'down', message: check.reason?.message } };
     });
@@ -1055,4 +1080,5 @@ export const configFactory = (): AppConfig => ({
 export class AppConfigModule {}
 ```
 
-这份NestJS 11.x最佳实践指南基于官方GitHub发布信息和实际项目经验，提供了完整的架构设计、性能优化和安全实践方案。
+这份NestJS
+11.x最佳实践指南基于官方GitHub发布信息和实际项目经验，提供了完整的架构设计、性能优化和安全实践方案。

@@ -5,14 +5,16 @@
   "tags": ["scope:backend", "type:service"],
   "targets": {
     "build": {
-      "executor": "@nx/nest:build",
+      "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/services/ai-agent-service"
+        "outputPath": "dist/services/ai-agent-service",
+        "main": "services/ai-agent-service/src/main.ts",
+        "tsConfig": "services/ai-agent-service/tsconfig.json"
       }
     },
     "serve": {
-      "executor": "@nx/nest:serve",
+      "executor": "@nx/js:node",
       "options": {
         "buildTarget": "ai-agent-service:build"
       }

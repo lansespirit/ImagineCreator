@@ -11,10 +11,10 @@ interface AuthGuardProps {
   redirectTo?: string;
 }
 
-export default function AuthGuard({ 
-  children, 
-  requireAuth = true, 
-  redirectTo = '/login' 
+export default function AuthGuard({
+  children,
+  requireAuth = true,
+  redirectTo = '/login',
 }: AuthGuardProps) {
   const router = useRouter();
   const { isAuthenticated, user, setLoading, logout } = useAuthStore();

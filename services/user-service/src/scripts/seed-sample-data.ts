@@ -38,7 +38,8 @@ async function seedSampleData() {
       {
         title: 'Cyberpunk Character Portrait',
         description: 'Create futuristic cyberpunk character portraits with neon lighting',
-        promptText: 'portrait of a cyberpunk character with neon lighting, futuristic cityscape background, high-tech augmentations, dramatic lighting, 4k resolution',
+        promptText:
+          'portrait of a cyberpunk character with neon lighting, futuristic cityscape background, high-tech augmentations, dramatic lighting, 4k resolution',
         categoryId: categoryIds[0],
         creatorId: userId,
         price: 9.99,
@@ -49,7 +50,7 @@ async function seedSampleData() {
         parameters: JSON.stringify({
           style: 'realistic',
           lighting: 'dramatic',
-          resolution: '4k'
+          resolution: '4k',
         }),
         metadata: JSON.stringify({
           tags: {
@@ -59,16 +60,17 @@ async function seedSampleData() {
             artisticStyle: ['cyberpunk', 'futuristic'],
             technicalParameters: ['4k', 'digital_art'],
             emotionalAtmosphere: ['dramatic', 'mysterious'],
-            generationModel: ['midjourney', 'stable_diffusion']
+            generationModel: ['midjourney', 'stable_diffusion'],
           },
           difficulty: 'intermediate',
-          estimatedTime: '5-10 minutes'
-        })
+          estimatedTime: '5-10 minutes',
+        }),
       },
       {
         title: 'Fantasy Landscape Generator',
         description: 'Generate mystical fantasy landscapes with magical elements',
-        promptText: 'fantasy landscape with mystical mountains, magical forests, ethereal lighting, ancient ruins, fantasy creatures in distance',
+        promptText:
+          'fantasy landscape with mystical mountains, magical forests, ethereal lighting, ancient ruins, fantasy creatures in distance',
         categoryId: categoryIds[1],
         creatorId: userId,
         price: 12.99,
@@ -79,7 +81,7 @@ async function seedSampleData() {
         parameters: JSON.stringify({
           style: 'fantasy',
           composition: 'wide_angle',
-          lighting: 'ethereal'
+          lighting: 'ethereal',
         }),
         metadata: JSON.stringify({
           tags: {
@@ -89,16 +91,17 @@ async function seedSampleData() {
             artisticStyle: ['fantasy', 'mystical'],
             technicalParameters: ['hdr', 'oil_painting'],
             emotionalAtmosphere: ['peaceful', 'mysterious'],
-            generationModel: ['midjourney', 'dall-e']
+            generationModel: ['midjourney', 'dall-e'],
           },
           difficulty: 'advanced',
-          estimatedTime: '10-15 minutes'
-        })
+          estimatedTime: '10-15 minutes',
+        }),
       },
       {
         title: 'Abstract Geometric Art',
         description: 'Create modern abstract geometric compositions',
-        promptText: 'abstract geometric composition with vibrant colors, clean lines, modern minimalist style, balanced composition',
+        promptText:
+          'abstract geometric composition with vibrant colors, clean lines, modern minimalist style, balanced composition',
         categoryId: categoryIds[2],
         creatorId: userId,
         price: 5.99,
@@ -109,7 +112,7 @@ async function seedSampleData() {
         parameters: JSON.stringify({
           style: 'minimalist',
           colors: 'vibrant',
-          composition: 'balanced'
+          composition: 'balanced',
         }),
         metadata: JSON.stringify({
           tags: {
@@ -119,37 +122,40 @@ async function seedSampleData() {
             artisticStyle: ['minimalist', 'modern'],
             technicalParameters: ['digital_art', 'vector'],
             emotionalAtmosphere: ['energetic', 'cheerful'],
-            generationModel: ['stable_diffusion', 'adobe_firefly']
+            generationModel: ['stable_diffusion', 'adobe_firefly'],
           },
           difficulty: 'beginner',
-          estimatedTime: '3-5 minutes'
-        })
-      }
+          estimatedTime: '3-5 minutes',
+        }),
+      },
     ];
 
     // Insert templates
     for (const template of templateQueries) {
-      await AppDataSource.query(`
+      await AppDataSource.query(
+        `
         INSERT INTO prompt_templates (
           title, description, prompt_text, category_id, creator_id, price, rating, 
           usage_count, is_public, model_compatibility, parameters, metadata
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
         )
-      `, [
-        template.title,
-        template.description,
-        template.promptText,
-        template.categoryId,
-        template.creatorId,
-        template.price,
-        template.rating,
-        template.usageCount,
-        template.isPublic,
-        template.modelCompatibility,
-        template.parameters,
-        template.metadata
-      ]);
+      `,
+        [
+          template.title,
+          template.description,
+          template.promptText,
+          template.categoryId,
+          template.creatorId,
+          template.price,
+          template.rating,
+          template.usageCount,
+          template.isPublic,
+          template.modelCompatibility,
+          template.parameters,
+          template.metadata,
+        ]
+      );
     }
 
     // Verify data was inserted
@@ -158,7 +164,7 @@ async function seedSampleData() {
 
     // Test JSONB queries
     console.log('\n=== TESTING JSONB QUERIES ===');
-    
+
     // Test 1: Search for gaming industry templates
     const gamingTemplates = await AppDataSource.query(`
       SELECT title, metadata->'tags'->'industryDomain' as industry_domain
@@ -190,7 +196,6 @@ async function seedSampleData() {
     console.log('✅ Templates: 3');
     console.log('✅ JSONB queries working correctly');
     console.log('\nSample data seeded successfully!');
-    
   } catch (error) {
     console.error('Error seeding sample data:', error);
   } finally {

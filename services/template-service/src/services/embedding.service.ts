@@ -14,13 +14,13 @@ export class EmbeddingService {
     private readonly embeddingRepository: Repository<PromptEmbedding>,
     @InjectRepository(PromptTemplate)
     private readonly templateRepository: Repository<PromptTemplate>,
-    private readonly configService: ConfigService<{ app: AppConfig }>,
+    private readonly configService: ConfigService<{ app: AppConfig }>
   ) {}
 
   async generateEmbedding(template: PromptTemplate): Promise<void> {
     try {
       const openaiConfig = this.configService.get('app.openai', { infer: true });
-      
+
       if (!openaiConfig) {
         this.logger.warn('OpenAI configuration not found, skipping embedding generation');
         return;
@@ -40,14 +40,18 @@ export class EmbeddingService {
       });
 
       await this.embeddingRepository.save(embedding);
-      
+
       this.logger.debug(`Generated embedding for template ${template.id}`);
     } catch (error) {
       this.logger.error(`Failed to generate embedding for template ${template.id}:`, error);
     }
   }
 
-  async findSimilarTemplates(promptText: string, limit = 10, threshold = 0.7): Promise<PromptTemplate[]> {
+  async findSimilarTemplates(
+    promptText: string,
+    limit = 10,
+    threshold = 0.7
+  ): Promise<PromptTemplate[]> {
     try {
       const queryEmbedding = this.generateMockEmbedding(promptText);
 
@@ -73,12 +77,12 @@ export class EmbeddingService {
     // This is a mock implementation. In production, you would use OpenAI's embedding API
     // or another embedding service
     const embedding = new Array(1536).fill(0);
-    
+
     // Simple hash-based mock embedding
     let hash = 0;
     for (let i = 0; i < text.length; i++) {
       const char = text.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash; // Convert to 32-bit integer
     }
 
@@ -92,14 +96,14 @@ export class EmbeddingService {
 
   async regenerateAllEmbeddings(): Promise<void> {
     this.logger.log('Starting to regenerate all embeddings');
-    
+
     const templates = await this.templateRepository.find();
     let processed = 0;
 
     for (const template of templates) {
       await this.generateEmbedding(template);
       processed++;
-      
+
       if (processed % 100 === 0) {
         this.logger.log(`Processed ${processed}/${templates.length} templates`);
       }

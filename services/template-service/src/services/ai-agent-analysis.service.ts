@@ -28,7 +28,7 @@ export class AIAgentAnalysisService {
     // In a full implementation, this would use OpenAI GPT or similar
     // For now, implementing rule-based analysis
     const analysis = await this.performRuleBasedAnalysis(userInput);
-    
+
     return analysis;
   }
 
@@ -62,12 +62,12 @@ export class AIAgentAnalysisService {
 
     // Application Scenario Analysis
     const scenarioPatterns = {
-      'concept_art': ['concept', 'concept art', 'design', 'ideation', 'exploration'],
-      'marketing_material': ['marketing', 'promotional', 'campaign', 'social media', 'poster'],
-      'book_cover': ['book cover', 'cover', 'title', 'novel', 'paperback'],
-      'game_asset': ['game asset', 'sprite', 'texture', 'ui', 'icon', 'character'],
-      'web_design': ['website', 'web', 'ui', 'interface', 'landing page'],
-      'print_media': ['print', 'brochure', 'flyer', 'business card', 'newspaper'],
+      concept_art: ['concept', 'concept art', 'design', 'ideation', 'exploration'],
+      marketing_material: ['marketing', 'promotional', 'campaign', 'social media', 'poster'],
+      book_cover: ['book cover', 'cover', 'title', 'novel', 'paperback'],
+      game_asset: ['game asset', 'sprite', 'texture', 'ui', 'icon', 'character'],
+      web_design: ['website', 'web', 'ui', 'interface', 'landing page'],
+      print_media: ['print', 'brochure', 'flyer', 'business card', 'newspaper'],
     };
 
     const detectedScenarios = this.detectPatterns(normalizedInput, scenarioPatterns);
@@ -126,11 +126,11 @@ export class AIAgentAnalysisService {
     // Technical Parameters Analysis
     const techPatterns = {
       '4k': ['4k', 'ultra hd', 'high resolution', 'detailed'],
-      'hdr': ['hdr', 'high dynamic range', 'bright', 'contrast'],
-      'oil_painting': ['oil painting', 'painted', 'brush strokes', 'traditional'],
-      'digital_art': ['digital', 'cgi', 'rendered', 'computer generated'],
-      'watercolor': ['watercolor', 'painted', 'soft', 'fluid'],
-      'sketch': ['sketch', 'drawing', 'pencil', 'line art'],
+      hdr: ['hdr', 'high dynamic range', 'bright', 'contrast'],
+      oil_painting: ['oil painting', 'painted', 'brush strokes', 'traditional'],
+      digital_art: ['digital', 'cgi', 'rendered', 'computer generated'],
+      watercolor: ['watercolor', 'painted', 'soft', 'fluid'],
+      sketch: ['sketch', 'drawing', 'pencil', 'line art'],
     };
 
     const detectedTech = this.detectPatterns(normalizedInput, techPatterns);
@@ -169,9 +169,9 @@ export class AIAgentAnalysisService {
     const modelPatterns = {
       midjourney: ['midjourney', 'mj', 'discord bot'],
       'dall-e': ['dall-e', 'dalle', 'openai'],
-      'stable_diffusion': ['stable diffusion', 'sd', 'diffusion model'],
-      'adobe_firefly': ['adobe firefly', 'firefly', 'adobe'],
-      'leonardo': ['leonardo', 'leonardo ai'],
+      stable_diffusion: ['stable diffusion', 'sd', 'diffusion model'],
+      adobe_firefly: ['adobe firefly', 'firefly', 'adobe'],
+      leonardo: ['leonardo', 'leonardo ai'],
     };
 
     const detectedModels = this.detectPatterns(normalizedInput, modelPatterns);
@@ -203,7 +203,7 @@ export class AIAgentAnalysisService {
 
   private detectPatterns(input: string, patterns: Record<string, string[]>): string[] {
     const detected: string[] = [];
-    
+
     for (const [key, keywords] of Object.entries(patterns)) {
       for (const keyword of keywords) {
         if (input.includes(keyword)) {
@@ -212,35 +212,49 @@ export class AIAgentAnalysisService {
         }
       }
     }
-    
+
     return detected;
   }
 
   // Enhanced analysis with context understanding
-  async analyzeWithContext(userInput: string, context?: {
-    previousSearches?: string[];
-    userPreferences?: TagDimensionsMetadata;
-  }): Promise<AIAnalysisResult> {
+  async analyzeWithContext(
+    userInput: string,
+    context?: {
+      previousSearches?: string[];
+      userPreferences?: TagDimensionsMetadata;
+    }
+  ): Promise<AIAnalysisResult> {
     const baseAnalysis = await this.analyzeUserRequirements(userInput);
-    
+
     if (context) {
       // Enhance with contextual information
       if (context.userPreferences) {
         this.enhanceWithUserPreferences(baseAnalysis, context.userPreferences);
       }
-      
+
       if (context.previousSearches) {
         this.enhanceWithSearchHistory(baseAnalysis, context.previousSearches);
       }
     }
-    
+
     return baseAnalysis;
   }
 
-  private enhanceWithUserPreferences(analysis: AIAnalysisResult, preferences: TagDimensionsMetadata): void {
+  private enhanceWithUserPreferences(
+    analysis: AIAnalysisResult,
+    preferences: TagDimensionsMetadata
+  ): void {
     // Boost confidence for preferred dimensions
-    const dimensions = ['industryDomain', 'applicationScenario', 'subjectContent', 'artisticStyle', 'technicalParameters', 'emotionalAtmosphere', 'generationModel'] as const;
-    
+    const dimensions = [
+      'industryDomain',
+      'applicationScenario',
+      'subjectContent',
+      'artisticStyle',
+      'technicalParameters',
+      'emotionalAtmosphere',
+      'generationModel',
+    ] as const;
+
     for (const dimension of dimensions) {
       if (preferences[dimension] && preferences[dimension]!.length > 0) {
         if (analysis.searchCriteria[dimension]) {
@@ -253,14 +267,14 @@ export class AIAgentAnalysisService {
   private enhanceWithSearchHistory(analysis: AIAnalysisResult, history: string[]): void {
     // Analyze search history for patterns
     const historyText = history.join(' ').toLowerCase();
-    
+
     // Check for recurring themes
     const recurringPatterns = this.detectPatterns(historyText, {
       gaming: ['game', 'gaming', 'character'],
       fantasy: ['fantasy', 'magical', 'dragon'],
       portrait: ['portrait', 'character', 'face'],
     });
-    
+
     if (recurringPatterns.length > 0) {
       analysis.confidence = Math.min(analysis.confidence + 0.03, 1.0);
     }

@@ -1,10 +1,10 @@
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Body, 
-  Param, 
-  Query, 
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
   Request,
   Logger,
   BadRequestException,
@@ -21,15 +21,12 @@ export class IntelligentSearchController {
 
   constructor(
     private readonly intelligentSearchService: IntelligentSearchService,
-    private readonly aiAgentAnalysisService: AIAgentAnalysisService,
+    private readonly aiAgentAnalysisService: AIAgentAnalysisService
   ) {}
 
   @Post('intelligent')
   async intelligentSearch(
-    @Body() searchRequest: {
-      criteria: SearchCriteriaDto;
-      weights?: MatchingWeightsDto;
-    },
+    @Body() searchRequest: { criteria: SearchCriteriaDto; weights?: MatchingWeightsDto }
   ): Promise<{ results: SearchResultDto[]; total: number }> {
     this.logger.debug('Intelligent search request:', searchRequest);
 
@@ -39,9 +36,7 @@ export class IntelligentSearchController {
 
   @Post('analyze')
   @Public()
-  async analyzeUserRequirements(
-    @Body() request: { userInput: string },
-  ): Promise<{
+  async analyzeUserRequirements(@Body() request: { userInput: string }): Promise<{
     searchCriteria: SearchCriteriaDto;
     confidence: number;
     reasoning: string;
@@ -54,7 +49,7 @@ export class IntelligentSearchController {
     }
 
     const analysis = await this.aiAgentAnalysisService.analyzeUserRequirements(request.userInput);
-    
+
     return {
       searchCriteria: analysis.searchCriteria,
       confidence: analysis.confidence,
@@ -66,12 +61,13 @@ export class IntelligentSearchController {
   @Post('analyze-and-search')
   @Public()
   async analyzeAndSearch(
-    @Body() request: { 
-      userInput: string; 
+    @Body()
+    request: {
+      userInput: string;
       weights?: MatchingWeightsDto;
       limit?: number;
       offset?: number;
-    },
+    }
   ): Promise<{
     analysis: {
       searchCriteria: SearchCriteriaDto;
@@ -88,7 +84,7 @@ export class IntelligentSearchController {
 
     // Step 1: Analyze user requirements
     const analysis = await this.aiAgentAnalysisService.analyzeUserRequirements(request.userInput);
-    
+
     // Step 2: Apply pagination and weights to search criteria
     if (request.limit !== undefined) {
       analysis.searchCriteria.limit = request.limit;
@@ -100,7 +96,7 @@ export class IntelligentSearchController {
     // Step 3: Perform intelligent search
     const searchResults = await this.intelligentSearchService.intelligentSearch(
       analysis.searchCriteria,
-      request.weights,
+      request.weights
     );
 
     return {
@@ -117,7 +113,7 @@ export class IntelligentSearchController {
   @Get('suggestions')
   async getSearchSuggestions(
     @Query('query') query: string,
-    @Query('category') categoryId?: string,
+    @Query('category') categoryId?: string
   ): Promise<any[]> {
     if (!query || query.trim().length < 2) {
       return [];
@@ -152,38 +148,38 @@ export class IntelligentSearchController {
       industryDomain: {
         name: 'Industry Domain',
         description: 'Target industry or field',
-        examples: ['gaming', 'marketing', 'film', 'publishing']
+        examples: ['gaming', 'marketing', 'film', 'publishing'],
       },
       applicationScenario: {
-        name: 'Application Scenario', 
+        name: 'Application Scenario',
         description: 'Intended use case',
-        examples: ['concept_art', 'marketing_material', 'book_cover', 'game_asset']
+        examples: ['concept_art', 'marketing_material', 'book_cover', 'game_asset'],
       },
       subjectContent: {
         name: 'Subject Content',
         description: 'Main subject or content type',
-        examples: ['character', 'landscape', 'cityscape', 'object']
+        examples: ['character', 'landscape', 'cityscape', 'object'],
       },
       artisticStyle: {
         name: 'Artistic Style',
         description: 'Visual style and aesthetic',
-        examples: ['realistic', 'cyberpunk', 'fantasy', 'minimalist']
+        examples: ['realistic', 'cyberpunk', 'fantasy', 'minimalist'],
       },
       technicalParameters: {
         name: 'Technical Parameters',
         description: 'Technical specifications',
-        examples: ['4k', 'hdr', 'oil_painting', 'digital_art']
+        examples: ['4k', 'hdr', 'oil_painting', 'digital_art'],
       },
       emotionalAtmosphere: {
         name: 'Emotional Atmosphere',
         description: 'Mood and feeling',
-        examples: ['dark', 'cheerful', 'dramatic', 'peaceful']
+        examples: ['dark', 'cheerful', 'dramatic', 'peaceful'],
       },
       generationModel: {
         name: 'Generation Model',
         description: 'Target AI model',
-        examples: ['midjourney', 'dall-e', 'stable_diffusion']
-      }
+        examples: ['midjourney', 'dall-e', 'stable_diffusion'],
+      },
     };
   }
 }

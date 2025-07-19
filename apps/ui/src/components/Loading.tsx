@@ -13,11 +13,7 @@ const Loading = React.forwardRef<HTMLDivElement, LoadingProps>(
 
     if (variant === 'spinner') {
       return (
-        <div
-          ref={ref}
-          className={cn('flex items-center justify-center', className)}
-          {...props}
-        >
+        <div ref={ref} className={cn('flex items-center justify-center', className)} {...props}>
           <svg
             className={cn('animate-spin', sizeClasses[size])}
             xmlns="http://www.w3.org/2000/svg"
@@ -49,7 +45,7 @@ const Loading = React.forwardRef<HTMLDivElement, LoadingProps>(
           className={cn('flex items-center justify-center space-x-1', className)}
           {...props}
         >
-          {[0, 1, 2].map((i) => (
+          {[0, 1, 2].map(i => (
             <div
               key={i}
               className={cn(
@@ -70,11 +66,7 @@ const Loading = React.forwardRef<HTMLDivElement, LoadingProps>(
     return (
       <div
         ref={ref}
-        className={cn(
-          'rounded-md bg-current animate-pulse',
-          sizeClasses[size],
-          className
-        )}
+        className={cn('rounded-md bg-current animate-pulse', sizeClasses[size], className)}
         {...props}
       />
     );

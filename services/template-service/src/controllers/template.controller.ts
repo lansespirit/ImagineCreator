@@ -1,11 +1,11 @@
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Body, 
-  Patch, 
-  Param, 
-  Delete, 
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
   Query,
   UseGuards,
   Request,
@@ -14,14 +14,14 @@ import {
   HttpCode,
 } from '@nestjs/common';
 import { TemplateService } from '../services/template.service';
-import { 
-  CreateTemplateDto, 
-  UpdateTemplateDto, 
-  TemplateSearchDto, 
+import {
+  CreateTemplateDto,
+  UpdateTemplateDto,
+  TemplateSearchDto,
   SimilarTemplatesDto,
   UpdateTagsDto,
   AddTagsDto,
-  RemoveTagsDto
+  RemoveTagsDto,
 } from '../dto/template.dto';
 import { JwtAuthGuard, Public } from '../guards/jwt-auth.guard';
 import { JwtPayload } from '../auth/jwt.strategy';
@@ -29,9 +29,7 @@ import { JwtPayload } from '../auth/jwt.strategy';
 @Controller('templates')
 @UseGuards(JwtAuthGuard)
 export class TemplateController {
-  constructor(
-    private readonly templateService: TemplateService,
-  ) {}
+  constructor(private readonly templateService: TemplateService) {}
 
   @Post()
   async create(@Body() createTemplateDto: CreateTemplateDto, @Request() req: { user: JwtPayload }) {
@@ -60,7 +58,7 @@ export class TemplateController {
   async getMyTemplates(
     @Request() req: { user: JwtPayload },
     @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
+    @Query('offset') offset?: number
   ) {
     return this.templateService.findByCreator(req.user.sub, limit, offset);
   }
@@ -81,7 +79,7 @@ export class TemplateController {
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateTemplateDto: UpdateTemplateDto,
-    @Request() req: { user: JwtPayload },
+    @Request() req: { user: JwtPayload }
   ) {
     return this.templateService.update(id, updateTemplateDto, req.user);
   }
@@ -104,7 +102,7 @@ export class TemplateController {
   async findByCreator(
     @Param('creatorId', ParseUUIDPipe) creatorId: string,
     @Query('limit') limit?: number,
-    @Query('offset') offset?: number,
+    @Query('offset') offset?: number
   ) {
     return this.templateService.findByCreator(creatorId, limit, offset);
   }
@@ -114,7 +112,7 @@ export class TemplateController {
   async updateTemplateTags(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateTagsDto: UpdateTagsDto,
-    @Request() req: { user: JwtPayload },
+    @Request() req: { user: JwtPayload }
   ) {
     return this.templateService.updateTemplateTags(id, updateTagsDto.tagsDimensions, req.user);
   }
@@ -123,18 +121,28 @@ export class TemplateController {
   async addTagsToTemplate(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() addTagsDto: AddTagsDto,
-    @Request() req: { user: JwtPayload },
+    @Request() req: { user: JwtPayload }
   ) {
-    return this.templateService.addTagsToTemplate(id, addTagsDto.dimension, addTagsDto.tags, req.user);
+    return this.templateService.addTagsToTemplate(
+      id,
+      addTagsDto.dimension,
+      addTagsDto.tags,
+      req.user
+    );
   }
 
   @Post(':id/tags/remove')
   async removeTagsFromTemplate(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() removeTagsDto: RemoveTagsDto,
-    @Request() req: { user: JwtPayload },
+    @Request() req: { user: JwtPayload }
   ) {
-    return this.templateService.removeTagsFromTemplate(id, removeTagsDto.dimension, removeTagsDto.tags, req.user);
+    return this.templateService.removeTagsFromTemplate(
+      id,
+      removeTagsDto.dimension,
+      removeTagsDto.tags,
+      req.user
+    );
   }
 
   @Get(':id/tags')

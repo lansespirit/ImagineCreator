@@ -1,6 +1,7 @@
 # Jest 30.x 测试最佳实践指南
 
 ## 版本信息
+
 - **Jest**: 30.0.4
 - **发布时间**: 2024年
 - **主要更新**: 37%性能提升、77%内存优化、新特性增强
@@ -31,12 +32,12 @@ describe('Performance Optimized Tests', () => {
   it('should run faster with Jest 30 optimizations', async () => {
     // 测试执行速度显著提升
     const startTime = performance.now();
-    
+
     const result = await performComplexOperation();
-    
+
     const endTime = performance.now();
     const duration = endTime - startTime;
-    
+
     // Jest 30 中同样的测试运行更快
     expect(duration).toBeLessThan(1000);
     expect(result).toBeDefined();
@@ -55,10 +56,10 @@ describe('Explicit Resource Management', () => {
     // Jest 30 新特性：自动清理spy
     using consoleSpy = jest.spyOn(console, 'warn');
     using errorSpy = jest.spyOn(console, 'error');
-    
+
     // 执行可能产生警告的操作
     doSomethingThatMightWarn();
-    
+
     expect(consoleSpy).toHaveBeenCalled();
     // 当块结束时，spy会自动清理，无需手动恢复
   });
@@ -66,11 +67,11 @@ describe('Explicit Resource Management', () => {
   it('should handle resource cleanup in async tests', async () => {
     using dbConnection = await createTestDatabaseConnection();
     using fileHandle = await openTestFile();
-    
+
     // 执行需要数据库和文件的测试
     await performDatabaseOperations(dbConnection);
     await writeTestData(fileHandle);
-    
+
     // 资源会在测试结束时自动清理
   });
 });
@@ -88,20 +89,24 @@ describe('Array Validation', () => {
     ];
 
     // Jest 30 新特性：验证数组中每个元素
-    expect(users).toEqual(expect.arrayOf(
-      expect.objectContaining({
-        id: expect.any(String),
-        name: expect.any(String),
-        age: expect.any(Number),
-      })
-    ));
+    expect(users).toEqual(
+      expect.arrayOf(
+        expect.objectContaining({
+          id: expect.any(String),
+          name: expect.any(String),
+          age: expect.any(Number),
+        })
+      )
+    );
 
     // 验证数组中每个元素都符合条件
-    expect(users).toEqual(expect.arrayOf(
-      expect.objectContaining({
-        age: expect.any(Number)
-      })
-    ));
+    expect(users).toEqual(
+      expect.arrayOf(
+        expect.objectContaining({
+          age: expect.any(Number),
+        })
+      )
+    );
   });
 
   it('should validate nested arrays', () => {
@@ -112,9 +117,7 @@ describe('Array Validation', () => {
     ];
 
     // 验证二维数组
-    expect(matrix).toEqual(expect.arrayOf(
-      expect.arrayOf(expect.any(Number))
-    ));
+    expect(matrix).toEqual(expect.arrayOf(expect.arrayOf(expect.any(Number))));
   });
 });
 ```
@@ -126,7 +129,8 @@ Jest 30更好地处理Promise的拒绝和捕获：
 ```javascript
 describe('Improved Promise Handling', () => {
   it('should handle promise rejection and catch correctly', async () => {
-    const mockApi = jest.fn()
+    const mockApi = jest
+      .fn()
       .mockRejectedValueOnce(new Error('Network error'))
       .mockResolvedValueOnce({ data: 'success' });
 
@@ -137,7 +141,7 @@ describe('Improved Promise Handling', () => {
     } catch (error) {
       // 第一次调用被拒绝
       expect(error.message).toBe('Network error');
-      
+
       // 第二次调用成功
       result = await mockApi();
     }
@@ -148,16 +152,15 @@ describe('Improved Promise Handling', () => {
 
   it('should wait extra event loop turn for promise handling', async () => {
     let promiseResolved = false;
-    
-    const promise = Promise.reject(new Error('Test error'))
-      .catch(() => {
-        promiseResolved = true;
-        return 'handled';
-      });
+
+    const promise = Promise.reject(new Error('Test error')).catch(() => {
+      promiseResolved = true;
+      return 'handled';
+    });
 
     // Jest 30 等待额外的事件循环周期
     await new Promise(resolve => setImmediate(resolve));
-    
+
     const result = await promise;
     expect(result).toBe('handled');
     expect(promiseResolved).toBe(true);
@@ -180,11 +183,7 @@ const config: Config = {
   transform: {
     '^.+\\.ts$': 'ts-jest',
   },
-  collectCoverageFrom: [
-    'src/**/*.ts',
-    '!src/**/*.d.ts',
-    '!src/test/**/*',
-  ],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts', '!src/test/**/*'],
   // Jest 30 原生支持 .mts 和 .cts 文件
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'mts', 'cts'],
   // 支持 import.meta
@@ -211,27 +210,20 @@ export default config;
   "testEnvironment": "node",
   "rootDir": ".",
   "roots": ["<rootDir>/src", "<rootDir>/test"],
-  
+
   // Jest 30 优化的测试匹配
-  "testMatch": [
-    "**/__tests__/**/*.(t|j)s",
-    "**/*.(test|spec).(t|j)s"
-  ],
-  "testPathIgnorePatterns": [
-    "/node_modules/",
-    "/dist/",
-    "/build/"
-  ],
-  
+  "testMatch": ["**/__tests__/**/*.(t|j)s", "**/*.(test|spec).(t|j)s"],
+  "testPathIgnorePatterns": ["/node_modules/", "/dist/", "/build/"],
+
   // 性能优化配置
   "maxWorkers": "50%",
   "testTimeout": 10000,
   "slowTestThreshold": 5,
-  
+
   // Jest 30 改进的缓存
   "cache": true,
   "cacheDirectory": "/tmp/jest_cache",
-  
+
   // 覆盖率配置
   "collectCoverage": true,
   "collectCoverageFrom": [
@@ -251,19 +243,19 @@ export default config;
       "statements": 80
     }
   },
-  
+
   // Jest 30 改进的模块解析
   "moduleNameMapper": {
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@shared/(.*)$": "<rootDir>/../shared/src/$1",
     "^@test/(.*)$": "<rootDir>/test/$1"
   },
-  
+
   // 设置和清理
   "setupFilesAfterEnv": ["<rootDir>/test/setup.ts"],
   "clearMocks": true,
   "restoreMocks": true,
-  
+
   // Jest 30 新的全局清理功能
   "globalSetup": "<rootDir>/test/global-setup.ts",
   "globalTeardown": "<rootDir>/test/global-teardown.ts"
@@ -283,15 +275,15 @@ export default config;
   "maxWorkers": 1,
   "forceExit": true,
   "detectOpenHandles": true,
-  
+
   // Jest 30 改进的内存管理
   "logHeapUsage": true,
   "exposedGC": true,
-  
+
   "moduleNameMapper": {
     "^@shared/(.*)$": "<rootDir>/../shared/src/$1"
   },
-  
+
   "setupFilesAfterEnv": ["<rootDir>/test/e2e-setup.ts"],
   "globalSetup": "<rootDir>/test/e2e-global-setup.ts",
   "globalTeardown": "<rootDir>/test/e2e-global-teardown.ts"
@@ -312,7 +304,8 @@ process.on('unhandledRejection', (reason, promise) => {
 // Jest 30 支持的自定义匹配器
 expect.extend({
   toBeValidUser(received: any) {
-    const pass = received &&
+    const pass =
+      received &&
       typeof received.id === 'string' &&
       typeof received.email === 'string' &&
       typeof received.name === 'string';
@@ -433,11 +426,12 @@ describe('UserService', () => {
       expect(mockRepository.findByEmail).toHaveBeenCalledWith(userData.email);
       expect(mockRepository.create).toHaveBeenCalledWith(userData);
       expect(mockRepository.save).toHaveBeenCalledWith(expectedUser);
-      expect(mockEmailService.sendWelcomeEmail).toHaveBeenCalledWith(expectedUser);
-      expect(mockLogger.log).toHaveBeenCalledWith(
-        'Creating new user',
-        { email: userData.email }
+      expect(mockEmailService.sendWelcomeEmail).toHaveBeenCalledWith(
+        expectedUser
       );
+      expect(mockLogger.log).toHaveBeenCalledWith('Creating new user', {
+        email: userData.email,
+      });
     });
 
     it('should throw ConflictException when user already exists', async () => {
@@ -496,7 +490,7 @@ describe('UserService', () => {
         'Failed to send welcome email',
         expect.objectContaining({
           userId: expectedUser.id,
-          error: 'Email service unavailable'
+          error: 'Email service unavailable',
         })
       );
     });
@@ -590,9 +584,7 @@ describe('UserController', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
-      providers: [
-        { provide: UserService, useValue: mockUserService },
-      ],
+      providers: [{ provide: UserService, useValue: mockUserService }],
     }).compile();
 
     controller = module.get<UserController>(UserController);
@@ -726,19 +718,23 @@ describe('User API Integration Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    
+
     // 应用全局管道和中间件
-    app.useGlobalPipes(new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }));
-    
+    app.useGlobalPipes(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      })
+    );
+
     app.setGlobalPrefix('api');
-    
+
     await app.init();
-    
-    userRepository = moduleFixture.get<Repository<User>>(getRepositoryToken(User));
+
+    userRepository = moduleFixture.get<Repository<User>>(
+      getRepositoryToken(User)
+    );
   });
 
   afterAll(async () => {
@@ -820,19 +816,37 @@ describe('User API Integration Tests', () => {
       const invalidRequests = [
         {
           description: 'missing email',
-          data: { password: 'password123', firstName: 'Test', lastName: 'User' },
+          data: {
+            password: 'password123',
+            firstName: 'Test',
+            lastName: 'User',
+          },
         },
         {
           description: 'invalid email format',
-          data: { email: 'invalid-email', password: 'password123', firstName: 'Test', lastName: 'User' },
+          data: {
+            email: 'invalid-email',
+            password: 'password123',
+            firstName: 'Test',
+            lastName: 'User',
+          },
         },
         {
           description: 'weak password',
-          data: { email: 'test@example.com', password: '123', firstName: 'Test', lastName: 'User' },
+          data: {
+            email: 'test@example.com',
+            password: '123',
+            firstName: 'Test',
+            lastName: 'User',
+          },
         },
         {
           description: 'missing first name',
-          data: { email: 'test@example.com', password: 'password123', lastName: 'User' },
+          data: {
+            email: 'test@example.com',
+            password: 'password123',
+            lastName: 'User',
+          },
         },
       ];
 
@@ -958,9 +972,7 @@ describe('User API Integration Tests', () => {
 
     it('should return 401 without token', async () => {
       // Act & Assert
-      await request(app.getHttpServer())
-        .get('/api/users/profile')
-        .expect(401);
+      await request(app.getHttpServer()).get('/api/users/profile').expect(401);
     });
 
     it('should return 401 with invalid token', async () => {
@@ -984,7 +996,7 @@ describe('User API Integration Tests', () => {
 describe('User E2E Flow', () => {
   let app: INestApplication;
   let userRepository: Repository<User>;
-  
+
   // 测试过程中创建的数据，用于清理
   const createdUserIds: string[] = [];
 
@@ -994,21 +1006,25 @@ describe('User E2E Flow', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    
+
     // 应用与生产环境相同的配置
-    app.useGlobalPipes(new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-    }));
-    
+    app.useGlobalPipes(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      })
+    );
+
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalInterceptors(new ResponseFormatInterceptor());
     app.setGlobalPrefix('api');
-    
+
     await app.init();
-    
-    userRepository = moduleFixture.get<Repository<User>>(getRepositoryToken(User));
+
+    userRepository = moduleFixture.get<Repository<User>>(
+      getRepositoryToken(User)
+    );
   });
 
   afterAll(async () => {
@@ -1035,7 +1051,7 @@ describe('User E2E Flow', () => {
 
     expect(registerResponse.body.success).toBe(true);
     expect(registerResponse.body.data.email).toBe(registerDto.email);
-    
+
     const userId = registerResponse.body.data.id;
     createdUserIds.push(userId);
 
@@ -1052,7 +1068,7 @@ describe('User E2E Flow', () => {
 
     expect(loginResponse.body.success).toBe(true);
     expect(loginResponse.body.data.user.id).toBe(userId);
-    
+
     const { accessToken, refreshToken } = loginResponse.body.data;
     expect(accessToken).toBeDefined();
     expect(refreshToken).toBeDefined();
@@ -1091,7 +1107,9 @@ describe('User E2E Flow', () => {
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200);
 
-    expect(updatedProfileResponse.body.data.firstName).toBe(updateDto.firstName);
+    expect(updatedProfileResponse.body.data.firstName).toBe(
+      updateDto.firstName
+    );
     expect(updatedProfileResponse.body.data.lastName).toBe(updateDto.lastName);
 
     // Step 6: Refresh Token
@@ -1103,7 +1121,7 @@ describe('User E2E Flow', () => {
     expect(refreshResponse.body.success).toBe(true);
     expect(refreshResponse.body.data.accessToken).toBeDefined();
     expect(refreshResponse.body.data.refreshToken).toBeDefined();
-    
+
     const newAccessToken = refreshResponse.body.data.accessToken;
 
     // Step 7: Verify New Token Works
@@ -1143,11 +1161,13 @@ describe('User E2E Flow', () => {
     });
 
     const responses = await Promise.all(userPromises);
-    
+
     // 验证所有用户都成功创建
     responses.forEach((response, index) => {
       expect(response.body.success).toBe(true);
-      expect(response.body.data.email).toBe(`concurrent-user-${index}@example.com`);
+      expect(response.body.data.email).toBe(
+        `concurrent-user-${index}@example.com`
+      );
       createdUserIds.push(response.body.data.id);
     });
 
@@ -1221,7 +1241,7 @@ export class UserFactory {
 
   static createUserData(overrides: Partial<CreateUserDto> = {}): CreateUserDto {
     this.sequenceCounter++;
-    
+
     return {
       email: `user${this.sequenceCounter}@example.com`,
       password: 'securePassword123',
@@ -1233,7 +1253,7 @@ export class UserFactory {
 
   static createUser(overrides: Partial<User> = {}): User {
     this.sequenceCounter++;
-    
+
     return {
       id: `user-${this.sequenceCounter}`,
       email: `user${this.sequenceCounter}@example.com`,
@@ -1251,7 +1271,7 @@ export class UserFactory {
 
   static createMockUser(overrides: Partial<User> = {}): jest.Mocked<User> {
     const user = this.createUser(overrides);
-    
+
     return {
       ...user,
       validatePassword: jest.fn().mockResolvedValue(true),
@@ -1303,7 +1323,7 @@ export class TestDatabaseUtils {
     if (!this.dataSource) return;
 
     const entities = this.dataSource.entityMetadatas;
-    
+
     // 按依赖关系倒序删除
     for (const entity of entities.reverse()) {
       const repository = this.dataSource.getRepository(entity.name);
@@ -1423,7 +1443,7 @@ export class TestAssertions {
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('statusCode', 400);
     expect(response.body).toHaveProperty('message');
-    
+
     if (field) {
       expect(response.body.message).toContain(field);
     }
@@ -1460,7 +1480,7 @@ describe('UserService Performance Tests', () => {
 
   beforeEach(async () => {
     mockRepository = ServiceMocks.createMockRepository<User>();
-    
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
@@ -1475,15 +1495,17 @@ describe('UserService Performance Tests', () => {
     // Arrange
     const userCount = 1000;
     const users = UserFactory.createUserList(userCount);
-    
+
     mockRepository.findByEmail.mockResolvedValue(null);
-    mockRepository.create.mockImplementation((data) => ({ ...data, id: 'test-id' }) as User);
-    mockRepository.save.mockImplementation((user) => Promise.resolve(user));
+    mockRepository.create.mockImplementation(
+      data => ({ ...data, id: 'test-id' }) as User
+    );
+    mockRepository.save.mockImplementation(user => Promise.resolve(user));
 
     // Act
     const startTime = performance.now();
-    
-    const promises = users.map(user => 
+
+    const promises = users.map(user =>
       service.createUser({
         email: user.email,
         password: 'password123',
@@ -1491,9 +1513,9 @@ describe('UserService Performance Tests', () => {
         lastName: user.lastName,
       })
     );
-    
+
     await Promise.all(promises);
-    
+
     const endTime = performance.now();
     const duration = endTime - startTime;
 
@@ -1501,7 +1523,9 @@ describe('UserService Performance Tests', () => {
     expect(duration).toBeLessThan(5000); // Should complete within 5 seconds
     expect(mockRepository.save).toHaveBeenCalledTimes(userCount);
 
-    console.log(`Bulk user creation (${userCount} users): ${duration.toFixed(2)}ms`);
+    console.log(
+      `Bulk user creation (${userCount} users): ${duration.toFixed(2)}ms`
+    );
   });
 
   it('should maintain performance under memory pressure', async () => {
@@ -1517,14 +1541,14 @@ describe('UserService Performance Tests', () => {
 
     // Measure performance under memory pressure
     const startTime = performance.now();
-    
+
     await service.createUser(UserFactory.createUserData());
-    
+
     const endTime = performance.now();
     const duration = endTime - startTime;
 
     expect(duration).toBeLessThan(100); // Should still be fast under memory pressure
-    
+
     // Clean up
     largeArrays.length = 0;
   });
@@ -1554,7 +1578,7 @@ describe('API Load Tests', () => {
   it('should handle concurrent requests efficiently', async () => {
     const concurrentRequests = 50;
     const requestsPerBatch = 10;
-    
+
     // Create test user first
     const testUser = {
       email: 'load-test@example.com',
@@ -1583,8 +1607,13 @@ describe('API Load Tests', () => {
 
     for (let batch = 0; batch < batches; batch++) {
       const batchPromises = [];
-      
-      for (let i = 0; i < requestsPerBatch && (batch * requestsPerBatch + i) < concurrentRequests; i++) {
+
+      for (
+        let i = 0;
+        i < requestsPerBatch &&
+        batch * requestsPerBatch + i < concurrentRequests;
+        i++
+      ) {
         batchPromises.push(
           request(app.getHttpServer())
             .get('/api/users/profile')
@@ -1602,9 +1631,12 @@ describe('API Load Tests', () => {
       expect(response.body.success).toBe(true);
     });
 
-    console.log(`Successfully handled ${concurrentRequests} concurrent requests`);
+    console.log(
+      `Successfully handled ${concurrentRequests} concurrent requests`
+    );
   }, 30000); // 30 second timeout for load test
 });
 ```
 
-这份Jest 30.x最佳实践指南涵盖了新特性、配置优化、各层级测试实践和性能测试，为项目提供全面的测试解决方案。
+这份Jest
+30.x最佳实践指南涵盖了新特性、配置优化、各层级测试实践和性能测试，为项目提供全面的测试解决方案。

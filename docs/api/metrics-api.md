@@ -2,7 +2,10 @@
 
 ## Overview
 
-The Metrics API provides comprehensive tracking and analytics capabilities for the ImagineCreator platform. It allows users to record, query, aggregate, and export various types of metrics including usage, performance, user activity, and system metrics.
+The Metrics API provides comprehensive tracking and analytics capabilities for
+the ImagineCreator platform. It allows users to record, query, aggregate, and
+export various types of metrics including usage, performance, user activity, and
+system metrics.
 
 ## Base URL
 
@@ -39,10 +42,10 @@ Record a usage metric for the authenticated user.
 
 ```json
 {
-  "category": "string",     // Required: Category of the usage metric
-  "action": "string",       // Required: Action performed
-  "value": "number",        // Required: Numeric value (positive)
-  "metadata": "object"      // Optional: Additional metadata
+  "category": "string", // Required: Category of the usage metric
+  "action": "string", // Required: Action performed
+  "value": "number", // Required: Numeric value (positive)
+  "metadata": "object" // Optional: Additional metadata
 }
 ```
 
@@ -87,12 +90,12 @@ Record a performance metric for the authenticated user.
 
 ```json
 {
-  "category": "string",     // Required: Category of the performance metric
-  "operation": "string",    // Required: Operation being measured
-  "duration": "number",     // Required: Duration in milliseconds (positive)
-  "status": "string",       // Required: Status of the operation
-  "endpoint": "string",     // Optional: API endpoint
-  "metadata": "object"      // Optional: Additional metadata
+  "category": "string", // Required: Category of the performance metric
+  "operation": "string", // Required: Operation being measured
+  "duration": "number", // Required: Duration in milliseconds (positive)
+  "status": "string", // Required: Status of the operation
+  "endpoint": "string", // Optional: API endpoint
+  "metadata": "object" // Optional: Additional metadata
 }
 ```
 
@@ -132,13 +135,13 @@ Record a user activity metric for the authenticated user.
 
 ```json
 {
-  "category": "string",     // Required: Category of the activity metric
-  "activity": "string",     // Required: Activity performed
-  "duration": "number",     // Optional: Duration in seconds
-  "sessionId": "string",    // Optional: Session identifier
-  "userAgent": "string",    // Optional: User agent string
-  "ipAddress": "string",    // Optional: IP address
-  "metadata": "object"      // Optional: Additional metadata
+  "category": "string", // Required: Category of the activity metric
+  "activity": "string", // Required: Activity performed
+  "duration": "number", // Optional: Duration in seconds
+  "sessionId": "string", // Optional: Session identifier
+  "userAgent": "string", // Optional: User agent string
+  "ipAddress": "string", // Optional: IP address
+  "metadata": "object" // Optional: Additional metadata
 }
 ```
 
@@ -179,12 +182,12 @@ Record a system metric (admin only).
 
 ```json
 {
-  "category": "string",     // Required: Category of the system metric
-  "component": "string",    // Required: System component being measured
-  "value": "number",        // Required: Numeric value (positive)
-  "unit": "string",         // Optional: Unit of measurement
-  "threshold": "number",    // Optional: Threshold value for alerts
-  "metadata": "object"      // Optional: Additional metadata
+  "category": "string", // Required: Category of the system metric
+  "component": "string", // Required: System component being measured
+  "value": "number", // Required: Numeric value (positive)
+  "unit": "string", // Optional: Unit of measurement
+  "threshold": "number", // Optional: Threshold value for alerts
+  "metadata": "object" // Optional: Additional metadata
 }
 ```
 
@@ -229,16 +232,16 @@ Query metrics with filtering and pagination.
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `startDate` | string (ISO 8601) | Yes | Start date for the query |
-| `endDate` | string (ISO 8601) | Yes | End date for the query |
-| `types` | string (comma-separated) | No | Metric types to filter by |
-| `categories` | string (comma-separated) | No | Categories to filter by |
-| `actions` | string (comma-separated) | No | Actions to filter by |
-| `limit` | number | No | Maximum number of results (max 1000) |
-| `offset` | number | No | Number of results to skip |
-| `orderBy` | string | No | Order by timestamp (`ASC` or `DESC`, default: `DESC`) |
+| Parameter    | Type                     | Required | Description                                           |
+| ------------ | ------------------------ | -------- | ----------------------------------------------------- |
+| `startDate`  | string (ISO 8601)        | Yes      | Start date for the query                              |
+| `endDate`    | string (ISO 8601)        | Yes      | End date for the query                                |
+| `types`      | string (comma-separated) | No       | Metric types to filter by                             |
+| `categories` | string (comma-separated) | No       | Categories to filter by                               |
+| `actions`    | string (comma-separated) | No       | Actions to filter by                                  |
+| `limit`      | number                   | No       | Maximum number of results (max 1000)                  |
+| `offset`     | number                   | No       | Number of results to skip                             |
+| `orderBy`    | string                   | No       | Order by timestamp (`ASC` or `DESC`, default: `DESC`) |
 
 #### Example Request
 
@@ -275,14 +278,14 @@ Get aggregated metrics for a specific period.
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `period` | string | Yes | Aggregation period (`HOUR`, `DAY`, `WEEK`, `MONTH`) |
-| `startDate` | string (ISO 8601) | Yes | Start date for aggregation |
-| `endDate` | string (ISO 8601) | Yes | End date for aggregation |
-| `types` | string (comma-separated) | No | Metric types to filter by |
-| `categories` | string (comma-separated) | No | Categories to filter by |
-| `actions` | string (comma-separated) | No | Actions to filter by |
+| Parameter    | Type                     | Required | Description                                         |
+| ------------ | ------------------------ | -------- | --------------------------------------------------- |
+| `period`     | string                   | Yes      | Aggregation period (`HOUR`, `DAY`, `WEEK`, `MONTH`) |
+| `startDate`  | string (ISO 8601)        | Yes      | Start date for aggregation                          |
+| `endDate`    | string (ISO 8601)        | Yes      | End date for aggregation                            |
+| `types`      | string (comma-separated) | No       | Metric types to filter by                           |
+| `categories` | string (comma-separated) | No       | Categories to filter by                             |
+| `actions`    | string (comma-separated) | No       | Actions to filter by                                |
 
 #### Example Request
 
@@ -319,10 +322,10 @@ Get a summary of metrics for the authenticated user.
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `startDate` | string (ISO 8601) | Yes | Start date for the summary |
-| `endDate` | string (ISO 8601) | Yes | End date for the summary |
+| Parameter   | Type              | Required | Description                |
+| ----------- | ----------------- | -------- | -------------------------- |
+| `startDate` | string (ISO 8601) | Yes      | Start date for the summary |
+| `endDate`   | string (ISO 8601) | Yes      | End date for the summary   |
 
 #### Example Request
 
@@ -369,14 +372,14 @@ Export metrics in various formats.
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `format` | string | No | Export format (`json`, `csv`, `xlsx`, default: `json`) |
-| `startDate` | string (ISO 8601) | Yes | Start date for export |
-| `endDate` | string (ISO 8601) | Yes | End date for export |
-| `types` | string (comma-separated) | No | Metric types to include |
-| `categories` | string (comma-separated) | No | Categories to include |
-| `filename` | string | No | Custom filename for the export |
+| Parameter    | Type                     | Required | Description                                            |
+| ------------ | ------------------------ | -------- | ------------------------------------------------------ |
+| `format`     | string                   | No       | Export format (`json`, `csv`, `xlsx`, default: `json`) |
+| `startDate`  | string (ISO 8601)        | Yes      | Start date for export                                  |
+| `endDate`    | string (ISO 8601)        | Yes      | End date for export                                    |
+| `types`      | string (comma-separated) | No       | Metric types to include                                |
+| `categories` | string (comma-separated) | No       | Categories to include                                  |
+| `filename`   | string                   | No       | Custom filename for the export                         |
 
 #### Example Request
 
@@ -405,11 +408,11 @@ Get system-wide metrics (admin only).
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `startDate` | string (ISO 8601) | Yes | Start date for the query |
-| `endDate` | string (ISO 8601) | Yes | End date for the query |
-| `period` | string | No | Aggregation period (default: `DAY`) |
+| Parameter   | Type              | Required | Description                         |
+| ----------- | ----------------- | -------- | ----------------------------------- |
+| `startDate` | string (ISO 8601) | Yes      | Start date for the query            |
+| `endDate`   | string (ISO 8601) | Yes      | End date for the query              |
+| `period`    | string            | No       | Aggregation period (default: `DAY`) |
 
 #### Response
 
@@ -440,9 +443,9 @@ Clean up old metrics data (admin only).
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `retentionDays` | number | No | Number of days to retain (default: 365) |
+| Parameter       | Type   | Required | Description                             |
+| --------------- | ------ | -------- | --------------------------------------- |
+| `retentionDays` | number | No       | Number of days to retain (default: 365) |
 
 #### Response
 
@@ -470,8 +473,8 @@ Include the JWT token in the auth payload:
 ```javascript
 const socket = io('/metrics', {
   auth: {
-    token: 'your-jwt-token'
-  }
+    token: 'your-jwt-token',
+  },
 });
 ```
 
@@ -479,32 +482,28 @@ const socket = io('/metrics', {
 
 ##### Client to Server
 
-**subscribe_metrics**
-Subscribe to specific metric types and categories.
+**subscribe_metrics** Subscribe to specific metric types and categories.
 
 ```javascript
 socket.emit('subscribe_metrics', {
   types: ['USAGE', 'PERFORMANCE'],
-  categories: ['image_generation', 'api_response']
+  categories: ['image_generation', 'api_response'],
 });
 ```
 
-**unsubscribe_metrics**
-Unsubscribe from all metrics.
+**unsubscribe_metrics** Unsubscribe from all metrics.
 
 ```javascript
 socket.emit('unsubscribe_metrics');
 ```
 
-**get_live_stats**
-Request current live statistics.
+**get_live_stats** Request current live statistics.
 
 ```javascript
 socket.emit('get_live_stats');
 ```
 
-**ping**
-Send a ping to check connection.
+**ping** Send a ping to check connection.
 
 ```javascript
 socket.emit('ping');
@@ -512,76 +511,69 @@ socket.emit('ping');
 
 ##### Server to Client
 
-**connected**
-Acknowledgment of successful connection.
+**connected** Acknowledgment of successful connection.
 
 ```javascript
-socket.on('connected', (data) => {
+socket.on('connected', data => {
   console.log(data.message); // "Successfully connected to metrics updates"
-  console.log(data.userId);  // "user-123"
+  console.log(data.userId); // "user-123"
 });
 ```
 
-**metric_update**
-Real-time metric update for user metrics.
+**metric_update** Real-time metric update for user metrics.
 
 ```javascript
-socket.on('metric_update', (data) => {
-  console.log(data.type);      // "USAGE"
-  console.log(data.category);  // "image_generation"
-  console.log(data.action);    // "generate_image"
-  console.log(data.value);     // 1
+socket.on('metric_update', data => {
+  console.log(data.type); // "USAGE"
+  console.log(data.category); // "image_generation"
+  console.log(data.action); // "generate_image"
+  console.log(data.value); // 1
   console.log(data.timestamp); // "2024-01-15T10:30:00Z"
 });
 ```
 
-**system_metric_update**
-Real-time system metric update.
+**system_metric_update** Real-time system metric update.
 
 ```javascript
-socket.on('system_metric_update', (data) => {
-  console.log(data.type);      // "SYSTEM"
-  console.log(data.category);  // "system_performance"
-  console.log(data.action);    // "cpu_usage"
-  console.log(data.value);     // 75.5
+socket.on('system_metric_update', data => {
+  console.log(data.type); // "SYSTEM"
+  console.log(data.category); // "system_performance"
+  console.log(data.action); // "cpu_usage"
+  console.log(data.value); // 75.5
 });
 ```
 
-**live_stats**
-Live statistics for the user.
+**live_stats** Live statistics for the user.
 
 ```javascript
-socket.on('live_stats', (data) => {
-  console.log(data.userId);    // "user-123"
-  console.log(data.stats);     // { totalMetrics: 100, recentActivity: 5, ... }
+socket.on('live_stats', data => {
+  console.log(data.userId); // "user-123"
+  console.log(data.stats); // { totalMetrics: 100, recentActivity: 5, ... }
 });
 ```
 
-**subscription_updated**
-Confirmation of subscription changes.
+**subscription_updated** Confirmation of subscription changes.
 
 ```javascript
-socket.on('subscription_updated', (data) => {
-  console.log(data.types);      // ["USAGE", "PERFORMANCE"]
+socket.on('subscription_updated', data => {
+  console.log(data.types); // ["USAGE", "PERFORMANCE"]
   console.log(data.categories); // ["image_generation"]
 });
 ```
 
-**pong**
-Response to ping.
+**pong** Response to ping.
 
 ```javascript
-socket.on('pong', (data) => {
+socket.on('pong', data => {
   console.log(data.timestamp); // "2024-01-15T10:30:00Z"
-  console.log(data.clientId);  // "socket-123"
+  console.log(data.clientId); // "socket-123"
 });
 ```
 
-**error**
-Error message.
+**error** Error message.
 
 ```javascript
-socket.on('error', (data) => {
+socket.on('error', data => {
   console.log(data.message); // Error description
 });
 ```
@@ -688,7 +680,7 @@ class MetricsClient {
     metadata?: any;
   }) {
     await axios.post(`${this.baseURL}/usage`, metric, {
-      headers: { Authorization: `Bearer ${this.token}` }
+      headers: { Authorization: `Bearer ${this.token}` },
     });
   }
 
@@ -709,7 +701,7 @@ class MetricsClient {
     });
 
     const response = await axios.get(`${this.baseURL}/query?${params}`, {
-      headers: { Authorization: `Bearer ${this.token}` }
+      headers: { Authorization: `Bearer ${this.token}` },
     });
 
     return response.data;
@@ -718,7 +710,7 @@ class MetricsClient {
   // Connect to real-time updates
   connectRealTime() {
     this.socket = io('/metrics', {
-      auth: { token: this.token }
+      auth: { token: this.token },
     });
 
     this.socket.on('metric_update', (data: any) => {
@@ -729,11 +721,14 @@ class MetricsClient {
   }
 
   // Export metrics
-  async exportMetrics(format: 'json' | 'csv' | 'xlsx', options: {
-    startDate: Date;
-    endDate: Date;
-    types?: string[];
-  }) {
+  async exportMetrics(
+    format: 'json' | 'csv' | 'xlsx',
+    options: {
+      startDate: Date;
+      endDate: Date;
+      types?: string[];
+    }
+  ) {
     const params = new URLSearchParams({
       format,
       startDate: options.startDate.toISOString(),
@@ -743,7 +738,7 @@ class MetricsClient {
 
     const response = await axios.get(`${this.baseURL}/export?${params}`, {
       headers: { Authorization: `Bearer ${this.token}` },
-      responseType: 'blob'
+      responseType: 'blob',
     });
 
     // Handle file download
@@ -759,6 +754,7 @@ class MetricsClient {
 ### cURL Examples
 
 **Record a usage metric:**
+
 ```bash
 curl -X POST http://localhost:8091/api/metrics/usage \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
@@ -772,12 +768,14 @@ curl -X POST http://localhost:8091/api/metrics/usage \
 ```
 
 **Query metrics:**
+
 ```bash
 curl "http://localhost:8091/api/metrics/query?startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z&types=USAGE&limit=10" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
 **Export metrics as CSV:**
+
 ```bash
 curl "http://localhost:8091/api/metrics/export?format=csv&startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
@@ -788,18 +786,26 @@ curl "http://localhost:8091/api/metrics/export?format=csv&startDate=2024-01-01T0
 
 ## Best Practices
 
-1. **Batch metric recording**: For high-frequency metrics, consider batching requests to reduce API calls.
+1. **Batch metric recording**: For high-frequency metrics, consider batching
+   requests to reduce API calls.
 
-2. **Use appropriate aggregation periods**: Choose the right aggregation period for your use case to balance detail and performance.
+2. **Use appropriate aggregation periods**: Choose the right aggregation period
+   for your use case to balance detail and performance.
 
-3. **Implement client-side caching**: Cache metrics data on the client side to reduce API calls for dashboard views.
+3. **Implement client-side caching**: Cache metrics data on the client side to
+   reduce API calls for dashboard views.
 
-4. **Monitor rate limits**: Implement exponential backoff when rate limits are hit.
+4. **Monitor rate limits**: Implement exponential backoff when rate limits are
+   hit.
 
-5. **Use WebSocket for real-time updates**: For dashboards requiring real-time data, use the WebSocket API instead of polling.
+5. **Use WebSocket for real-time updates**: For dashboards requiring real-time
+   data, use the WebSocket API instead of polling.
 
-6. **Include meaningful metadata**: Add relevant metadata to metrics for better analysis and debugging.
+6. **Include meaningful metadata**: Add relevant metadata to metrics for better
+   analysis and debugging.
 
-7. **Regular data cleanup**: Use the cleanup endpoint regularly to maintain database performance.
+7. **Regular data cleanup**: Use the cleanup endpoint regularly to maintain
+   database performance.
 
-8. **Export large datasets**: For large date ranges, use the export functionality instead of query endpoints.
+8. **Export large datasets**: For large date ranges, use the export
+   functionality instead of query endpoints.
