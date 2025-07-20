@@ -1,8 +1,10 @@
-# 端口配置汇总
+# Port Configuration Summary
 
-## 服务端口分配
+> Note: This document exists in Chinese. For English version, please refer to the main CLAUDE.md and other English documentation.
 
-为了避免与其他项目的端口冲突，ImagineCreator 项目采用了 "+10" 的端口偏移策略。
+## Service Port Allocation
+
+To avoid port conflicts with other projects, the ImagineCreator project adopts a "+10" port offset strategy.
 
 ### 基础服务端口
 
@@ -10,9 +12,8 @@
 | ------------- | ------ | ------ | ------------------- |
 | PostgreSQL    | 5432   | 5442   | 主数据库 + pgvector |
 | Redis         | 6379   | 6389   | 缓存服务            |
-| Zookeeper     | 2181   | 2191   | Kafka 依赖          |
 | Kafka         | 9092   | 9102   | 消息队列            |
-| Kafka UI      | 8081   | 8091   | Kafka 管理界面      |
+| Kafka UI      | 8080   | 8096   | Kafka 管理界面      |
 | MinIO API     | 9000   | 9010   | 对象存储 API        |
 | MinIO Console | 9001   | 9011   | MinIO 管理界面      |
 
@@ -20,22 +21,23 @@
 
 | 服务               | 原端口 | 新端口 | 说明                  |
 | ------------------ | ------ | ------ | --------------------- |
-| Frontend           | 3000   | 3010   | Next.js 前端应用      |
+| Frontend Web       | 3000   | 3010   | Next.js 前端应用      |
+| Admin Dashboard    | 3001   | 3011   | Next.js 管理后台      |
 | API Gateway        | 8080   | 8090   | API 网关              |
-| User Service       | 8081   | 8091   | 用户服务（预留）      |
-| AI Agent Service   | 8082   | 8092   | AI Agent 服务（预留） |
-| Template Service   | 8083   | 8093   | 模板服务（预留）      |
-| Generation Service | 8084   | 8094   | 图像生成服务（预留）  |
+| User Service       | 8081   | 8091   | 用户管理服务          |
+| AI Agent Service   | 8082   | 8092   | AI Agent 服务         |
+| Template Service   | 8083   | 8093   | 模板管理服务          |
+| Generation Service | 8084   | 8094   | 图像生成服务          |
+| Analytics Service  | 8085   | 8095   | 分析统计服务          |
 | Prometheus         | 9090   | 9100   | 监控指标              |
-| Grafana            | 3001   | 3011   | 监控面板              |
 
 ## 环境变量
 
 ### 数据库连接
 
 ```bash
-DATABASE_URL=postgresql://imagine_user:imagine_pass@localhost:5442/imagine_creator
-REDIS_URL=redis://localhost:6389
+DATABASE_URL=postgresql://imagine_user:secure_password@localhost:5442/imagine_db
+REDIS_URL=redis://:secure_redis_password@localhost:6389
 ```
 
 ### 消息队列
@@ -56,10 +58,10 @@ API_URL=http://localhost:8090  # API 网关
 ### 开发环境访问地址
 
 - **前端应用**: http://localhost:3010
+- **管理后台**: http://localhost:3011
 - **API 网关**: http://localhost:8090
-- **Kafka 管理**: http://localhost:8091
+- **Kafka 管理**: http://localhost:8096
 - **MinIO 管理**: http://localhost:9011
-- **监控面板**: http://localhost:3011
 
 ### Docker 容器内部通信
 
@@ -81,9 +83,10 @@ API_URL=http://localhost:8090  # API 网关
 
 ### 管理端口（限制访问）
 
-- 8091: Kafka UI
+- 3011: 管理后台
+- 8096: Kafka UI
 - 9011: MinIO 管理界面
-- 3011: Grafana 监控
+- 9100: Prometheus 监控
 
 ### 内部端口（禁止外部访问）
 
@@ -97,7 +100,7 @@ API_URL=http://localhost:8090  # API 网关
 
 ```bash
 # 检查端口占用
-netstat -tlnp | grep -E "(3010|5442|6389|8090|8091|9011|9102)"
+netstat -tlnp | grep -E "(3010|3011|5442|6389|8090|8091|8092|8093|8094|8095|8096|9011|9100|9102)"
 
 # 或使用 lsof
 lsof -i :3010

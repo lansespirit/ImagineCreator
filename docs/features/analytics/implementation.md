@@ -1,10 +1,10 @@
-# Metrics System Implementation Guide
+# Analytics System Implementation Guide
 
 ## Overview
 
 This guide provides comprehensive instructions for implementing and using the
-metrics tracking system in the ImagineCreator platform. The system provides
-end-to-end metrics collection, real-time updates, dashboard visualization, and
+analytics tracking system in the ImagineCreator platform. The system provides
+end-to-end analytics collection, real-time updates, dashboard visualization, and
 data export capabilities.
 
 ## Architecture Overview
@@ -14,8 +14,8 @@ data export capabilities.
 │   Frontend      │    │   Backend       │    │   Database      │
 │                 │    │                 │    │                 │
 │ ┌─────────────┐ │    │ ┌─────────────┐ │    │ ┌─────────────┐ │
-│ │ Dashboard   │ │◄──►│ │ Metrics API │ │◄──►│ │ PostgreSQL  │ │
-│ │ Components  │ │    │ │ Service     │ │    │ │ Metrics DB  │ │
+│ │ Dashboard   │ │◄──►│ │ Analytics   │ │◄──►│ │ PostgreSQL  │ │
+│ │ Components  │ │    │ │ API Service │ │    │ │ Analytics   │ │
 │ └─────────────┘ │    │ └─────────────┘ │    │ └─────────────┘ │
 │                 │    │                 │    │                 │
 │ ┌─────────────┐ │    │ ┌─────────────┐ │    │ ┌─────────────┐ │
@@ -75,7 +75,7 @@ FRONTEND_URL=http://localhost:3010
 npm run start:dev
 ```
 
-The metrics service will be available at `http://localhost:8091/metrics`
+The analytics service will be available at `http://localhost:8095/analytics`
 
 ### Frontend Setup
 
@@ -95,7 +95,7 @@ Required packages:
 2. **Environment Variables**
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8091
+NEXT_PUBLIC_API_URL=http://localhost:8095
 ```
 
 3. **Start the Frontend**
@@ -851,7 +851,7 @@ npm install -g artillery
 # Create load test config
 # artillery.yml
 config:
-  target: 'http://localhost:8091'
+  target: 'http://localhost:8095'
   phases:
     - duration: 60
       arrivalRate: 10
@@ -901,7 +901,7 @@ export class MetricsHealthController {
   }
 
   private async checkMetricsService() {
-    // Custom health check for metrics service
+    // Custom health check for analytics service
     return { metrics: { status: 'up' } };
   }
 }

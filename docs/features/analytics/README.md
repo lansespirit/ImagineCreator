@@ -299,7 +299,7 @@ Auto-scaling should trigger soon, but we may need to optimize our container allo
 
 ## 📚 Documentation References
 
-- [Metrics API Documentation](../api/metrics-api.md)
+- [Analytics API Documentation](../../api/analytics-api.md)
 - [Implementation Guide](../metrics-implementation-guide.md)
 - [Test Best Practices](../best-practices/test-best-practices.md)
 - [Development Setup Guide](../guides/DEVELOPMENT_ENV_Guide.md)

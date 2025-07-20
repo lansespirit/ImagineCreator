@@ -16,6 +16,8 @@ ImagineCreator 是一个基于 **Nx monorepo**
 
 ### 技术栈选择
 
+> 注：本文档为中文版本，英文版本请参考相应的英文文档
+
 #### 前端技术栈
 
 - **框架**: Next.js 15.4 (React 19)
@@ -31,7 +33,7 @@ ImagineCreator 是一个基于 **Nx monorepo**
 - **语言**: TypeScript 5.8.3 (严格模式)
 - **数据库**: PostgreSQL 17 + pgvector 0.8
 - **缓存**: Redis 8
-- **消息队列**: Apache Kafka 4.0 (KRaft mode)
+- **消息队列**: Apache Kafka 4.0.0 (KRaft mode, latest stable)
 - **ORM**: TypeORM 0.3.25
 - **构建工具**: Nx + Webpack (与前端统一)
 
@@ -41,6 +43,7 @@ ImagineCreator 是一个基于 **Nx monorepo**
 - **对象存储**: MinIO (S3兼容)
 - **监控**: Prometheus + Grafana
 - **API网关**: 自研 NestJS 微服务
+- **分析服务**: 独立的 Analytics Service (端口 8095)
 
 ## 系统架构
 

@@ -1,16 +1,16 @@
-# Metrics API Documentation
+# Analytics API Documentation
 
 ## Overview
 
-The Metrics API provides comprehensive tracking and analytics capabilities for
+The Analytics API provides comprehensive tracking and analytics capabilities for
 the ImagineCreator platform. It allows users to record, query, aggregate, and
-export various types of metrics including usage, performance, user activity, and
-system metrics.
+export various types of analytics including usage, performance, user activity, and
+system analytics.
 
 ## Base URL
 
 ```
-http://localhost:8091/api/metrics
+http://localhost:8095/api/metrics
 ```
 
 ## Authentication
@@ -664,7 +664,7 @@ import axios from 'axios';
 import { io } from 'socket.io-client';
 
 class MetricsClient {
-  private baseURL = 'http://localhost:8091/api/metrics';
+  private baseURL = 'http://localhost:8095/api/metrics';
   private token: string;
   private socket: any;
 
@@ -756,7 +756,7 @@ class MetricsClient {
 **Record a usage metric:**
 
 ```bash
-curl -X POST http://localhost:8091/api/metrics/usage \
+curl -X POST http://localhost:8095/api/metrics/usage \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -770,14 +770,14 @@ curl -X POST http://localhost:8091/api/metrics/usage \
 **Query metrics:**
 
 ```bash
-curl "http://localhost:8091/api/metrics/query?startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z&types=USAGE&limit=10" \
+curl "http://localhost:8095/api/metrics/query?startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z&types=USAGE&limit=10" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
 **Export metrics as CSV:**
 
 ```bash
-curl "http://localhost:8091/api/metrics/export?format=csv&startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z" \
+curl "http://localhost:8095/api/metrics/export?format=csv&startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -o metrics-export.csv
 ```

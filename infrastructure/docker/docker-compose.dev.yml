@@ -6,9 +6,9 @@ services:
     image: pgvector/pgvector:pg17
     container_name: imagine-postgres
     environment:
-      POSTGRES_DB: imagine_creator
+      POSTGRES_DB: imagine_db
       POSTGRES_USER: imagine_user
-      POSTGRES_PASSWORD: imagine_pass
+      POSTGRES_PASSWORD: secure_password
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
       - '5442:5432'
@@ -17,7 +17,7 @@ services:
       - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
     restart: unless-stopped
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U imagine_user -d imagine_creator']
+      test: ['CMD-SHELL', 'pg_isready -U imagine_user -d imagine_db']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -26,14 +26,14 @@ services:
   redis:
     image: redis:8-alpine
     container_name: imagine-redis
-    command: redis-server --appendonly yes --requirepass redis_pass
+    command: redis-server --appendonly yes --requirepass secure_redis_password
     ports:
       - '6389:6379'
     volumes:
       - redis_data:/data
     restart: unless-stopped
     healthcheck:
-      test: ['CMD', 'redis-cli', '-a', 'redis_pass', 'ping']
+      test: ['CMD', 'redis-cli', '-a', 'secure_redis_password', 'ping']
       interval: 5s
       timeout: 3s
       retries: 5
@@ -78,7 +78,7 @@ services:
     depends_on:
       - kafka
     ports:
-      - '8091:8080'
+      - '8096:8080'
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
@@ -94,8 +94,8 @@ services:
       - '9010:9000'
       - '9011:9001'
     environment:
-      MINIO_ROOT_USER: minio_user
-      MINIO_ROOT_PASSWORD: minio_pass
+      MINIO_ROOT_USER: minio_admin
+      MINIO_ROOT_PASSWORD: secure_minio_password
     volumes:
       - minio_data:/data
     restart: unless-stopped
