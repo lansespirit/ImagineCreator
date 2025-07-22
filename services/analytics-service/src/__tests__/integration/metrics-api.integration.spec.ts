@@ -21,10 +21,10 @@ describe('Metrics API Integration Tests', () => {
     const mockConfigService = {
       getDatabaseConfig: () => ({
         host: 'localhost',
-        port: 5432,
-        username: 'test',
-        password: 'test',
-        database: ':memory:',
+        port: 5442,
+        username: 'imagine_user',
+        password: 'secure_password',
+        database: 'imagine_creator_test',
       }),
       getJwtConfig: () => ({
         secret: 'test-secret',
@@ -41,8 +41,12 @@ describe('Metrics API Integration Tests', () => {
             isGlobal: true,
           }),
           TypeOrmModule.forRoot({
-            type: 'sqlite',
-            database: ':memory:',
+            type: 'postgres',
+            host: 'localhost',
+            port: 5442,
+            username: 'imagine_user',
+            password: 'secure_password',
+            database: 'imagine_creator_test',
             entities: [UserMetric],
             synchronize: true,
             dropSchema: true,

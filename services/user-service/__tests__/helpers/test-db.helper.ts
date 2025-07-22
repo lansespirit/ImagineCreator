@@ -54,7 +54,7 @@ export class TestDatabaseHelper {
       port: parseInt(process.env['DB_PORT'] || '5442', 10),
       username: process.env['DB_USERNAME'] || 'imagine_user',
       password: process.env['DB_PASSWORD'] || 'imagine_pass',
-      database: process.env['DB_NAME'] || 'test_db',
+      database: process.env['DB_NAME'] || 'imagine_creator_test',
       entities: [
         User,
         Category,

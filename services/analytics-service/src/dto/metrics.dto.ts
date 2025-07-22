@@ -247,24 +247,24 @@ export class MetricsData {
 
 export class MetricsStatistics {
   @ApiProperty({ description: 'Number of metrics' })
-  count: number;
+  count!: number;
 
   @ApiProperty({ description: 'Average value' })
-  average: number;
+  average!: number;
 
   @ApiProperty({ description: 'Total sum of values' })
-  total: number;
+  total!: number;
 
   @ApiProperty({ description: 'Minimum value' })
-  minimum: number;
+  minimum!: number;
 
   @ApiProperty({ description: 'Maximum value' })
-  maximum: number;
+  maximum!: number;
 }
 
 export class AggregatedMetricsData {
   @ApiProperty({ description: 'Time period for aggregation' })
-  period: string;
+  period!: string;
 
   @ApiProperty({ description: 'Metric type', enum: MetricType })
   type!: MetricType;
@@ -273,7 +273,7 @@ export class AggregatedMetricsData {
   category!: string;
 
   @ApiProperty({ description: 'Statistical data for the period' })
-  statistics: MetricsStatistics;
+  statistics!: MetricsStatistics;
 }
 
 export class UserMetricsSummary {

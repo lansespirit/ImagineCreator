@@ -62,8 +62,12 @@ describe('Template Service E2E', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [
         TypeOrmModule.forRoot({
-          type: 'sqlite',
-          database: ':memory:',
+          type: 'postgres',
+          host: 'localhost',
+          port: 5442,
+          username: 'imagine_user',
+          password: 'secure_password',
+          database: 'imagine_creator_test',
           entities: [PromptTemplate, Category],
           synchronize: true,
           logging: false,

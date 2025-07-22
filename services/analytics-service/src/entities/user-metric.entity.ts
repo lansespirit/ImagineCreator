@@ -7,30 +7,30 @@ import { MetricType } from '@imagine-creator/shared';
 @Index(['timestamp'])
 export class UserMetric {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
-  @Column({ nullable: true })
+  @Column({ type: 'uuid', nullable: true })
   @Index()
-  userId: string | null;
+  userId!: string | null;
 
   @Column({ type: 'enum', enum: MetricType })
   @Index()
-  type: MetricType;
+  type!: MetricType;
 
   @Column()
   @Index()
-  category: string;
+  category!: string;
 
   @Column()
-  action: string;
+  action!: string;
 
   @Column({ type: 'float' })
-  value: number;
+  value!: number;
 
   @Column({ type: 'jsonb', nullable: true })
-  metadata: Record<string, any> | null;
+  metadata!: Record<string, any> | null;
 
   @CreateDateColumn()
   @Index()
-  timestamp: Date;
+  timestamp!: Date;
 }

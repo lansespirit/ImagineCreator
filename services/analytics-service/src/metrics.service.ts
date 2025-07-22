@@ -36,7 +36,7 @@ export class MetricsService {
         category: metric.category,
         action: metric.action,
         value: metric.value,
-        metadata: metric.metadata,
+        metadata: metric.metadata ?? null,
         timestamp: new Date(),
       });
 

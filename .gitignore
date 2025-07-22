@@ -13,9 +13,18 @@ build/
 .next/
 out/
 
-# Nx specific
+# Nx monorepo specific
 .nx/cache/
 .nx/workspace-data/
+apps/**/dist/
+apps/**/.next/
+apps/**/out/
+apps/**/build/
+apps/**/coverage/
+services/**/dist/
+services/**/coverage/
+packages/**/dist/
+packages/**/coverage/
 
 # Environment variables
 .env
@@ -53,13 +62,19 @@ coverage/
 # TypeScript
 *.tsbuildinfo
 
+# Testing
+.jest/
+jest-cache/
+
 # Optional npm cache directory
 .npm
 
 # Optional eslint cache
 .eslintcache
 
-# Microbundle cache
+# Cache directories
+.cache
+.parcel-cache
 .rpt2_cache/
 .rts2_cache_cjs/
 .rts2_cache_es/
@@ -68,29 +83,14 @@ coverage/
 # Optional REPL history
 .node_repl_history
 
-# Output of 'npm pack'
-*.tgz
-
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variable files
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-
-# parcel-bundler cache (https://parceljs.org/)
-.cache
-.parcel-cache
-
-# next.js build output
+# Next.js specific
 .next
 
-# nuxt.js build output
+# Other framework builds
 .nuxt
-
-# vuepress build output
 .vuepress/dist
 
 # Serverless directories
@@ -108,19 +108,30 @@ coverage/
 # Stores VSCode versions used for testing VSCode extensions
 .vscode-test
 
-# Nx monorepo specific
-apps/**/dist/
-apps/**/.next/
-apps/**/out/
-apps/**/build/
-apps/**/coverage/
-services/**/dist/
-services/**/coverage/
-packages/**/dist/
-packages/**/coverage/
-
-# Docker
+# Docker & Infrastructure
 docker-compose.override.yml
+docker-volumes/
+data/
+
+# Database files
+*.db
+*.sqlite
+pg_data/
+postgresql_data/
+redis_data/
+
+# MinIO/S3 storage
+minio_data/
+.minio/
+
+# Kafka logs
+kafka_data/
+kafka-logs/
+zookeeper_data/
+
+# Monitoring data
+prometheus_data/
+grafana_data/
 
 # Terraform
 *.tfstate
@@ -134,10 +145,6 @@ docker-compose.override.yml
 tmp/
 temp/
 
-# Database files
-*.db
-*.sqlite
-
 # Upload files
 uploads/
 
@@ -148,3 +155,7 @@ uploads/
 
 # Backup files
 *.backup
+
+# Generated files
+generated/
+schema.graphql

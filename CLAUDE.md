@@ -76,12 +76,19 @@ ImagineCreator/
 - **MUST use type-safe configuration system** - see [Environment Variables Guide](docs/dev-guides/environment-variables-best-practices.md)
 - **NO hardcoded secrets or defaults** - services fail fast on missing required vars
 
-### 3. Testing Standards
+### 3. Database Management (CRITICAL)
+- **Single PostgreSQL instance** (localhost:5442) with business/test database separation
+- **NEVER direct database access** - use centralized connection management via packages
+- **Test isolation**: Use `DatabaseTestManager.getInstance()` for transaction-based isolation
+- **Type-safe entities**: All database operations through `@imagine-creator/database` package
+
+### 4. Testing Standards
 - **MANDATORY `__tests__` directory structure** for all test files
+- **Database test isolation**: Use `startTransaction()`/`rollbackTransaction()` pattern
 - **Jest mock isolation patterns** - see [Testing Troubleshooting Guide](docs/testing-troubleshooting-guide.md)
 - **Always run both `jest.clearAllMocks()` and `jest.resetAllMocks()`** in afterEach
 
-### 4. Build System
+### 5. Build System
 - **Webpack-only architecture** - NO rollup configurations
 - **Nx executors**: Use `@nx/js:tsc` for NestJS, `@nx/next:build` for Next.js
 - **Dependency boundaries** enforced via Nx project tags
@@ -152,6 +159,7 @@ nx reset                        # Clear Nx cache
 - **Dependency boundaries** - apps can't import from services
 - **Event-driven communication** - services communicate via Kafka
 - **Monorepo best practices** - use Nx affected commands
+- **Database architecture**: Single PostgreSQL@5442, 3 direct-access services (user/template/generation), transaction-based test isolation
 
 ## Current Status
 

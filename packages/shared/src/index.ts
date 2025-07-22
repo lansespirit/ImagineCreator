@@ -9,6 +9,9 @@ export * from './interfaces';
 // Constants
 export * from './constants';
 
+// Testing utilities (for test environments only)
+export * from './testing';
+
 // Utils
 export * from './utils';
 
