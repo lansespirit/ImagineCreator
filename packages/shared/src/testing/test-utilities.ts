@@ -1,6 +1,27 @@
 import { DatabaseTestManager, setupIntegrationTest } from './database-test-manager';
-import { User, UserSession } from '@imagine-creator/database';
-import { UserRole, UserStatus } from '../constants';
+import { UserRole, UserStatus } from '../types/enums';
+
+// Type-only imports to avoid circular dependencies
+interface UserEntityShape {
+  id?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: UserRole;
+  status?: UserStatus;
+  emailVerified?: boolean;
+  password?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+interface SessionEntityShape {
+  id?: string;
+  userId?: string;
+  tokenHash?: string;
+  expiresAt?: Date;
+  metadata?: Record<string, any>;
+}
 
 /**
  * Test Data Factories
@@ -12,7 +33,7 @@ export class TestDataFactory {
   /**
    * Create test user data
    */
-  static createUserData(overrides: Partial<User> = {}): Partial<User> {
+  static createUserData(overrides: Partial<UserEntityShape> = {}): Partial<UserEntityShape> {
     return {
       email: `test-${Date.now()}@example.com`,
       firstName: 'Test',
@@ -28,7 +49,7 @@ export class TestDataFactory {
   /**
    * Create test user session data
    */
-  static createUserSessionData(userId: string, overrides: Partial<UserSession> = {}): Partial<UserSession> {
+  static createUserSessionData(userId: string, overrides: Partial<SessionEntityShape> = {}): Partial<SessionEntityShape> {
     return {
       userId,
       tokenHash: 'test-token-hash',
@@ -41,7 +62,7 @@ export class TestDataFactory {
   /**
    * Create multiple users with different roles
    */
-  static createUsersWithRoles(): Partial<User>[] {
+  static createUsersWithRoles(): Partial<UserEntityShape>[] {
     return [
       this.createUserData({ 
         email: 'admin@test.com', 
@@ -77,7 +98,7 @@ export class TestDatabaseSeeder {
   /**
    * Seed basic user data
    */
-  async seedUsers(count: number = 3): Promise<User[]> {
+  async seedUsers<T>(userEntityClass: new () => T, count: number = 3): Promise<T[]> {
     const userData = Array.from({ length: count }, (_, i) => 
       TestDataFactory.createUserData({ 
         email: `user-${i}@test.com`,
@@ -85,34 +106,38 @@ export class TestDatabaseSeeder {
       })
     );
 
-    return this.dbManager.seedTestData(User, userData);
+    return this.dbManager.seedTestData(userEntityClass, userData);
   }
 
   /**
    * Seed admin user
    */
-  async seedAdminUser(): Promise<User> {
+  async seedAdminUser<T>(userEntityClass: new () => T): Promise<T> {
     const adminData = TestDataFactory.createUserData({
       email: 'admin@test.com',
       role: UserRole.ADMIN,
       firstName: 'Admin'
     });
 
-    const [admin] = await this.dbManager.seedTestData(User, [adminData]);
+    const [admin] = await this.dbManager.seedTestData(userEntityClass, [adminData]);
     return admin;
   }
 
   /**
    * Seed users with sessions
    */
-  async seedUsersWithSessions(userCount: number = 2): Promise<{ users: User[], sessions: UserSession[] }> {
-    const users = await this.seedUsers(userCount);
+  async seedUsersWithSessions<TUser, TSession>(
+    userEntityClass: new () => TUser,
+    sessionEntityClass: new () => TSession,
+    userCount: number = 2
+  ): Promise<{ users: TUser[], sessions: TSession[] }> {
+    const users = await this.seedUsers(userEntityClass, userCount);
     
-    const sessionData = users.map(user => 
+    const sessionData = users.map((user: any) => 
       TestDataFactory.createUserSessionData(user.id)
     );
 
-    const sessions = await this.dbManager.seedTestData(UserSession, sessionData);
+    const sessions = await this.dbManager.seedTestData(sessionEntityClass, sessionData);
     
     return { users, sessions };
   }
@@ -120,11 +145,11 @@ export class TestDatabaseSeeder {
   /**
    * Clear all test data
    */
-  async clearAll(): Promise<void> {
-    // Clear in dependency order
-    await this.dbManager.clearTable(UserSession);
-    await this.dbManager.clearTable(User);
-    // Add other entities as needed
+  async clearAll(entityClasses: Function[]): Promise<void> {
+    // Clear in reverse dependency order
+    for (const entityClass of entityClasses.reverse()) {
+      await this.dbManager.clearTable(entityClass);
+    }
   }
 }
 
@@ -138,7 +163,7 @@ export class TestAssertions {
   /**
    * Assert user properties
    */
-  static assertUserProperties(user: User, expected: Partial<User>): void {
+  static assertUserProperties(user: UserEntityShape, expected: Partial<UserEntityShape>): void {
     expect(user.id).toBeDefined();
     expect(user.createdAt).toBeDefined();
     expect(user.updatedAt).toBeDefined();
@@ -241,9 +266,9 @@ export const testSetup = {
   /**
    * Setup for integration tests with automatic cleanup
    */
-  async integration(testSuite: string) {
+  async integration(testSuite: string, entities: Function[]) {
     const testId = `integration-${testSuite}-${Date.now()}`;
-    return setupIntegrationTest(testId);
+    return setupIntegrationTest(testId, entities);
   },
 
   /**

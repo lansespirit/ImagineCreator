@@ -3,10 +3,25 @@
 // Primary API response types (authoritative source)
 export * from './types/api-response';
 
-// Other interfaces (excluding duplicated API response types)
+// NEW: Domain-organized enums (v2.0 architecture) - PRIMARY SOURCE
+export * from './enums';
+export * from './types/graphql';
+
+// Enhanced type definitions for comprehensive user service
+export * from './types/subscription';
+export * from './types/security';
+
+// Business logic interfaces (DTOs and API contracts)
 export * from './interfaces';
 
-// Constants
+// User system specific exports (DTOs, not entities)
+export * from './interfaces/user.interface';
+export * from './exceptions/user.exceptions';
+
+// Export API endpoints separately to avoid conflicts
+export { API_ENDPOINTS } from './api';
+
+// Constants and configuration
 export * from './constants';
 
 // Testing utilities (for test environments only)
@@ -17,17 +32,6 @@ export * from './utils';
 
 // Events
 export * from './events';
-
-// User system specific exports
-export * from './interfaces/user.interface';
-export * from './exceptions/user.exceptions';
-
-// Export API endpoints separately to avoid conflicts
-export { API_ENDPOINTS } from './api';
-
-// Re-export enum types after api-response to avoid conflicts
-export * from './types/enums';
-export * from './types/graphql';
 
 // Type-safe configuration system (temporarily disabled due to dependency issues)
 // export * from './config/env.schema';

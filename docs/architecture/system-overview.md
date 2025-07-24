@@ -122,12 +122,61 @@ ImagineCreator/
 │   ├── generation-service/    # Image Generation / 图像生成服务
 │   └── analytics-service/     # Analytics & Metrics / 分析服务
 ├── packages/                  # Shared Libraries / 共享包
-│   ├── shared/               # Frontend + Backend Shared / 前后端共享
-│   ├── database/             # TypeORM Entities & Migrations / 数据库
+│   ├── shared/               # Frontend + Backend Shared Types & DTOs / 前后端共享类型和DTOs
+│   ├── database/             # TypeORM Entities & Migrations (Authoritative) / 数据库实体（权威）
 │   ├── server-shared/        # Backend-only Shared / 服务端共享
 │   └── config/               # Configuration Management / 配置管理
 └── infrastructure/           # Docker, K8s, Monitoring / 基础设施
 ```
+
+### Package Architecture (2025-07-23 Major Update) / 包架构（2025-07-23 重大更新）
+
+#### 🏗️ **Clear Separation of Concerns** / **清晰的关注点分离**
+
+Following extensive architectural refactoring to eliminate circular dependencies and code duplication:
+
+经过大量架构重构以消除循环依赖和代码重复：
+
+**`@packages/database` - Database Entity Layer (Authoritative Source)**
+```typescript
+// ✅ TypeORM entities with decorators and business logic
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+  
+  @Column({ unique: true })
+  email!: string;
+  
+  // Business logic methods
+  async validatePassword(plainPassword: string): Promise<boolean> {
+    return bcrypt.compare(plainPassword, this.password);
+  }
+}
+```
+
+**`@packages/shared` - Types, DTOs & Interfaces (Cross-Package)**
+```typescript
+// ✅ Enums, interfaces, DTOs for API contracts
+export enum UserRole {
+  USER = 'USER',
+  ADMIN = 'ADMIN',
+  MODERATOR = 'MODERATOR'
+}
+
+export interface CreateUserDto {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+```
+
+#### 🚨 **Critical Architectural Rules** / **关键架构规则**
+
+1. **NO Entity Duplication** / **禁止实体重复**: Only `@packages/database` contains TypeORM entities
+2. **NO Circular Dependencies** / **禁止循环依赖**: `shared` package CANNOT import from `database` package
+3. **Type-Safe Boundaries** / **类型安全边界**: Use interfaces and DTOs for cross-package communication
+4. **Testing Decoupling** / **测试解耦**: Test utilities use generic shapes, not concrete entities
 
 ## Service Design / 服务详细设计
 
@@ -182,21 +231,205 @@ ImagineCreator/
 
 ## Data Architecture / 数据架构
 
+### Enhanced Database Schema (2025-07-23 Update) / 增强数据库架构（2025-07-23 更新）
+
+Following comprehensive user service enhancement, the database now includes:
+
+经过全面的用户服务增强，数据库现在包括：
+
+#### 🔄 **Core Entities (16 Total)** / **核心实体（共16个)**
+
+**User Management Layer / 用户管理层**
+- `users` - Enhanced user profiles with security features / 增强的用户配置文件
+- `user_sessions` - Advanced session management / 高级会话管理
+- `user_preferences` - User personalization settings / 用户个性化设置
+
+**Subscription & Billing Layer / 订阅和计费层**
+- `user_memberships` - Membership tier management / 会员等级管理
+- `user_subscriptions` - Payment provider integration / 支付提供商集成
+- `payment_methods` - Secure payment storage / 安全支付存储
+- `invoices` - Billing and invoice tracking / 账单和发票跟踪
+- `usage_metrics` - Resource consumption tracking / 资源消耗跟踪
+
+**Security & Compliance Layer / 安全和合规层**
+- `email_verification` - Secure email verification tokens / 安全邮件验证令牌
+- `audit_logs` - GDPR compliance audit trail / GDPR合规审计跟踪
+- `security_audit_events` - Security monitoring / 安全监控
+
+**Content Management Layer / 内容管理层**
+- `categories` - Template categorization / 模板分类
+- `prompt_templates` - AI prompt templates / AI提示模板
+- `prompt_embeddings` - Vector search embeddings / 向量搜索嵌入
+- `generation_tasks` - Image generation tasks / 图像生成任务
+- `generated_images` - Generated image metadata / 生成的图像元数据
+
 ### Core Data Models / 核心数据模型
 
 ```sql
--- Users Table / 用户表
+-- Enhanced Users Table (2025-07-23) / 增强用户表
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) UNIQUE NOT NULL,
-    username VARCHAR(100) UNIQUE,
-    avatar_url TEXT,
-    subscription_tier VARCHAR(50) DEFAULT 'free',
-    credits INTEGER DEFAULT 0,
-    total_generated INTEGER DEFAULT 0,
+    password VARCHAR(255) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    avatar TEXT,
+    
+    -- Role and Status
+    role VARCHAR(50) DEFAULT 'USER' CHECK (role IN ('USER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN')),
+    status VARCHAR(50) DEFAULT 'PENDING' CHECK (status IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING')),
+    
+    -- Email verification
+    email_verified BOOLEAN DEFAULT FALSE,
+    email_verified_at TIMESTAMPTZ,
+    
+    -- Current membership tier (denormalized for quick access)
+    membership_tier VARCHAR(50) DEFAULT 'FREE' CHECK (membership_tier IN ('FREE', 'STARTER', 'PROFESSIONAL', 'BUSINESS', 'ENTERPRISE')),
+    
+    -- Security tracking
+    last_login_at TIMESTAMPTZ,
+    last_login_ip INET,
+    failed_login_attempts INTEGER DEFAULT 0,
+    last_failed_login_at TIMESTAMPTZ,
+    locked_until TIMESTAMPTZ,
+    lock_reason TEXT,
+    
+    -- Password security
+    password_last_changed TIMESTAMPTZ,
+    password_expires_at TIMESTAMPTZ,
+    
+    -- Two-factor authentication
+    two_factor_enabled BOOLEAN DEFAULT FALSE,
+    two_factor_secret TEXT,
+    backup_codes TEXT[],
+    last_two_factor_used TIMESTAMPTZ,
+    
+    -- GDPR compliance
+    data_processing_consent BOOLEAN DEFAULT FALSE,
+    marketing_consent BOOLEAN DEFAULT FALSE,
+    terms_accepted_at TIMESTAMPTZ,
+    privacy_policy_accepted_at TIMESTAMPTZ,
+    
+    -- Recovery options
+    recovery_email VARCHAR(255),
+    recovery_phone VARCHAR(20),
+    
+    -- Metadata
+    metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    metadata JSONB DEFAULT '{}'
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- User Subscriptions Table / 用户订阅表
+CREATE TABLE user_subscriptions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    
+    -- Subscription details
+    status VARCHAR(50) NOT NULL CHECK (status IN ('ACTIVE', 'PAST_DUE', 'CANCELED', 'UNPAID', 'TRIALING', 'INCOMPLETE', 'INCOMPLETE_EXPIRED')),
+    provider VARCHAR(50) NOT NULL CHECK (provider IN ('STRIPE', 'PAYPAL')),
+    provider_subscription_id VARCHAR(255) NOT NULL,
+    
+    -- Billing
+    current_period_start TIMESTAMPTZ NOT NULL,
+    current_period_end TIMESTAMPTZ NOT NULL,
+    billing_interval VARCHAR(20) NOT NULL CHECK (billing_interval IN ('MONTHLY', 'YEARLY', 'QUARTERLY')),
+    
+    -- Pricing
+    currency VARCHAR(3) DEFAULT 'USD',
+    amount DECIMAL(10,4) NOT NULL,
+    
+    -- Trial period
+    trial_start TIMESTAMPTZ,
+    trial_end TIMESTAMPTZ,
+    
+    -- Cancellation
+    canceled_at TIMESTAMPTZ,
+    cancellation_reason TEXT,
+    
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Enhanced Sessions Table / 增强会话表
+CREATE TABLE user_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    
+    -- Token management
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
+    refresh_token_hash VARCHAR(255) UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    refresh_expires_at TIMESTAMPTZ,
+    
+    -- Security tracking
+    ip_address INET,
+    user_agent TEXT,
+    device_fingerprint VARCHAR(255),
+    location_country VARCHAR(2),
+    location_region VARCHAR(100),
+    location_city VARCHAR(100),
+    
+    -- Session status
+    status VARCHAR(20) DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'EXPIRED', 'TERMINATED', 'SUSPICIOUS')),
+    risk_score INTEGER DEFAULT 0 CHECK (risk_score BETWEEN 0 AND 100),
+    is_suspicious BOOLEAN DEFAULT FALSE,
+    
+    -- Activity tracking
+    last_activity_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    activity_count INTEGER DEFAULT 1,
+    
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Usage Metrics Table / 使用指标表
+CREATE TABLE usage_metrics (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    
+    -- Resource tracking
+    resource_type VARCHAR(50) NOT NULL,
+    consumption_amount INTEGER NOT NULL,
+    quota_limit INTEGER,
+    
+    -- Time period
+    period_start TIMESTAMPTZ NOT NULL,
+    period_end TIMESTAMPTZ NOT NULL,
+    
+    -- Cost tracking
+    unit_cost DECIMAL(10,6),
+    total_cost DECIMAL(10,4),
+    
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Security Audit Events Table / 安全审计事件表
+CREATE TABLE security_audit_events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    
+    -- Event details
+    event_type VARCHAR(100) NOT NULL,
+    severity VARCHAR(20) NOT NULL CHECK (severity IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
+    description TEXT NOT NULL,
+    
+    -- Context
+    ip_address INET,
+    user_agent TEXT,
+    session_id UUID,
+    
+    -- Resolution
+    resolved BOOLEAN DEFAULT FALSE,
+    resolved_at TIMESTAMPTZ,
+    resolution_notes TEXT,
+    automated_response TEXT,
+    
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Prompt Templates Table / 提示词模板表

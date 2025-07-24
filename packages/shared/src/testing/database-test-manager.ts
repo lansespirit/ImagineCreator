@@ -3,15 +3,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
-import {
-  User,
-  Category,
-  PromptTemplate,
-  PromptEmbedding,
-  GenerationTask,
-  GeneratedImage,
-  UserSession,
-} from '@imagine-creator/database';
 
 export interface DatabaseTestConfig {
   host?: string;
@@ -60,15 +51,8 @@ export class DatabaseTestManager {
     logging: false,
   };
 
-  private readonly allEntities = [
-    User,
-    Category,
-    PromptTemplate,
-    PromptEmbedding,
-    GenerationTask,
-    GeneratedImage,
-    UserSession,
-  ];
+  // Entity list will be injected from the service using this manager
+  private allEntities: Function[] = [];
 
   /**
    * Get singleton instance
@@ -81,6 +65,14 @@ export class DatabaseTestManager {
   }
 
   /**
+   * Set entities for the test manager
+   * Must be called before initialize()
+   */
+  public setEntities(entities: Function[]): void {
+    this.allEntities = entities;
+  }
+
+  /**
    * Initialize database for testing
    * Call this in global test setup or beforeAll
    */
@@ -88,6 +80,10 @@ export class DatabaseTestManager {
     if (this.testingModule) {
       this.logger.debug('Database already initialized, reusing connection');
       return this.testingModule;
+    }
+
+    if (this.allEntities.length === 0) {
+      throw new Error('No entities provided. Call setEntities() before initialize()');
     }
 
     const dbConfig = { ...this.defaultConfig, ...config };
@@ -314,6 +310,7 @@ export class DatabaseTestManager {
  */
 export async function setupIntegrationTest(
   testId: string,
+  entities: Function[],
   config?: DatabaseTestConfig
 ): Promise<{
   module: TestingModule;
@@ -322,6 +319,7 @@ export async function setupIntegrationTest(
   cleanup: () => Promise<void>;
 }> {
   const dbManager = DatabaseTestManager.getInstance();
+  dbManager.setEntities(entities);
   const module = await dbManager.initialize(config);
   const entityManager = await dbManager.startIsolation(testId, { 
     strategy: 'transaction' 
@@ -339,6 +337,7 @@ export async function setupIntegrationTest(
  * Quick setup for E2E tests  
  */
 export async function setupE2ETest(
+  entities: Function[],
   config?: DatabaseTestConfig
 ): Promise<{
   module: TestingModule;
@@ -347,6 +346,7 @@ export async function setupE2ETest(
   cleanup: () => Promise<void>;
 }> {
   const dbManager = DatabaseTestManager.getInstance();
+  dbManager.setEntities(entities);
   const module = await dbManager.initialize(config);
   const entityManager = await dbManager.startIsolation('e2e', { 
     strategy: 'truncate' 

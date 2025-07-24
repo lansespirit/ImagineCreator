@@ -1,15 +1,160 @@
 // User-related enums and types
 export enum UserRole {
-  USER = 'user',
-  ADMIN = 'admin',
-  MODERATOR = 'moderator',
+  USER = 'USER',
+  MODERATOR = 'MODERATOR',
+  ADMIN = 'ADMIN',
+  SUPER_ADMIN = 'SUPER_ADMIN',
 }
 
 export enum UserStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  SUSPENDED = 'suspended',
-  PENDING = 'pending',
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED',
+  PENDING = 'PENDING',
+}
+
+// =====================================================
+// SUBSCRIPTION AND MEMBERSHIP ENUMS
+// =====================================================
+
+// Membership tier levels for subscription management
+export enum MembershipTier {
+  FREE = 'FREE',
+  STARTER = 'STARTER',
+  PROFESSIONAL = 'PROFESSIONAL',
+  BUSINESS = 'BUSINESS',
+  ENTERPRISE = 'ENTERPRISE',
+}
+
+// Subscription status tracking
+export enum SubscriptionStatus {
+  ACTIVE = 'ACTIVE',
+  PAST_DUE = 'PAST_DUE',
+  CANCELED = 'CANCELED',
+  UNPAID = 'UNPAID',
+  TRIALING = 'TRIALING',
+  INCOMPLETE = 'INCOMPLETE',
+  INCOMPLETE_EXPIRED = 'INCOMPLETE_EXPIRED',
+}
+
+// Payment service providers
+export enum PaymentProvider {
+  STRIPE = 'STRIPE',
+  PAYPAL = 'PAYPAL',
+}
+
+// Billing cycle intervals
+export enum BillingInterval {
+  MONTHLY = 'MONTHLY',
+  YEARLY = 'YEARLY',
+  QUARTERLY = 'QUARTERLY',
+}
+
+// Payment method types
+export enum PaymentMethodType {
+  CARD = 'CARD',
+  BANK_ACCOUNT = 'BANK_ACCOUNT',
+  PAYPAL_ACCOUNT = 'PAYPAL_ACCOUNT',
+  APPLE_PAY = 'APPLE_PAY',
+  GOOGLE_PAY = 'GOOGLE_PAY',
+}
+
+// Invoice status for billing
+export enum InvoiceStatus {
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  OVERDUE = 'OVERDUE',
+  FAILED = 'FAILED',
+  REFUNDED = 'REFUNDED',
+  VOID = 'VOID',
+}
+
+// =====================================================
+// USER PREFERENCES AND SETTINGS ENUMS
+// =====================================================
+
+// UI theme preferences
+export enum Theme {
+  LIGHT = 'LIGHT',
+  DARK = 'DARK',
+  AUTO = 'AUTO',
+  HIGH_CONTRAST = 'HIGH_CONTRAST',
+}
+
+// Email verification and security token types
+export enum VerificationType {
+  EMAIL_VERIFICATION = 'EMAIL_VERIFICATION',
+  PASSWORD_RESET = 'PASSWORD_RESET',
+  EMAIL_CHANGE = 'EMAIL_CHANGE',
+  TWO_FACTOR_SETUP = 'TWO_FACTOR_SETUP',
+}
+
+// Notification delivery methods
+export enum NotificationChannel {
+  EMAIL = 'EMAIL',
+  PUSH = 'PUSH',
+  SMS = 'SMS',
+  IN_APP = 'IN_APP',
+  WEBHOOK = 'WEBHOOK',
+}
+
+// Notification types for user preferences
+export enum NotificationType {
+  MARKETING = 'MARKETING',
+  SECURITY = 'SECURITY',
+  BILLING = 'BILLING',
+  PRODUCT_UPDATES = 'PRODUCT_UPDATES',
+  GENERATION_COMPLETE = 'GENERATION_COMPLETE',
+  SYSTEM_MAINTENANCE = 'SYSTEM_MAINTENANCE',
+  COLLABORATION = 'COLLABORATION',
+  USAGE_ALERTS = 'USAGE_ALERTS',
+}
+
+// =====================================================
+// SECURITY AND COMPLIANCE ENUMS  
+// =====================================================
+
+// Audit log action types for compliance
+export enum AuditAction {
+  CREATE = 'CREATE',
+  READ = 'READ',
+  UPDATE = 'UPDATE', 
+  DELETE = 'DELETE',
+  LOGIN = 'LOGIN',
+  LOGOUT = 'LOGOUT',
+  EXPORT = 'EXPORT',
+  PERMISSION_CHANGE = 'PERMISSION_CHANGE',
+  SUBSCRIPTION_CHANGE = 'SUBSCRIPTION_CHANGE',
+  PAYMENT_PROCESSED = 'PAYMENT_PROCESSED',
+  DATA_ACCESS = 'DATA_ACCESS',
+}
+
+// Resource types for audit logging
+export enum AuditResourceType {
+  USER = 'USER',
+  SUBSCRIPTION = 'SUBSCRIPTION',
+  PAYMENT = 'PAYMENT',
+  PREFERENCE = 'PREFERENCE',
+  SESSION = 'SESSION',
+  TEMPLATE = 'TEMPLATE',
+  GENERATION = 'GENERATION',
+  ADMIN_ACTION = 'ADMIN_ACTION',
+}
+
+// Session security status
+export enum SessionStatus {
+  ACTIVE = 'ACTIVE',
+  EXPIRED = 'EXPIRED',
+  TERMINATED = 'TERMINATED',
+  SUSPICIOUS = 'SUSPICIOUS',
+}
+
+// Account security level indicators
+export enum SecurityLevel {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+  CRITICAL = 'CRITICAL',
 }
 
 // Generation-related enums
@@ -290,6 +435,42 @@ export enum ErrorCode {
   REFRESH_TOKEN_INVALID = 'REFRESH_TOKEN_INVALID',
   INSUFFICIENT_PERMISSIONS = 'INSUFFICIENT_PERMISSIONS',
 
+  // NEW: Email verification and password reset errors
+  EMAIL_VERIFICATION_FAILED = 'EMAIL_VERIFICATION_FAILED',
+  EMAIL_VERIFICATION_EXPIRED = 'EMAIL_VERIFICATION_EXPIRED',
+  EMAIL_VERIFICATION_ALREADY_VERIFIED = 'EMAIL_VERIFICATION_ALREADY_VERIFIED',
+  PASSWORD_RESET_FAILED = 'PASSWORD_RESET_FAILED',
+  PASSWORD_RESET_EXPIRED = 'PASSWORD_RESET_EXPIRED',
+  PASSWORD_RESET_INVALID_TOKEN = 'PASSWORD_RESET_INVALID_TOKEN',
+
+  // NEW: Account security errors  
+  ACCOUNT_LOCKED = 'ACCOUNT_LOCKED',
+  TOO_MANY_LOGIN_ATTEMPTS = 'TOO_MANY_LOGIN_ATTEMPTS',
+  SESSION_LIMIT_EXCEEDED = 'SESSION_LIMIT_EXCEEDED',
+  SUSPICIOUS_ACTIVITY_DETECTED = 'SUSPICIOUS_ACTIVITY_DETECTED',
+
+  // NEW: Subscription and billing errors
+  SUBSCRIPTION_NOT_FOUND = 'SUBSCRIPTION_NOT_FOUND',
+  SUBSCRIPTION_ALREADY_EXISTS = 'SUBSCRIPTION_ALREADY_EXISTS',
+  SUBSCRIPTION_CANCELED = 'SUBSCRIPTION_CANCELED',
+  SUBSCRIPTION_PAST_DUE = 'SUBSCRIPTION_PAST_DUE',
+  INVALID_SUBSCRIPTION_TIER = 'INVALID_SUBSCRIPTION_TIER',
+  SUBSCRIPTION_LIMIT_EXCEEDED = 'SUBSCRIPTION_LIMIT_EXCEEDED',
+  
+  // NEW: Payment processing errors
+  PAYMENT_FAILED = 'PAYMENT_FAILED',
+  PAYMENT_METHOD_INVALID = 'PAYMENT_METHOD_INVALID',
+  PAYMENT_METHOD_NOT_FOUND = 'PAYMENT_METHOD_NOT_FOUND',
+  PAYMENT_PROVIDER_ERROR = 'PAYMENT_PROVIDER_ERROR',
+  INVOICE_NOT_FOUND = 'INVOICE_NOT_FOUND',
+  BILLING_ADDRESS_REQUIRED = 'BILLING_ADDRESS_REQUIRED',
+
+  // NEW: Usage and quota errors
+  USAGE_LIMIT_EXCEEDED = 'USAGE_LIMIT_EXCEEDED',
+  STORAGE_QUOTA_EXCEEDED = 'STORAGE_QUOTA_EXCEEDED',
+  API_QUOTA_EXCEEDED = 'API_QUOTA_EXCEEDED',
+  GENERATION_QUOTA_EXCEEDED = 'GENERATION_QUOTA_EXCEEDED',
+
   // Image generation related
   IMAGE_GENERATION_FAILED = 'IMAGE_GENERATION_FAILED',
   PROMPT_TOO_LONG = 'PROMPT_TOO_LONG',
@@ -404,12 +585,30 @@ export enum ExportFormat {
   PDF = 'pdf',
 }
 
+// Security event types for audit logging
+export enum SecurityEventType {
+  LOGIN_SUCCESS = 'LOGIN_SUCCESS',
+  LOGIN_FAILED = 'LOGIN_FAILED',
+  LOGOUT = 'LOGOUT',
+  SUSPICIOUS_LOGIN = 'SUSPICIOUS_LOGIN',
+  MULTIPLE_FAILED_LOGINS = 'MULTIPLE_FAILED_LOGINS',
+  UNUSUAL_LOCATION = 'UNUSUAL_LOCATION',
+  NEW_DEVICE_DETECTED = 'NEW_DEVICE_DETECTED',
+  ACCOUNT_LOCKED = 'ACCOUNT_LOCKED',
+  PASSWORD_CHANGED = 'PASSWORD_CHANGED',
+  TWO_FACTOR_ENABLED = 'TWO_FACTOR_ENABLED',
+  TWO_FACTOR_DISABLED = 'TWO_FACTOR_DISABLED',
+  PRIVILEGE_ESCALATION = 'PRIVILEGE_ESCALATION',
+  UNAUTHORIZED_ACCESS_ATTEMPT = 'UNAUTHORIZED_ACCESS_ATTEMPT',
+  DATA_EXPORT_LARGE = 'DATA_EXPORT_LARGE',
+  API_RATE_LIMIT_EXCEEDED = 'API_RATE_LIMIT_EXCEEDED',
+  PAYMENT_FRAUD_ATTEMPT = 'PAYMENT_FRAUD_ATTEMPT',
+  ACCOUNT_TAKEOVER_ATTEMPT = 'ACCOUNT_TAKEOVER_ATTEMPT',
+  SESSION_HIJACK_ATTEMPT = 'SESSION_HIJACK_ATTEMPT',
+}
+
 // Metrics data types
 export interface MetricsData {
-  id: string;
-  userId: string | null;
-  type: MetricType;
-  category: string;
   action: string;
   value: number;
   metadata?: Record<string, any>;
@@ -503,4 +702,53 @@ export interface SystemMetric extends MetricsData {
   cpuUsage?: number;
   diskUsage?: number;
   networkLatency?: number;
+}
+
+// =====================================================
+// AI AGENT CAPABILITY ENUMS
+// =====================================================
+
+/**
+ * Detailed capability types for agent system
+ */
+export enum CapabilityType {
+  NATURAL_LANGUAGE = 'natural_language',
+  IMAGE_PROCESSING = 'image_processing',
+  TEMPLATE_MANAGEMENT = 'template_management',
+  WORKFLOW_AUTOMATION = 'workflow_automation',
+  DATA_ANALYSIS = 'data_analysis',
+  QUALITY_CONTROL = 'quality_control',
+  COLLABORATION = 'collaboration',
+  OPTIMIZATION = 'optimization',
+  MODERATION = 'moderation',
+  LEARNING = 'learning',
+  REASONING = 'reasoning',
+  CREATIVE = 'creative'
+}
+
+/**
+ * Proficiency levels for agent capabilities
+ */
+export enum ProficiencyLevel {
+  NOVICE = 'novice',
+  BASIC = 'basic',
+  BEGINNER = 'beginner',
+  INTERMEDIATE = 'intermediate',
+  ADVANCED = 'advanced',
+  EXPERT = 'expert',
+  MASTER = 'master'
+}
+
+/**
+ * Learning status for agent capabilities
+ */
+export enum LearningStatus {
+  NOT_STARTED = 'not_started',
+  LEARNING = 'learning',
+  PRACTICING = 'practicing',
+  STABLE = 'stable',
+  PROFICIENT = 'proficient',
+  MASTERED = 'mastered',
+  DECLINED = 'declined',
+  REFRESHING = 'refreshing'
 }

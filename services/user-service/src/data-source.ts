@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import {
+  // Core entities
   User,
   Category,
   PromptTemplate,
@@ -7,6 +8,14 @@ import {
   GenerationTask,
   GeneratedImage,
   UserSession,
+  
+  // AI Agent entities
+  AIAgent,
+  AgentCapability,
+  AgentConfiguration,
+  AgentSession,
+  AgentInteraction,
+  AgentLearning,
 } from '@imagine-creator/database';
 
 export const AppDataSource = new DataSource({
@@ -17,6 +26,7 @@ export const AppDataSource = new DataSource({
   password: process.env['DB_PASSWORD'] || 'imagine_pass',
   database: process.env['DB_NAME'] || 'imagine_creator',
   entities: [
+    // Core entities
     User,
     Category,
     PromptTemplate,
@@ -24,6 +34,14 @@ export const AppDataSource = new DataSource({
     GenerationTask,
     GeneratedImage,
     UserSession,
+    
+    // AI Agent entities
+    AIAgent,
+    AgentCapability,
+    AgentConfiguration,
+    AgentSession,
+    AgentInteraction,
+    AgentLearning,
   ],
   migrations: ['src/migrations/*.ts'],
   synchronize: false,

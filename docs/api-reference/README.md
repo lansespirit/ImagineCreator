@@ -68,12 +68,14 @@ async function generateMarketingImage(campaignData) {
 
 | Service | Port | Base URL | Business Purpose | Key Use Cases |
 |---------|------|----------|------------------|---------------|
-| **API Gateway** | 8090 | `/api/v1` | **Central authentication & routing** | Rate limiting, security, monitoring |
+| **API Gateway** | 8090 | `/api/v1` | **Central authentication & routing** | [Gateway API](api-gateway.md) - Rate limiting, security, monitoring |
 | **User Service** | 8091 | `/api/v1/users` | **Team & subscription management** | [User API](user-service.md) - Multi-user workflows, billing integration |
 | **AI Agent Service** | 8092 | `/api/v1/agents` | **Intelligent workflow automation** | [AI Agent API](ai-agent-service.md) - Automated content pipelines, smart recommendations |
 | **Template Service** | 8093 | `/api/v1/templates` | **Professional template library** | [Template API](template-service.md) - Brand-consistent designs, industry templates |
 | **Generation Service** | 8094 | `/api/v1/generate` | **AI image creation engine** | [Generation API](generation-service.md) - High-quality image generation at scale |
 | **Analytics Service** | 8095 | `/api/v1/analytics` | **Usage tracking & optimization** | [Analytics API](analytics.md) - ROI measurement, performance insights |
+| **Notification Service** | 8096 | `/api/v1/notifications` | **Multi-channel communication** | [Notification API](notification-service.md) - Email, SMS, push notifications, webhooks |
+| **Storage Service** | 8097 | `/api/v1/storage` | **Scalable file storage & CDN** | [Storage API](storage-service.md) - File uploads, optimization, similarity search |
 
 ---
 

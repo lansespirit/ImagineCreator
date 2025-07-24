@@ -1,0 +1,74 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Development-specific overrides
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "incremental": true,
+    "tsBuildInfoFile": "../../tmp/packages/database/tsconfig.tsbuildinfo",
+    
+    // Database-specific settings for development
+    "rootDir": ".",
+    "outDir": "../../dist/packages/database",
+    "module": "commonjs",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    
+    // TypeORM decorator support
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "useDefineForClassFields": false,
+    
+    // Database entity requirements
+    "strictPropertyInitialization": false,
+    "exactOptionalPropertyTypes": false,
+    
+    // Enhanced type checking for development
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": false,
+    
+    // Development convenience
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    
+    // Path resolution
+    "moduleResolution": "node",
+    "baseUrl": "../..",
+    "paths": {
+      "@imagine-creator/config": ["packages/config/src/index.ts"],
+      "@imagine-creator/database": ["packages/database/src/index.ts"],
+      "@imagine-creator/server-shared": ["packages/server-shared/src/index.ts"],
+      "@imagine-creator/shared": ["packages/shared/src/index.ts"],
+      "@imagine-creator/ui": ["apps/ui/src/index.ts"]
+    },
+    
+    // Node.js types
+    "types": ["node", "jest"],
+    "typeRoots": ["../../node_modules/@types", "./node_modules/@types"]
+  },
+  "include": [
+    "src/**/*",
+    "__tests__/**/*",
+    "jest.config.js",
+    "jest.setup.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.d.ts",
+    "coverage"
+  ],
+  "ts-node": {
+    "esm": false,
+    "experimentalSpecifierResolution": "node"
+  }
+}
