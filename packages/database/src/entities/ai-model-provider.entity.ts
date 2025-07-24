@@ -19,7 +19,7 @@ import {
   AIModelProvider,
   EntityStatus,
   Currency
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { AIModelConfiguration } from './ai-model-configuration.entity';
 

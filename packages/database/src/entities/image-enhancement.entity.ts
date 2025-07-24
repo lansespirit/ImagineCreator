@@ -21,7 +21,7 @@ import {
   ProcessingStatus,
   ImageQuality,
   AIModel
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { GeneratedImage } from './generated-image.entity';
 

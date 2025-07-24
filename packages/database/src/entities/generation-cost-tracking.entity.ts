@@ -16,7 +16,7 @@ import {
   Index
 } from 'typeorm';
 
-import { Currency } from '../enums';
+import { Currency } from '@imagine-creator/shared';
 import { GenerationTask } from './generation-task.entity';
 
 @Entity('generation_cost_tracking')

@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { ErrorCode, ErrorSeverity, ErrorCategory } from '../types/enums';
+import { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';
 
 export interface ErrorMetadata {
   code: ErrorCode;

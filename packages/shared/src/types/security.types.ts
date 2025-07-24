@@ -4,7 +4,7 @@ import {
   SecurityLevel,
   UserRole,
   MembershipTier,
-} from './enums';
+} from '../enums';
 
 // =====================================================
 // AUTHENTICATION TYPES

@@ -12,34 +12,35 @@
  * Base entity status for all domain entities
  */
 export enum EntityStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  PENDING = 'pending',
-  ARCHIVED = 'archived',
-  DELETED = 'deleted'
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  PENDING = 'PENDING',
+  ARCHIVED = 'ARCHIVED',
+  DELETED = 'DELETED'
 }
 
 /**
  * Generic processing status for async operations
  */
 export enum ProcessingStatus {
-  PENDING = 'pending',
-  QUEUED = 'queued',
-  IN_PROGRESS = 'in_progress',
-  PROCESSING = 'processing',
-  COMPLETED = 'completed',
-  FAILED = 'failed',
-  CANCELLED = 'cancelled',
-  TIMEOUT = 'timeout',
-  RETRYING = 'retrying'
+  PENDING = 'PENDING',
+  QUEUED = 'QUEUED',
+  IN_PROGRESS = 'IN_PROGRESS',
+  PROCESSING = 'PROCESSING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+  TIMEOUT = 'TIMEOUT',
+  RETRYING = 'RETRYING',
+  SUCCESS = 'SUCCESS'
 }
 
 /**
  * HTTP status categories for API responses
  */
 export enum HttpStatusCategory {
-  SUCCESS = 'success',
-  CLIENT_ERROR = 'client_error',
-  SERVER_ERROR = 'server_error',
-  REDIRECT = 'redirect'
+  SUCCESS = 'SUCCESS',
+  CLIENT_ERROR = 'CLIENT_ERROR',
+  SERVER_ERROR = 'SERVER_ERROR',
+  REDIRECT = 'REDIRECT'
 }

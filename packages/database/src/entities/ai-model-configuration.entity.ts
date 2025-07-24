@@ -23,7 +23,7 @@ import {
   ImageStyle,
   ImageQuality,
   EntityStatus
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { AIModelProviderEntity } from './ai-model-provider.entity';
 import { GenerationTask } from './generation-task.entity';

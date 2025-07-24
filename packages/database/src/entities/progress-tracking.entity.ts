@@ -16,7 +16,7 @@ import {
   Index
 } from 'typeorm';
 
-import { ProcessingStatus } from '../enums';
+import { ProcessingStatus } from '@imagine-creator/shared';
 import { GenerationTask } from './generation-task.entity';
 
 @Entity('progress_tracking')

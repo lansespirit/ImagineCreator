@@ -22,7 +22,7 @@ import {
   AggregationType,
   ChartType,
   DataUpdateMode
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { AnalyticsDashboard } from './analytics-dashboard.entity';
 

@@ -10,7 +10,6 @@
     "tsBuildInfoFile": "../../tmp/packages/database/tsconfig.tsbuildinfo",
     
     // Database-specific settings for development
-    "rootDir": ".",
     "outDir": "../../dist/packages/database",
     "module": "commonjs",
     "target": "ES2022",

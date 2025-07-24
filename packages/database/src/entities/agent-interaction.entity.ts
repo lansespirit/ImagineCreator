@@ -20,7 +20,7 @@ import {
   MessageSentiment,
   IntentCategory,
   ProcessingStatus
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { AgentSession } from './agent-session.entity';
 

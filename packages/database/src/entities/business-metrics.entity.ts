@@ -20,7 +20,7 @@ import {
   MetricFrequency,
   TrendDirection,
   PerformanceStatus
-} from '../enums';
+} from '@imagine-creator/shared';
 
 @Entity('business_metrics')
 @Index(['metricName', 'businessUnit', 'reportingPeriod'])

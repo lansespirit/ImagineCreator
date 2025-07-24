@@ -22,7 +22,7 @@ import {
   SessionType,
   InteractionMode,
   AgentRole
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { AIAgent } from './ai-agent.entity';
 import { User } from './user.entity';

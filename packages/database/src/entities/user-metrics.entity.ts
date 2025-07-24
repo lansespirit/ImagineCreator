@@ -22,7 +22,7 @@ import {
   RiskLevel,
   UserLifecycleStage,
   ActivityType
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { User } from './user.entity';
 

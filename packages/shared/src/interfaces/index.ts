@@ -1,3 +1,6 @@
+// Analytics system interfaces
+export * from './analytics.interfaces';
+
 // Pagination and sorting options interface
 export interface PaginationOptions {
   page: number;

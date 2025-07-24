@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { BaseException } from './base.exception';
-import { ErrorCode, ErrorSeverity, ErrorCategory } from '../types/enums';
+import { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';
 
 export class DatabaseException extends BaseException {
   constructor(operation: string, error: Error, details?: Record<string, any>) {

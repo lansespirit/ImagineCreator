@@ -2,7 +2,7 @@ import {
   AuditAction,
   AuditResourceType,
   SecurityLevel,
-} from './enums';
+} from '../enums';
 
 // =====================================================
 // AUDIT LOG CORE TYPES

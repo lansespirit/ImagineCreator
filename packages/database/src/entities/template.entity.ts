@@ -27,7 +27,7 @@ import {
   EntityStatus,
   ContentRating,
   AIModel
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { User } from './user.entity';
 import { TemplateVersion } from './template-version.entity';

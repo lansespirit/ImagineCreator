@@ -22,7 +22,7 @@ import {
   DashboardStatus,
   VisibilityLevel,
   RefreshInterval
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { User } from './user.entity';
 import { AnalyticsWidget } from './analytics-widget.entity';

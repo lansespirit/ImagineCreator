@@ -4,7 +4,7 @@ import {
   SessionStatus,
   NotificationChannel,
   NotificationType 
-} from './enums';
+} from '../enums';
 
 // Geographic location information
 export interface GeoLocation {

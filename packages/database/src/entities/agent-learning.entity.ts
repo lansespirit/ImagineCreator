@@ -20,7 +20,7 @@ import {
   LearningMode,
   LearningStatus,
   ModelUpdateType
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { AIAgent } from './ai-agent.entity';
 

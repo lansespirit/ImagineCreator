@@ -1,5 +1,5 @@
 import { DatabaseTestManager, setupIntegrationTest } from './database-test-manager';
-import { UserRole, UserStatus } from '../types/enums';
+import { UserRole, UserStatus } from '../enums';
 
 // Type-only imports to avoid circular dependencies
 interface UserEntityShape {

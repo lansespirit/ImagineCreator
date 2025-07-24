@@ -2,7 +2,7 @@ import {
   Theme,
   NotificationChannel,
   NotificationType,
-} from './enums';
+} from '../enums';
 
 // =====================================================
 // USER PREFERENCES CORE TYPES

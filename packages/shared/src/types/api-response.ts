@@ -1,4 +1,4 @@
-import { ErrorCode, ErrorSeverity, ErrorCategory } from './enums';
+import { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';
 
 /**
  * Standard API response format for all endpoints

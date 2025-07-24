@@ -10,11 +10,11 @@ import {
   DatabaseConfig,
   MetricsThreshold,
   MetricsInterval,
-  Environment,
+  DeploymentEnvironment,
   LogLevel,
   HttpStatusCode,
   ServiceHealth,
-} from '../types/enums';
+} from '../enums';
 
 // === Application Configuration ===
 
@@ -37,10 +37,10 @@ export const APP_CONFIG = {
 
   // Environment settings
   ENV: {
-    CURRENT: (process.env['NODE_ENV'] as Environment) || Environment.DEVELOPMENT,
-    IS_PRODUCTION: process.env['NODE_ENV'] === Environment.PRODUCTION,
-    IS_DEVELOPMENT: process.env['NODE_ENV'] === Environment.DEVELOPMENT,
-    IS_TESTING: process.env['NODE_ENV'] === Environment.TEST,
+    CURRENT: (process.env['NODE_ENV'] as DeploymentEnvironment) || DeploymentEnvironment.DEVELOPMENT,
+    IS_PRODUCTION: process.env['NODE_ENV'] === DeploymentEnvironment.PRODUCTION,
+    IS_DEVELOPMENT: process.env['NODE_ENV'] === DeploymentEnvironment.DEVELOPMENT,
+    IS_TESTING: process.env['NODE_ENV'] === DeploymentEnvironment.TEST,
   },
 
   // Version and metadata

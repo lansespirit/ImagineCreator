@@ -22,7 +22,7 @@ import {
   StorageProvider,
   ErrorSeverity,
   PerformanceGrade
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { StorageBucket } from './storage-bucket.entity';
 import { StorageObject } from './storage-object.entity';

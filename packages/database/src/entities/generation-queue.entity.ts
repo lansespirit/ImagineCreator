@@ -19,7 +19,7 @@ import {
   QueuePriority,
   EntityStatus,
   ProcessingStatus
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { GenerationTask } from './generation-task.entity';
 

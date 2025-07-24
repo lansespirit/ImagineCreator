@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { BaseException } from './base.exception';
-import { ErrorCode, ErrorSeverity, ErrorCategory } from '../types/enums';
+import { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';
 
 export class FileNotFoundException extends BaseException {
   constructor(filePath: string, details?: Record<string, any>) {

@@ -5,7 +5,7 @@
  * Currently, the application uses REST APIs, but this provides a blueprint for future GraphQL implementation.
  */
 
-import { ErrorCode, ErrorSeverity, ErrorCategory } from './enums';
+import { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';
 
 // ============================================================================
 // SCALAR TYPES

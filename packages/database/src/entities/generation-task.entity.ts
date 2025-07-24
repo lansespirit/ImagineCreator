@@ -25,7 +25,7 @@ import {
   ImageStyle,
   ImageQuality,
   AIModel
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { User } from './user.entity';
 import { PromptTemplate } from './prompt-template.entity';

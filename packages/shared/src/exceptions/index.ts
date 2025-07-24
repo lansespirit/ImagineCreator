@@ -21,4 +21,4 @@ export * from './analytics.exceptions';
 
 // Re-export common types for convenience
 export type { ErrorMetadata } from './base.exception';
-export { ErrorCode, ErrorSeverity, ErrorCategory } from '../types/enums';
+export { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';

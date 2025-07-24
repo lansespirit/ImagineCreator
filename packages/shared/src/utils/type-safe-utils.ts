@@ -6,16 +6,16 @@ import {
   ErrorSeverity,
   ErrorCategory,
   ServiceHealth,
-  Environment,
+  DeploymentEnvironment,
   LogLevel,
   UserRole,
   UserStatus,
   GenerationStatus,
   MetricType,
-  OperationStatus,
+  ProcessingStatus as OperationStatus,
   WebSocketEvent,
   MessageType,
-} from '../types/enums';
+} from '../enums';
 
 // === HTTP Status Code Utilities ===
 
@@ -208,6 +208,7 @@ export const UserUtils = {
       [UserRole.USER]: 1,
       [UserRole.MODERATOR]: 2,
       [UserRole.ADMIN]: 3,
+      [UserRole.SUPER_ADMIN]: 4,
     };
     return priorities[role] ?? 0;
   },
@@ -336,7 +337,7 @@ export const OperationUtils = {
    * Check if operation completed successfully
    */
   isSuccessful: (status: OperationStatus): boolean => {
-    return status === OperationStatus.SUCCESS;
+    return status === OperationStatus.SUCCESS || status === OperationStatus.COMPLETED;
   },
 
   /**
@@ -363,21 +364,21 @@ export const EnvUtils = {
    * Check if current environment is production
    */
   isProduction: (): boolean => {
-    return process.env['NODE_ENV'] === Environment.PRODUCTION;
+    return process.env['NODE_ENV'] === DeploymentEnvironment.PRODUCTION;
   },
 
   /**
    * Check if current environment is development
    */
   isDevelopment: (): boolean => {
-    return process.env['NODE_ENV'] === Environment.DEVELOPMENT;
+    return process.env['NODE_ENV'] === DeploymentEnvironment.DEVELOPMENT;
   },
 
   /**
    * Check if current environment is testing
    */
   isTesting: (): boolean => {
-    return process.env['NODE_ENV'] === Environment.TEST;
+    return process.env['NODE_ENV'] === DeploymentEnvironment.TEST;
   },
 
   /**

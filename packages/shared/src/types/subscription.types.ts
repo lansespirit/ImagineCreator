@@ -5,7 +5,7 @@ import {
   BillingInterval,
   PaymentMethodType,
   InvoiceStatus,
-} from './enums';
+} from '../enums';
 
 // =====================================================
 // RESOURCE LIMITS AND QUOTAS

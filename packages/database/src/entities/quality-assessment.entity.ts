@@ -16,7 +16,7 @@ import {
   Index
 } from 'typeorm';
 
-import { QualityDimension } from '../enums';
+import { QualityDimension } from '@imagine-creator/shared';
 import { GenerationTask } from './generation-task.entity';
 
 @Entity('quality_assessments')

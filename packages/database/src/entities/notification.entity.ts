@@ -22,7 +22,7 @@ import {
   NotificationStatus,
   DeliveryStatus,
   NotificationType
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { User } from './user.entity';
 

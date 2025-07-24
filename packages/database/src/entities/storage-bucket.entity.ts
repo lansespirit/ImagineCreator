@@ -22,7 +22,7 @@ import {
   AccessLevel,
   ReplicationStatus,
   LifecycleAction
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { StorageObject } from './storage-object.entity';
 

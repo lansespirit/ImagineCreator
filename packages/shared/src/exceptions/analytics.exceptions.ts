@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { BaseException } from './base.exception';
-import { ErrorCode, ErrorSeverity, ErrorCategory } from '../types/enums';
+import { ErrorCode, ErrorSeverity, ErrorCategory } from '../enums';
 
 export class MetricsCollectionFailedException extends BaseException {
   constructor(metricType: string, reason: string, details?: Record<string, any>) {

@@ -1,0 +1,166 @@
+{
+  "metadata": {
+    "total_enums": 66,
+    "domains": 9,
+    "version": "2.2.0",
+    "last_updated": "2025-07-24",
+    "notes": "Major casing standardization to UPPER_CASE. Added missing analytics enums: EventType, EventCategory, EventPriority, DataSourceType. Consolidated priority system documentation with cross-references. Improved architectural documentation for intentional duplications."
+  },
+  "domains": {
+    "core": {
+      "count": 9,
+      "enums": [
+        "EntityStatus",
+        "ProcessingStatus", 
+        "HttpStatusCategory",
+        "Priority",
+        "QueuePriority",
+        "ComplexityLevel",
+        "ProcessingPriority",
+        "CoreEnvironment",
+        "TimeUnit"
+      ],
+      "notes": "Added PriorityConverters utilities for cross-system compatibility"
+    },
+    "user": {
+      "count": 4,
+      "enums": [
+        "UserRole",
+        "UserStatus", 
+        "Theme",
+        "UserVerificationType"
+      ]
+    },
+    "agents": {
+      "count": 11,
+      "enums": [
+        "CapabilityType",
+        "ProficiencyLevel",
+        "LearningStatus",
+        "AgentType",
+        "AgentRole",
+        "AgentStatus",
+        "LearningMode",
+        "SessionType",
+        "InteractionMode",
+        "InteractionType",
+        "MessageSentiment",
+        "IntentCategory"
+      ]
+    },
+    "generation": {
+      "count": 8,
+      "enums": [
+        "GenerationTaskStatus",
+        "ImageFormat",
+        "ImageSize",
+        "ImageQuality",
+        "ImageStyle",
+        "ImageGenerationType",
+        "QualityDimension",
+        "OpenAIModel"
+      ]
+    },
+    "storage": {
+      "count": 5,
+      "enums": [
+        "StorageTier",
+        "DeliveryMode",
+        "FileType",
+        "ObjectType",
+        "ChecksumAlgorithm"
+      ]
+    },
+    "analytics": {
+      "count": 7,
+      "enums": [
+        "EventType",
+        "EventCategory", 
+        "EventPriority",
+        "DataSourceType",
+        "MetricType",
+        "AggregationPeriod",
+        "ExportFormat"
+      ],
+      "notes": "Added missing analytics enums. Moved interfaces to separate analytics.interfaces.ts file."
+    },
+    "security": {
+      "count": 5,
+      "enums": [
+        "SecurityLevel",
+        "SessionStatus",
+        "NotificationChannel",
+        "NotificationType",
+        "SecurityVerificationType"
+      ]
+    },
+    "subscription": {
+      "count": 6,
+      "enums": [
+        "MembershipTier",
+        "PaymentProvider",
+        "PaymentMethodType",
+        "InvoiceStatus",
+        "BillingInterval",
+        "Currency"
+      ]
+    },
+    "notifications": {
+      "count": 1,
+      "enums": [
+        "DeliveryStatus"
+      ]
+    },
+    "utilities": {
+      "count": 12,
+      "enums": [
+        "ErrorCode",
+        "ErrorSeverity",
+        "ErrorCategory",
+        "HttpStatusCode",
+        "ServiceHealth",
+        "LogLevel",
+        "WebSocketEvent",
+        "MessageType",
+        "DeploymentEnvironment"
+      ]
+    }
+  },
+  "casing_standard": {
+    "enum_values": "UPPER_CASE",
+    "rationale": "Standardized to UPPER_CASE for consistency with database enum columns and TypeScript strict mode compatibility",
+    "examples": {
+      "correct": "ProcessingStatus.PENDING = 'PENDING'",
+      "incorrect": "ProcessingStatus.pending = 'pending'"
+    }
+  },
+  "intentional_duplications": {
+    "ErrorSeverity_vs_SecurityLevel": {
+      "reason": "Different semantic domains (error handling vs security assessment)",
+      "usage": "Separate database enum columns with different contexts",
+      "future": "Consider consolidation after database migration strategy"
+    },
+    "Priority_system_variants": {
+      "Priority": "Base numeric system (1-5)",
+      "QueuePriority": "Specialized numeric for generation queues (0-9)", 
+      "ProcessingPriority": "String values for AI agents (maps to Priority)",
+      "EventPriority": "String values for analytics events (maps to Priority)",
+      "utilities": "PriorityConverters provide cross-system compatibility"
+    }
+  },
+  "removed_enums": {
+    "ImpactLevel": "Removed in v2.1.0 - was duplicate of ErrorSeverity/SecurityLevel with negligible value, unused in entities",
+    "GenerationStatus": "Removed in v2.1.0 - was duplicate of ProcessingStatus/GenerationTaskStatus, unused in entities"
+  },
+  "renamed_enums": {
+    "Environment": "CoreEnvironment (core) + DeploymentEnvironment (utilities)",
+    "VerificationType": "UserVerificationType (user) + SecurityVerificationType (security)"
+  },
+  "architectural_improvements": {
+    "interfaces_separation": "Moved analytics interfaces from enum file to separate analytics.interfaces.ts",
+    "cross_references": "Added comprehensive cross-reference documentation between related enums",
+    "conversion_utilities": "Added PriorityConverters for seamless priority system interoperability",
+    "domain_documentation": "Enhanced domain-specific documentation with usage contexts"
+  },
+  "import_pattern": "import { EnumName } from '@imagine-creator/shared'"
+}

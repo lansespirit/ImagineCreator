@@ -12,7 +12,7 @@ import * as crypto from 'crypto';
 
 // Import enums and types from shared package
 import { 
-  VerificationType,
+  UserVerificationType as VerificationType,
 } from '@imagine-creator/shared';
 
 import { User } from './user.entity';

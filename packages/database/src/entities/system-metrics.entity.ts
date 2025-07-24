@@ -20,7 +20,7 @@ import {
   AlertSeverity,
   HealthStatus,
   PerformanceGrade
-} from '../enums';
+} from '@imagine-creator/shared';
 
 @Entity('system_metrics')
 @Index(['component', 'metricType', 'timestamp'])

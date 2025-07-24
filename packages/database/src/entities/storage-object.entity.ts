@@ -23,7 +23,7 @@ import {
   AccessLevel,
   ObjectType,
   ChecksumAlgorithm
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { StorageBucket } from './storage-bucket.entity';
 import { User } from './user.entity';

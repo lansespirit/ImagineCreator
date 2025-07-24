@@ -21,7 +21,7 @@ import {
   UsageOutcome,
   AIModel,
   ImageQuality
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { Template } from './template.entity';
 import { User } from './user.entity';

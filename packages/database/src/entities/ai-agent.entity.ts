@@ -26,7 +26,7 @@ import {
   EntityStatus,
   AIModel,
   ProcessingPriority
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { User } from './user.entity';
 import { AgentCapability } from './agent-capability.entity';

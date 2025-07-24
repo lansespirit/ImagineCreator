@@ -7,11 +7,22 @@ import {
   BeforeInsert,
   BeforeUpdate,
   Index,
+  OneToMany,
+  OneToOne,
 } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 
 // Import enums from shared package
 import { UserRole, UserStatus, MembershipTier } from '@imagine-creator/shared';
+
+// Import related entities for reverse relationships
+import { GenerationTask } from './generation-task.entity';
+import { UserSession } from './user-session.entity';
+import { UserPreferences } from './user-preferences.entity';
+import { UserSubscription } from './user-subscription.entity';
+import { AIAgent } from './ai-agent.entity';
+import { Category } from './category.entity';
+import { AuditLog } from './audit-log.entity';
 
 @Entity('users')
 @Index(['email'], { unique: true })
@@ -132,6 +143,29 @@ export class User {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  // === Core Relationships (High-frequency dashboard access) ===
+  @OneToMany(() => GenerationTask, task => task.user)
+  generationTasks!: GenerationTask[];
+
+  @OneToMany(() => UserSession, session => session.user)
+  sessions!: UserSession[];
+
+  @OneToOne(() => UserPreferences, preferences => preferences.user)
+  preferences?: UserPreferences;
+
+  // === Extended Relationships (On-demand loading) ===
+  @OneToMany(() => AIAgent, agent => agent.creator)
+  createdAgents!: AIAgent[];
+
+  @OneToMany(() => UserSubscription, subscription => subscription.user)
+  subscriptions!: UserSubscription[];
+
+  @OneToMany(() => Category, category => category.creator)
+  createdCategories!: Category[];
+
+  @OneToMany(() => AuditLog, log => log.user)
+  auditLogs!: AuditLog[];
 
   @BeforeInsert()
   @BeforeUpdate()

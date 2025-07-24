@@ -11,7 +11,7 @@
 /**
  * Environment types for deployment contexts
  */
-export enum Environment {
+export enum CoreEnvironment {
   DEVELOPMENT = 'development',
   TESTING = 'testing',
   STAGING = 'staging',

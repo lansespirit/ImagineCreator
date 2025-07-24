@@ -1,11 +1,10 @@
 /**
  * @fileoverview Unified enum exports for ImagineCreator
  * 
- * This file provides a centralized export point for all system enumerations,
- * organized by domain for better maintainability and discovery.
+ * Domain-organized enum structure following DDD principles
  * 
- * @version 2.0.0 - Restructured for domain separation
- * @architecture Follows DDD principles with clear domain boundaries
+ * @version 2.0.0 - Clean domain separation
+ * @architecture No legacy compatibility - pure domain structure
  */
 
 // ============================================================================
@@ -16,18 +15,52 @@ export * from './core/priority.enums';
 export * from './core/environment.enums';
 
 // ============================================================================
+// USER SYSTEM ENUMS
+// ============================================================================
+export * from './user/user.enums';
+
+// ============================================================================
 // AI AGENT SYSTEM ENUMS  
 // ============================================================================
 export * from './agents/capabilities.enums';
+export * from './agents/agent.enums';
+export * from './agents/interaction.enums';
 
 // ============================================================================
-// LEGACY COMPATIBILITY LAYER
+// GENERATION SYSTEM ENUMS
 // ============================================================================
-// Re-export commonly used enums from the old flat structure
-// for backwards compatibility during migration
+export * from './generation/task.enums';
+export * from './generation/image.enums';
+export * from './generation/models.enums';
+export * from './generation/quality.enums';
 
-// Core enums (maintained for compatibility)
-export { UserRole, UserStatus, MembershipTier } from '../types/enums';
+// ============================================================================
+// STORAGE SYSTEM ENUMS
+// ============================================================================
+export * from './storage/storage.enums';
 
-// Note: Additional domain exports will be added as migration progresses
-// TODO: Complete migration of all enums from types/enums.ts to domain structure
+// ============================================================================
+// ANALYTICS SYSTEM ENUMS
+// ============================================================================
+export * from './analytics/analytics.enums';
+
+// ============================================================================
+// SECURITY SYSTEM ENUMS
+// ============================================================================
+export * from './security/security.enums';
+
+// ============================================================================
+// SUBSCRIPTION SYSTEM ENUMS
+// ============================================================================
+export * from './subscription/subscription.enums';
+
+// ============================================================================
+// NOTIFICATION SYSTEM ENUMS
+// ============================================================================
+export * from './notifications/notification.enums';
+
+// ============================================================================
+// UTILITIES ENUMS
+// ============================================================================
+export * from './utilities/errors.enums';
+export * from './utilities/system.enums';

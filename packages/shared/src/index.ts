@@ -1,40 +1,42 @@
 // Shared utilities and types for ImagineCreator microservices
 
-// Primary API response types (authoritative source)
-export * from './types/api-response';
-
-// NEW: Domain-organized enums (v2.0 architecture) - PRIMARY SOURCE
+// ============================================================================
+// PRIMARY ENUMS (Domain-organized structure v2.0)
+// ============================================================================
 export * from './enums';
+
+// ============================================================================
+// API RESPONSE TYPES (authoritative source)
+// ============================================================================
+export * from './types/api-response';
 export * from './types/graphql';
 
-// Enhanced type definitions for comprehensive user service
+// ============================================================================
+// BUSINESS LOGIC INTERFACES (DTOs and API contracts)
+// ============================================================================
+export * from './interfaces';
+export * from './interfaces/user.interface';
+
+// ============================================================================
+// ENHANCED TYPE DEFINITIONS
+// ============================================================================
 export * from './types/subscription';
 export * from './types/security';
 
-// Business logic interfaces (DTOs and API contracts)
-export * from './interfaces';
-
-// User system specific exports (DTOs, not entities)
-export * from './interfaces/user.interface';
+// ============================================================================
+// EXCEPTION HANDLING
+// ============================================================================
 export * from './exceptions/user.exceptions';
 
-// Export API endpoints separately to avoid conflicts
+// ============================================================================
+// API ENDPOINTS
+// ============================================================================
 export { API_ENDPOINTS } from './api';
 
-// Constants and configuration
+// ============================================================================
+// UTILITIES AND HELPERS
+// ============================================================================
 export * from './constants';
-
-// Testing utilities (for test environments only)
 export * from './testing';
-
-// Utils
 export * from './utils';
-
-// Events
 export * from './events';
-
-// Type-safe configuration system (temporarily disabled due to dependency issues)
-// export * from './config/env.schema';
-// export * from './config/env.validator';
-// export * from './config/type-safe-config.service';
-// export * from './config/type-safe-config.module';

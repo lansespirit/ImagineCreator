@@ -5,7 +5,7 @@ import {
   PaymentMethodType,
   InvoiceStatus,
   BillingInterval
-} from './enums';
+} from '../enums';
 
 // Resource limits based on membership tier
 export interface ResourceLimits {

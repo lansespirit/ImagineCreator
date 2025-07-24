@@ -23,7 +23,7 @@ import {
   DeliveryMode,
   StorageTier,
   ProcessingStatus
-} from '../enums';
+} from '@imagine-creator/shared';
 
 import { GenerationTask } from './generation-task.entity';
 import { ImageEnhancement } from './image-enhancement.entity';
