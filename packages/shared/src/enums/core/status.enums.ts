@@ -1,9 +1,9 @@
 /**
  * @fileoverview Core system status enumerations
- * 
+ *
  * These enums define fundamental status types used across all domains
  * in the ImagineCreator system.
- * 
+ *
  * @version 1.0.0
  * @domain Core System
  */
@@ -16,7 +16,7 @@ export enum EntityStatus {
   INACTIVE = 'INACTIVE',
   PENDING = 'PENDING',
   ARCHIVED = 'ARCHIVED',
-  DELETED = 'DELETED'
+  DELETED = 'DELETED',
 }
 
 /**
@@ -32,7 +32,7 @@ export enum ProcessingStatus {
   CANCELLED = 'CANCELLED',
   TIMEOUT = 'TIMEOUT',
   RETRYING = 'RETRYING',
-  SUCCESS = 'SUCCESS'
+  SUCCESS = 'SUCCESS',
 }
 
 /**
@@ -42,5 +42,5 @@ export enum HttpStatusCategory {
   SUCCESS = 'SUCCESS',
   CLIENT_ERROR = 'CLIENT_ERROR',
   SERVER_ERROR = 'SERVER_ERROR',
-  REDIRECT = 'REDIRECT'
+  REDIRECT = 'REDIRECT',
 }

@@ -8,23 +8,22 @@
     "noEmit": true,
     "incremental": true,
     "tsBuildInfoFile": "../../tmp/packages/shared/tsconfig.tsbuildinfo",
-    
+
     // Shared package specific settings
-    "rootDir": ".",
     "outDir": "../../dist/packages/shared",
     "module": "esnext",
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    
+
     // React and frontend support (for components)
     "jsx": "react-jsx",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    
+
     // Shared library requirements
     "strictPropertyInitialization": false,
     "exactOptionalPropertyTypes": false,
-    
+
     // Enhanced type checking for development
     "strict": true,
     "noImplicitAny": true,
@@ -33,12 +32,12 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": false,
-    
+
     // Development convenience
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    
+
     // Path resolution
     "moduleResolution": "node",
     "baseUrl": "../..",
@@ -49,23 +48,13 @@
       "@imagine-creator/shared": ["packages/shared/src/index.ts"],
       "@imagine-creator/ui": ["apps/ui/src/index.ts"]
     },
-    
+
     // Node.js and testing types
     "types": ["node", "jest", "react", "react-dom"],
     "typeRoots": ["../../node_modules/@types", "./node_modules/@types"]
   },
-  "include": [
-    "src/**/*",
-    "__tests__/**/*",
-    "jest.config.js",
-    "jest.setup.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.d.ts",
-    "coverage"
-  ],
+  "include": ["src/**/*", "__tests__/**/*", "jest.config.js", "jest.setup.ts"],
+  "exclude": ["node_modules", "dist", "**/*.d.ts", "coverage"],
   "ts-node": {
     "esm": false,
     "experimentalSpecifierResolution": "node"

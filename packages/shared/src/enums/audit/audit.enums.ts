@@ -1,0 +1,98 @@
+/**
+ * @fileoverview Audit and compliance enumerations
+ *
+ * Defines audit actions, resource types, and compliance enums
+ * for the audit logging and compliance system.
+ *
+ * @version 1.0.0
+ * @domain Audit
+ */
+
+/**
+ * Actions that can be audited in the system
+ */
+export enum AuditAction {
+  // User management actions
+  USER_CREATED = 'USER_CREATED',
+  USER_UPDATED = 'USER_UPDATED',
+  USER_DELETED = 'USER_DELETED',
+  USER_LOGIN = 'USER_LOGIN',
+  USER_LOGOUT = 'USER_LOGOUT',
+  USER_PASSWORD_CHANGED = 'USER_PASSWORD_CHANGED',
+  USER_EMAIL_CHANGED = 'USER_EMAIL_CHANGED',
+
+  // Account security actions
+  ACCOUNT_LOCKED = 'ACCOUNT_LOCKED',
+  ACCOUNT_UNLOCKED = 'ACCOUNT_UNLOCKED',
+  TWO_FACTOR_ENABLED = 'TWO_FACTOR_ENABLED',
+  TWO_FACTOR_DISABLED = 'TWO_FACTOR_DISABLED',
+
+  // Session management
+  SESSION_CREATED = 'SESSION_CREATED',
+  SESSION_TERMINATED = 'SESSION_TERMINATED',
+  SESSION_EXTENDED = 'SESSION_EXTENDED',
+
+  // Data access actions
+  DATA_READ = 'DATA_READ',
+  DATA_CREATED = 'DATA_CREATED',
+  DATA_UPDATED = 'DATA_UPDATED',
+  DATA_DELETED = 'DATA_DELETED',
+  DATA_EXPORTED = 'DATA_EXPORTED',
+  DATA_IMPORTED = 'DATA_IMPORTED',
+
+  // Generation actions
+  IMAGE_GENERATED = 'IMAGE_GENERATED',
+  TEMPLATE_CREATED = 'TEMPLATE_CREATED',
+  TEMPLATE_UPDATED = 'TEMPLATE_UPDATED',
+  TEMPLATE_DELETED = 'TEMPLATE_DELETED',
+
+  // Subscription actions
+  SUBSCRIPTION_CREATED = 'SUBSCRIPTION_CREATED',
+  SUBSCRIPTION_UPDATED = 'SUBSCRIPTION_UPDATED',
+  SUBSCRIPTION_CANCELLED = 'SUBSCRIPTION_CANCELLED',
+  PAYMENT_PROCESSED = 'PAYMENT_PROCESSED',
+
+  // Administrative actions
+  ADMIN_ACTION = 'ADMIN_ACTION',
+  SYSTEM_CONFIGURATION_CHANGED = 'SYSTEM_CONFIGURATION_CHANGED',
+  PERMISSIONS_GRANTED = 'PERMISSIONS_GRANTED',
+  PERMISSIONS_REVOKED = 'PERMISSIONS_REVOKED',
+
+  // API and security actions
+  API_KEY_CREATED = 'API_KEY_CREATED',
+  API_KEY_REVOKED = 'API_KEY_REVOKED',
+  SECURITY_INCIDENT = 'SECURITY_INCIDENT',
+}
+
+/**
+ * Types of resources that can be audited
+ */
+export enum AuditResourceType {
+  // User-related resources
+  USER = 'USER',
+  USER_SESSION = 'USER_SESSION',
+  USER_PREFERENCES = 'USER_PREFERENCES',
+
+  // Content resources
+  TEMPLATE = 'TEMPLATE',
+  GENERATED_IMAGE = 'GENERATED_IMAGE',
+  CATEGORY = 'CATEGORY',
+
+  // AI Agent resources
+  AI_AGENT = 'AI_AGENT',
+  GENERATION_TASK = 'GENERATION_TASK',
+
+  // Subscription resources
+  SUBSCRIPTION = 'SUBSCRIPTION',
+  PAYMENT = 'PAYMENT',
+  INVOICE = 'INVOICE',
+
+  // System resources
+  SYSTEM_CONFIG = 'SYSTEM_CONFIG',
+  API_KEY = 'API_KEY',
+  AUDIT_LOG = 'AUDIT_LOG',
+
+  // Security resources
+  SECURITY_EVENT = 'SECURITY_EVENT',
+  EMAIL_VERIFICATION = 'EMAIL_VERIFICATION',
+}

@@ -1,9 +1,9 @@
 /**
- * @fileoverview Priority level enumerations  
- * 
+ * @fileoverview Priority level enumerations
+ *
  * Defines priority systems used for task scheduling, queue management,
  * and resource allocation across the system.
- * 
+ *
  * @version 2.0.0 - Consolidated priority system documentation
  * @domain Core System
  */
@@ -20,7 +20,7 @@ export enum Priority {
   NORMAL = 2,
   HIGH = 3,
   URGENT = 4,
-  CRITICAL = 5
+  CRITICAL = 5,
 }
 
 /**
@@ -35,7 +35,7 @@ export enum QueuePriority {
   HIGH = 3,
   URGENT = 4,
   PREMIUM = 5,
-  SYSTEM = 9
+  SYSTEM = 9,
 }
 
 /**
@@ -46,7 +46,7 @@ export enum ComplexityLevel {
   SIMPLE = 'SIMPLE',
   MODERATE = 'MODERATE',
   COMPLEX = 'COMPLEX',
-  EXPERT = 'EXPERT'
+  EXPERT = 'EXPERT',
 }
 
 /**
@@ -56,10 +56,10 @@ export enum ComplexityLevel {
  */
 export enum ProcessingPriority {
   LOW = 'LOW',
-  NORMAL = 'NORMAL', 
+  NORMAL = 'NORMAL',
   HIGH = 'HIGH',
   URGENT = 'URGENT',
-  CRITICAL = 'CRITICAL'
+  CRITICAL = 'CRITICAL',
 }
 
 /**
@@ -75,7 +75,7 @@ export const PriorityConverters = {
       [ProcessingPriority.NORMAL]: Priority.NORMAL,
       [ProcessingPriority.HIGH]: Priority.HIGH,
       [ProcessingPriority.URGENT]: Priority.URGENT,
-      [ProcessingPriority.CRITICAL]: Priority.CRITICAL
+      [ProcessingPriority.CRITICAL]: Priority.CRITICAL,
     };
     return mapping[processingPriority];
   },
@@ -89,7 +89,7 @@ export const PriorityConverters = {
       [Priority.NORMAL]: QueuePriority.NORMAL,
       [Priority.HIGH]: QueuePriority.HIGH,
       [Priority.URGENT]: QueuePriority.URGENT,
-      [Priority.CRITICAL]: QueuePriority.PREMIUM
+      [Priority.CRITICAL]: QueuePriority.PREMIUM,
     };
     return mapping[priority];
   },
@@ -105,10 +105,10 @@ export const PriorityConverters = {
       [QueuePriority.HIGH]: Priority.HIGH,
       [QueuePriority.URGENT]: Priority.URGENT,
       [QueuePriority.PREMIUM]: Priority.CRITICAL,
-      [QueuePriority.SYSTEM]: Priority.CRITICAL
+      [QueuePriority.SYSTEM]: Priority.CRITICAL,
     };
     return mapping[queuePriority];
-  }
+  },
 };
 
 // ImpactLevel removed - was duplicate of ErrorSeverity/SecurityLevel and unused in entities

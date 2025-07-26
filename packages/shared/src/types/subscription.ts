@@ -4,7 +4,7 @@ import {
   PaymentProvider,
   PaymentMethodType,
   InvoiceStatus,
-  BillingInterval
+  BillingInterval,
 } from '../enums';
 
 // Resource limits based on membership tier
@@ -29,16 +29,16 @@ export interface PaymentMethodDetails {
   brand?: string;
   expiryMonth?: number;
   expiryYear?: number;
-  
+
   // Bank account details
   bankName?: string;
   accountLast4?: string;
   routingNumber?: string;
-  
+
   // PayPal details
   paypalEmail?: string;
   paypalAccountId?: string;
-  
+
   // Additional metadata
   nickname?: string;
   billingAddress?: {

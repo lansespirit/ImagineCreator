@@ -1,8 +1,8 @@
 /**
  * @fileoverview AI model enumerations for generation
- * 
+ *
  * Defines available AI models and their configurations
- * 
+ *
  * @version 1.0.0
  * @domain Generation
  */
@@ -12,7 +12,7 @@
  */
 export enum OpenAIModel {
   DALL_E_2 = 'dall-e-2',
-  DALL_E_3 = 'dall-e-3'
+  DALL_E_3 = 'dall-e-3',
 }
 
 /**

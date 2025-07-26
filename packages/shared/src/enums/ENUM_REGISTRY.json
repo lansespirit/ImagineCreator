@@ -11,7 +11,7 @@
       "count": 9,
       "enums": [
         "EntityStatus",
-        "ProcessingStatus", 
+        "ProcessingStatus",
         "HttpStatusCategory",
         "Priority",
         "QueuePriority",
@@ -24,12 +24,7 @@
     },
     "user": {
       "count": 4,
-      "enums": [
-        "UserRole",
-        "UserStatus", 
-        "Theme",
-        "UserVerificationType"
-      ]
+      "enums": ["UserRole", "UserStatus", "Theme", "UserVerificationType"]
     },
     "agents": {
       "count": 11,
@@ -63,19 +58,13 @@
     },
     "storage": {
       "count": 5,
-      "enums": [
-        "StorageTier",
-        "DeliveryMode",
-        "FileType",
-        "ObjectType",
-        "ChecksumAlgorithm"
-      ]
+      "enums": ["StorageTier", "DeliveryMode", "FileType", "ObjectType", "ChecksumAlgorithm"]
     },
     "analytics": {
       "count": 7,
       "enums": [
         "EventType",
-        "EventCategory", 
+        "EventCategory",
         "EventPriority",
         "DataSourceType",
         "MetricType",
@@ -86,13 +75,7 @@
     },
     "security": {
       "count": 5,
-      "enums": [
-        "SecurityLevel",
-        "SessionStatus",
-        "NotificationChannel",
-        "NotificationType",
-        "SecurityVerificationType"
-      ]
+      "enums": ["SecurityLevel", "SessionStatus", "NotificationChannel", "NotificationType", "SecurityVerificationType"]
     },
     "subscription": {
       "count": 6,
@@ -107,9 +90,7 @@
     },
     "notifications": {
       "count": 1,
-      "enums": [
-        "DeliveryStatus"
-      ]
+      "enums": ["DeliveryStatus"]
     },
     "utilities": {
       "count": 12,
@@ -142,7 +123,7 @@
     },
     "Priority_system_variants": {
       "Priority": "Base numeric system (1-5)",
-      "QueuePriority": "Specialized numeric for generation queues (0-9)", 
+      "QueuePriority": "Specialized numeric for generation queues (0-9)",
       "ProcessingPriority": "String values for AI agents (maps to Priority)",
       "EventPriority": "String values for analytics events (maps to Priority)",
       "utilities": "PriorityConverters provide cross-system compatibility"

@@ -16,19 +16,19 @@ export interface ResourceLimits {
   imagesPerMonth: number;
   templatesPerMonth: number;
   concurrentGenerations: number;
-  
+
   // Storage limits
   storageQuotaGB: number;
   maxFileSize: number; // bytes
-  
+
   // API access
   apiCallsPerDay: number;
   apiCallsPerMinute: number;
-  
+
   // Session limits
   maxConcurrentSessions: number;
   sessionTimeoutMinutes: number;
-  
+
   // Advanced features
   priorityQueue: boolean;
   bulkOperations: boolean;
@@ -42,21 +42,21 @@ export interface UsageMetrics {
   // Current period usage
   currentPeriodStart: Date;
   currentPeriodEnd: Date;
-  
+
   // Usage counters
   imagesGenerated: number;
   templatesCreated: number;
   storageUsedBytes: number;
   apiCallsToday: number;
   concurrentGenerations: number;
-  
+
   // Historical data
   last30DaysUsage: {
     images: number;
     storage: number;
     apiCalls: number;
   };
-  
+
   // Utilization percentages
   utilizationPercentage: {
     images: number;
@@ -139,16 +139,16 @@ export interface PaymentMethodDetails {
   last4?: string;
   expiryMonth?: number;
   expiryYear?: number;
-  
+
   // Bank account details
   bankName?: string;
   accountType?: string;
   routingNumber?: string;
   accountLast4?: string;
-  
+
   // PayPal details
   paypalEmail?: string;
-  
+
   // Common fields
   country?: string;
   currency?: string;
@@ -299,7 +299,12 @@ export interface SubscriptionHealth {
 
 export interface SubscriptionWebhookEvent {
   id: string;
-  type: 'subscription.created' | 'subscription.updated' | 'subscription.canceled' | 'payment.succeeded' | 'payment.failed';
+  type:
+    | 'subscription.created'
+    | 'subscription.updated'
+    | 'subscription.canceled'
+    | 'payment.succeeded'
+    | 'payment.failed';
   data: {
     subscriptionId: string;
     customerId: string;

@@ -6,7 +6,13 @@
   "scripts": {
     "build": "nx build database",
     "test": "nx test database",
-    "lint": "nx lint database"
+    "lint": "nx lint database",
+    "seed": "tsx src/seeds/main.ts",
+    "seed:users": "tsx src/seeds/main.ts seed --entity User",
+    "seed:all": "tsx src/seeds/main.ts seed",
+    "seed:clear": "tsx src/seeds/main.ts clear",
+    "seed:validate": "tsx src/seeds/main.ts validate",
+    "seed:status": "tsx src/seeds/main.ts status"
   },
   "dependencies": {
     "@imagine-creator/shared": "file:../shared",
@@ -20,6 +26,7 @@
     "@types/bcrypt": "^5.0.2",
     "@types/node": "^24.0.14",
     "@types/pg": "^8.11.0",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "tsx": "^4.19.2"
   }
 }

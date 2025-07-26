@@ -1,8 +1,8 @@
 /**
  * @fileoverview Generation image and model enumerations
- * 
+ *
  * Core enums for image generation, sizing, quality, and AI model selection
- * 
+ *
  * @version 1.0.0
  * @domain Generation
  */
@@ -13,7 +13,7 @@
 export enum ImageFormat {
   PNG = 'png',
   JPEG = 'jpeg',
-  WEBP = 'webp'
+  WEBP = 'webp',
 }
 
 /**
@@ -21,11 +21,11 @@ export enum ImageFormat {
  */
 export enum ImageSize {
   SMALL = '256x256',
-  MEDIUM = '512x512', 
+  MEDIUM = '512x512',
   LARGE = '1024x1024',
-  SQUARE_1024 = '1024x1024',  // Alias for entity compatibility
+  SQUARE_1024 = '1024x1024', // Alias for entity compatibility
   PORTRAIT = '1024x1792',
-  LANDSCAPE = '1792x1024'
+  LANDSCAPE = '1792x1024',
 }
 
 /**
@@ -33,7 +33,7 @@ export enum ImageSize {
  */
 export enum ImageQuality {
   STANDARD = 'standard',
-  HD = 'hd'
+  HD = 'hd',
 }
 
 /**
@@ -41,7 +41,7 @@ export enum ImageQuality {
  */
 export enum ImageStyle {
   VIVID = 'vivid',
-  NATURAL = 'natural'
+  NATURAL = 'natural',
 }
 
 /**
@@ -49,6 +49,6 @@ export enum ImageStyle {
  */
 export enum ImageGenerationType {
   GENERATION = 'generation',
-  VARIATION = 'variation', 
-  EDIT = 'edit'
+  VARIATION = 'variation',
+  EDIT = 'edit',
 }

@@ -25,11 +25,10 @@ interface SessionEntityShape {
 
 /**
  * Test Data Factories
- * 
+ *
  * Provides pre-configured test data for common entities
  */
 export class TestDataFactory {
-  
   /**
    * Create test user data
    */
@@ -49,7 +48,10 @@ export class TestDataFactory {
   /**
    * Create test user session data
    */
-  static createUserSessionData(userId: string, overrides: Partial<SessionEntityShape> = {}): Partial<SessionEntityShape> {
+  static createUserSessionData(
+    userId: string,
+    overrides: Partial<SessionEntityShape> = {}
+  ): Partial<SessionEntityShape> {
     return {
       userId,
       tokenHash: 'test-token-hash',
@@ -64,20 +66,20 @@ export class TestDataFactory {
    */
   static createUsersWithRoles(): Partial<UserEntityShape>[] {
     return [
-      this.createUserData({ 
-        email: 'admin@test.com', 
+      this.createUserData({
+        email: 'admin@test.com',
         role: UserRole.ADMIN,
-        firstName: 'Admin'
+        firstName: 'Admin',
       }),
-      this.createUserData({ 
-        email: 'user@test.com', 
+      this.createUserData({
+        email: 'user@test.com',
         role: UserRole.USER,
-        firstName: 'Regular'
+        firstName: 'Regular',
       }),
-      this.createUserData({ 
-        email: 'moderator@test.com', 
+      this.createUserData({
+        email: 'moderator@test.com',
         role: UserRole.MODERATOR,
-        firstName: 'Moderator' 
+        firstName: 'Moderator',
       }),
     ];
   }
@@ -85,7 +87,7 @@ export class TestDataFactory {
 
 /**
  * Test Database Seeder
- * 
+ *
  * Utility for seeding test databases with common data patterns
  */
 export class TestDatabaseSeeder {
@@ -99,10 +101,10 @@ export class TestDatabaseSeeder {
    * Seed basic user data
    */
   async seedUsers<T>(userEntityClass: new () => T, count: number = 3): Promise<T[]> {
-    const userData = Array.from({ length: count }, (_, i) => 
-      TestDataFactory.createUserData({ 
+    const userData = Array.from({ length: count }, (_, i) =>
+      TestDataFactory.createUserData({
         email: `user-${i}@test.com`,
-        firstName: `User${i}`
+        firstName: `User${i}`,
       })
     );
 
@@ -116,7 +118,7 @@ export class TestDatabaseSeeder {
     const adminData = TestDataFactory.createUserData({
       email: 'admin@test.com',
       role: UserRole.ADMIN,
-      firstName: 'Admin'
+      firstName: 'Admin',
     });
 
     const [admin] = await this.dbManager.seedTestData(userEntityClass, [adminData]);
@@ -130,15 +132,13 @@ export class TestDatabaseSeeder {
     userEntityClass: new () => TUser,
     sessionEntityClass: new () => TSession,
     userCount: number = 2
-  ): Promise<{ users: TUser[], sessions: TSession[] }> {
+  ): Promise<{ users: TUser[]; sessions: TSession[] }> {
     const users = await this.seedUsers(userEntityClass, userCount);
-    
-    const sessionData = users.map((user: any) => 
-      TestDataFactory.createUserSessionData(user.id)
-    );
+
+    const sessionData = users.map((user: any) => TestDataFactory.createUserSessionData(user.id));
 
     const sessions = await this.dbManager.seedTestData(sessionEntityClass, sessionData);
-    
+
     return { users, sessions };
   }
 
@@ -155,11 +155,10 @@ export class TestDatabaseSeeder {
 
 /**
  * Test Assertion Helpers
- * 
+ *
  * Common assertions for database testing
  */
 export class TestAssertions {
-  
   /**
    * Assert user properties
    */
@@ -167,7 +166,7 @@ export class TestAssertions {
     expect(user.id).toBeDefined();
     expect(user.createdAt).toBeDefined();
     expect(user.updatedAt).toBeDefined();
-    
+
     if (expected.email) expect(user.email).toBe(expected.email);
     if (expected.firstName) expect(user.firstName).toBe(expected.firstName);
     if (expected.lastName) expect(user.lastName).toBe(expected.lastName);
@@ -207,7 +206,6 @@ export class TestAssertions {
  * Mock Factories for External Services
  */
 export class TestMockFactory {
-  
   /**
    * Create mock JWT service
    */
@@ -241,7 +239,7 @@ export class TestMockFactory {
             database: 'imagine_creator_test',
           },
         };
-        
+
         return overrides[key] || defaults[key];
       }),
     };
@@ -284,7 +282,7 @@ export const testSetup = {
    * Common test data
    */
   data: TestDataFactory,
-  
+
   /**
    * Database seeding utilities
    */

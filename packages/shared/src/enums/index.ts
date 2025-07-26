@@ -1,8 +1,8 @@
 /**
  * @fileoverview Unified enum exports for ImagineCreator
- * 
+ *
  * Domain-organized enum structure following DDD principles
- * 
+ *
  * @version 2.0.0 - Clean domain separation
  * @architecture No legacy compatibility - pure domain structure
  */
@@ -15,12 +15,17 @@ export * from './core/priority.enums';
 export * from './core/environment.enums';
 
 // ============================================================================
+// AUDIT SYSTEM ENUMS
+// ============================================================================
+export * from './audit/audit.enums';
+
+// ============================================================================
 // USER SYSTEM ENUMS
 // ============================================================================
 export * from './user/user.enums';
 
 // ============================================================================
-// AI AGENT SYSTEM ENUMS  
+// AI AGENT SYSTEM ENUMS
 // ============================================================================
 export * from './agents/capabilities.enums';
 export * from './agents/agent.enums';
@@ -50,6 +55,11 @@ export * from './analytics/analytics.enums';
 export * from './security/security.enums';
 
 // ============================================================================
+// TEMPLATE SYSTEM ENUMS
+// ============================================================================
+export * from './templates/template.enums';
+
+// ============================================================================
 // SUBSCRIPTION SYSTEM ENUMS
 // ============================================================================
 export * from './subscription/subscription.enums';
@@ -64,3 +74,4 @@ export * from './notifications/notification.enums';
 // ============================================================================
 export * from './utilities/errors.enums';
 export * from './utilities/system.enums';
+export * from './utilities/config.enums';

@@ -5,106 +5,96 @@ import 'reflect-metadata';
 // CORE DATABASE ENTITIES (Authoritative source)
 // =====================================================
 
-// Core user and authentication entities
-export * from './entities/user.entity';
-export * from './entities/user-session.entity';
+// Core user and authentication entities (Normalized design)
+export * from './entities/core/user.entity';
+export * from './entities/core/user-auth.entity';
+export * from './entities/core/user-security.entity';
+export * from './entities/core/user-compliance.entity';
+export * from './entities/core/user-session.entity';
+export * from './entities/core/user-preferences.entity';
+export * from './entities/core/email-verification.entity';
 
 // Content and generation entities
-export * from './entities/category.entity';
-export * from './entities/prompt-template.entity';
-export * from './entities/prompt-embedding.entity';
-export * from './entities/generation-task.entity';
-export * from './entities/generated-image.entity';
+export * from './entities/content/category.entity';
+export * from './entities/content/prompt-template.entity';
+export * from './entities/content/prompt-embedding.entity';
+export * from './entities/content/generated-image.entity';
+export * from './entities/content/template.entity';
+export * from './entities/content/template-version.entity';
+export * from './entities/content/template-usage.entity';
+export * from './entities/content/template-tag.entity';
+
+// Generation and image processing
+export * from './entities/generation/generation-task.entity';
+export * from './entities/generation/generation-queue.entity';
+export * from './entities/generation/progress-tracking.entity';
+export * from './entities/generation/quality-assessment.entity';
+export * from './entities/generation/generation-cost-tracking.entity';
+export * from './entities/generation/image-enhancement.entity';
 
 // =====================================================
 // ENHANCED USER SERVICE ENTITIES
 // =====================================================
 
 // Subscription and membership management
-export * from './entities/user-membership.entity';
-export * from './entities/user-subscription.entity';
-export * from './entities/payment-method.entity';
-export * from './entities/invoice.entity';
-export * from './entities/usage-metrics.entity';
-export * from './entities/user-metrics.entity';
-
-// Email verification and communication
-export * from './entities/email-verification.entity';
-
-// User personalization and preferences
-export * from './entities/user-preferences.entity';
+export * from './entities/subscription/user-membership.entity';
+export * from './entities/subscription/user-subscription.entity';
+export * from './entities/subscription/payment-method.entity';
+export * from './entities/subscription/invoice.entity';
+export * from './entities/subscription/usage-metrics.entity';
 
 // Security, compliance and audit logging
-export * from './entities/audit-log.entity';
-export * from './entities/security-audit-event.entity';
+export * from './entities/security/audit-log.entity';
+export * from './entities/security/security-audit-event.entity';
 
 // =====================================================
 // IMAGE GENERATION SERVICE ENTITIES
 // =====================================================
 
-// Core generation workflow
-export * from './entities/generation-queue.entity';
-export * from './entities/progress-tracking.entity';
-export * from './entities/quality-assessment.entity';
-export * from './entities/generation-cost-tracking.entity';
-
 // AI model management
-export * from './entities/ai-model-provider.entity';
-export * from './entities/ai-model-configuration.entity';
-
-// Image processing and enhancement
-export * from './entities/image-enhancement.entity';
-
-// =====================================================
-// TEMPLATE MANAGEMENT SERVICE ENTITIES
-// =====================================================
-
-// Template system
-export * from './entities/template.entity';
-export * from './entities/template-version.entity';
-export * from './entities/template-usage.entity';
-export * from './entities/template-tag.entity';
+export * from './entities/ai-agents/ai-model-provider.entity';
+export * from './entities/ai-agents/ai-model-configuration.entity';
 
 // =====================================================
 // AI AGENT SERVICE ENTITIES
 // =====================================================
 
 // Core AI agent system
-export * from './entities/ai-agent.entity';
-export * from './entities/agent-capability.entity';
-export * from './entities/agent-configuration.entity';
-export * from './entities/agent-session.entity';
-export * from './entities/agent-interaction.entity';
-export * from './entities/agent-learning.entity';
+export * from './entities/ai-agents/ai-agent.entity';
+export * from './entities/ai-agents/llm-provider.entity';
+export * from './entities/ai-agents/agent-capability.entity';
+export * from './entities/ai-agents/agent-configuration.entity';
+export * from './entities/ai-agents/agent-session.entity';
+export * from './entities/ai-agents/agent-interaction.entity';
+export * from './entities/ai-agents/agent-learning.entity';
 
 // =====================================================
 // ANALYTICS SERVICE ENTITIES
 // =====================================================
 
 // Analytics and reporting
-export * from './entities/analytics-event.entity';
-export * from './entities/analytics-dashboard.entity';
-export * from './entities/analytics-widget.entity';
-export * from './entities/business-metrics.entity';
+export * from './entities/analytics/analytics-event.entity';
+export * from './entities/analytics/analytics-dashboard.entity';
+export * from './entities/analytics/analytics-widget.entity';
+export * from './entities/analytics/business-metrics.entity';
+export * from './entities/analytics/user-metrics.entity';
+export * from './entities/analytics/system-metrics.entity';
 
 // =====================================================
 // STORAGE SERVICE ENTITIES
 // =====================================================
 
 // Cloud storage management
-export * from './entities/storage-bucket.entity';
-export * from './entities/storage-object.entity';
-export * from './entities/storage-operation.entity';
+export * from './entities/shared/storage-bucket.entity';
+export * from './entities/shared/storage-object.entity';
+export * from './entities/shared/storage-operation.entity';
 
 // =====================================================
 // SHARED CROSS-SERVICE ENTITIES
 // =====================================================
 
 // Communications and notifications
-export * from './entities/notification.entity';
-
-// System monitoring and metrics
-export * from './entities/system-metrics.entity';
+export * from './entities/shared/notification.entity';
 
 // =====================================================
 // DATABASE CONFIGURATION AND UTILITIES

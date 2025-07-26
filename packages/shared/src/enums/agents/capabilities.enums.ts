@@ -1,9 +1,9 @@
 /**
  * @fileoverview AI Agent capability enumerations
- * 
+ *
  * Defines capability types, proficiency levels, and learning status
  * for the AI agent system capability tracking.
- * 
+ *
  * @version 1.0.0
  * @domain AI Agents
  */
@@ -23,7 +23,7 @@ export enum CapabilityType {
   MODERATION = 'MODERATION',
   LEARNING = 'LEARNING',
   REASONING = 'REASONING',
-  CREATIVE = 'CREATIVE'
+  CREATIVE = 'CREATIVE',
 }
 
 /**
@@ -36,7 +36,7 @@ export enum ProficiencyLevel {
   INTERMEDIATE = 'INTERMEDIATE',
   ADVANCED = 'ADVANCED',
   EXPERT = 'EXPERT',
-  MASTER = 'MASTER'
+  MASTER = 'MASTER',
 }
 
 /**
@@ -50,5 +50,5 @@ export enum LearningStatus {
   PROFICIENT = 'PROFICIENT',
   MASTERED = 'MASTERED',
   DECLINED = 'DECLINED',
-  REFRESHING = 'REFRESHING'
+  REFRESHING = 'REFRESHING',
 }

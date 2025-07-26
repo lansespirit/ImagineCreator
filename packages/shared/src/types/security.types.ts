@@ -1,5 +1,5 @@
 import {
-  VerificationType,
+  UserVerificationType,
   SessionStatus,
   SecurityLevel,
   UserRole,
@@ -59,24 +59,24 @@ export interface UserSession {
   userId: string;
   tokenHash: string;
   status: SessionStatus;
-  
+
   // Device and location tracking
   deviceId?: string;
   deviceInfo: DeviceInfo;
   userAgent?: string;
   ipAddress: string;
   location?: SessionLocation;
-  
+
   // Session lifecycle
   createdAt: Date;
   lastActivityAt: Date;
   expiresAt: Date;
   terminatedAt?: Date;
-  
+
   // Security metadata
   securityFlags: SecurityFlag[];
   riskScore: number;
-  
+
   // Session data
   metadata: Record<string, any>;
 }
@@ -104,7 +104,13 @@ export interface SessionLocation {
 }
 
 export interface SecurityFlag {
-  type: 'SUSPICIOUS_LOCATION' | 'NEW_DEVICE' | 'CONCURRENT_SESSIONS' | 'VPN_DETECTED' | 'TOR_DETECTED' | 'UNUSUAL_ACTIVITY';
+  type:
+    | 'SUSPICIOUS_LOCATION'
+    | 'NEW_DEVICE'
+    | 'CONCURRENT_SESSIONS'
+    | 'VPN_DETECTED'
+    | 'TOR_DETECTED'
+    | 'UNUSUAL_ACTIVITY';
   severity: SecurityLevel;
   timestamp: Date;
   description: string;
@@ -128,7 +134,7 @@ export interface EmailVerification {
   userId: string;
   email: string;
   token: string;
-  type: VerificationType;
+  type: UserVerificationType;
   expiresAt: Date;
   verifiedAt?: Date;
   attempts: number;
@@ -140,7 +146,7 @@ export interface EmailVerification {
 
 export interface EmailVerificationRequest {
   email: string;
-  type: VerificationType;
+  type: UserVerificationType;
   redirectUrl?: string;
   language?: string;
 }
@@ -238,36 +244,36 @@ export interface ChangePasswordResponse {
 
 export interface AccountSecurity {
   userId: string;
-  
+
   // Login security
   failedLoginAttempts: number;
   lastFailedLoginAt?: Date;
   lockedUntil?: Date;
   lockReason?: string;
-  
+
   // Password security
   passwordLastChanged: Date;
   passwordExpiresAt?: Date;
   previousPasswordHashes: string[];
-  
+
   // Two-factor authentication
   twoFactorEnabled: boolean;
   twoFactorSecret?: string;
   backupCodes?: string[];
   lastTwoFactorUsed?: Date;
-  
+
   // Device and location tracking
   knownDevices: KnownDevice[];
   trustedLocations: TrustedLocation[];
-  
+
   // Security alerts
   securityAlerts: SecurityAlert[];
   lastSecurityReview: Date;
-  
+
   // Recovery options
   recoveryEmail?: string;
   recoveryPhone?: string;
-  
+
   metadata: Record<string, any>;
   updatedAt: Date;
 }
@@ -308,7 +314,7 @@ export interface SecurityAlert {
   actions: SecurityAlertAction[];
 }
 
-export type SecurityAlertType = 
+export type SecurityAlertType =
   | 'SUSPICIOUS_LOGIN'
   | 'NEW_DEVICE_LOGIN'
   | 'NEW_LOCATION_LOGIN'
@@ -371,29 +377,29 @@ export interface ApiKey {
   keyHash: string;
   name: string;
   description?: string;
-  
+
   // Permissions and scope
   scopes: string[];
   permissions: ApiPermission[];
-  
+
   // Usage limits
   rateLimits: RateLimitConfig[];
   usageQuota?: {
     requestsPerDay: number;
     requestsPerMonth: number;
   };
-  
+
   // Security settings
   allowedIps?: string[];
   allowedDomains?: string[];
   requireHttps: boolean;
-  
+
   // Lifecycle
   createdAt: Date;
   lastUsedAt?: Date;
   expiresAt?: Date;
   revokedAt?: Date;
-  
+
   // Usage tracking
   usageStats: ApiKeyUsageStats;
 }
@@ -423,32 +429,32 @@ export interface SecurityMonitoringEvent {
   type: 'AUTHENTICATION' | 'AUTHORIZATION' | 'SESSION' | 'API' | 'DATA_ACCESS';
   category: string;
   severity: SecurityLevel;
-  
+
   // Event details
   userId?: string;
   sessionId?: string;
   apiKeyId?: string;
   resource?: string;
   action: string;
-  
+
   // Context
   ipAddress: string;
   userAgent?: string;
   location?: SessionLocation;
-  
+
   // Timing
   timestamp: Date;
   duration?: number;
-  
+
   // Results
   success: boolean;
   errorCode?: string;
   errorMessage?: string;
-  
+
   // Risk assessment
   riskScore: number;
   riskFactors: string[];
-  
+
   // Metadata
   metadata: Record<string, any>;
 }
@@ -458,7 +464,7 @@ export interface SecurityMetrics {
     start: Date;
     end: Date;
   };
-  
+
   // Authentication metrics
   authentication: {
     totalAttempts: number;
@@ -467,7 +473,7 @@ export interface SecurityMetrics {
     blockedAttempts: number;
     uniqueUsers: number;
   };
-  
+
   // Session metrics
   sessions: {
     totalSessions: number;
@@ -475,7 +481,7 @@ export interface SecurityMetrics {
     concurrentPeak: number;
     suspiciousSessions: number;
   };
-  
+
   // Security events
   securityEvents: {
     totalEvents: number;
@@ -483,14 +489,14 @@ export interface SecurityMetrics {
     resolvedEvents: number;
     falsePositives: number;
   };
-  
+
   // Geographic distribution
   locations: {
     country: string;
     count: number;
     riskLevel: SecurityLevel;
   }[];
-  
+
   // Threat intelligence
   threats: {
     type: string;
@@ -523,7 +529,7 @@ export interface ComplianceReport {
     start: Date;
     end: Date;
   };
-  
+
   // Security controls
   controls: {
     controlId: string;
@@ -532,14 +538,14 @@ export interface ComplianceReport {
     evidence: string[];
     findings: string[];
   }[];
-  
+
   // Risk assessment
   riskAssessment: {
     overallRisk: SecurityLevel;
     riskFactors: string[];
     mitigation: string[];
   };
-  
+
   // Recommendations
   recommendations: {
     priority: 'HIGH' | 'MEDIUM' | 'LOW';
@@ -547,7 +553,7 @@ export interface ComplianceReport {
     dueDate?: Date;
     assignee?: string;
   }[];
-  
+
   generatedAt: Date;
   generatedBy: string;
   approvedBy?: string;

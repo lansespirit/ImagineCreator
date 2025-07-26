@@ -22,6 +22,8 @@ export * from './interfaces/user.interface';
 // ============================================================================
 export * from './types/subscription';
 export * from './types/security';
+export * from './types/audit.types';
+export * from './types/security.types';
 
 // ============================================================================
 // EXCEPTION HANDLING

@@ -1,8 +1,8 @@
 /**
  * @fileoverview Error handling enumerations
- * 
+ *
  * Error codes, severity levels, and categorization for system-wide error handling
- * 
+ *
  * @version 1.0.0
  * @domain Utilities
  */
@@ -33,7 +33,7 @@ export enum ErrorCode {
   PASSWORD_RESET_EXPIRED = 'PASSWORD_RESET_EXPIRED',
   PASSWORD_RESET_INVALID_TOKEN = 'PASSWORD_RESET_INVALID_TOKEN',
 
-  // Account security errors  
+  // Account security errors
   ACCOUNT_LOCKED = 'ACCOUNT_LOCKED',
   TOO_MANY_LOGIN_ATTEMPTS = 'TOO_MANY_LOGIN_ATTEMPTS',
   SESSION_LIMIT_EXCEEDED = 'SESSION_LIMIT_EXCEEDED',
@@ -46,7 +46,7 @@ export enum ErrorCode {
   SUBSCRIPTION_PAST_DUE = 'SUBSCRIPTION_PAST_DUE',
   INVALID_SUBSCRIPTION_TIER = 'INVALID_SUBSCRIPTION_TIER',
   SUBSCRIPTION_LIMIT_EXCEEDED = 'SUBSCRIPTION_LIMIT_EXCEEDED',
-  
+
   // Payment processing errors
   PAYMENT_FAILED = 'PAYMENT_FAILED',
   PAYMENT_METHOD_INVALID = 'PAYMENT_METHOD_INVALID',
@@ -115,34 +115,34 @@ export enum ErrorCode {
   INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR',
   SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE',
   TIMEOUT_ERROR = 'TIMEOUT_ERROR',
-  UNKNOWN_ERROR = 'UNKNOWN_ERROR'
+  UNKNOWN_ERROR = 'UNKNOWN_ERROR',
 }
 
 /**
  * Error severity levels for categorizing the impact of errors
- * 
+ *
  * ARCHITECTURAL NOTE: This enum has identical values to SecurityLevel but serves different semantic purposes:
  * - ErrorSeverity: Used for storage operations, system errors, and general error handling
  * - SecurityLevel: Used for security events, audit logs, user sessions, and threat assessment
- * 
+ *
  * Both are required because:
  * 1. They're used in separate database enum columns with different contexts
  * 2. They represent different domains (error handling vs security assessment)
  * 3. Future evolution may require different values (e.g., ERROR_RECOVERY vs THREAT_IMMINENT)
- * 
+ *
  * Future consideration: Could be unified after database migration strategy determines
  * if separate enum columns can be consolidated without data loss.
- * 
- * Cross-references: 
+ *
+ * Cross-references:
  * - SecurityLevel (security/security.enums.ts) - Security risk assessment
  * - Priority (core/priority.enums.ts) - General system priorities
  * - EventPriority (analytics/analytics.enums.ts) - Analytics event priorities
  */
 export enum ErrorSeverity {
-  LOW = 'LOW',           // Minor errors, recoverable, minimal impact
-  MEDIUM = 'MEDIUM',     // Moderate errors, some user impact, requires attention
-  HIGH = 'HIGH',         // Significant errors, major user impact, urgent fix needed
-  CRITICAL = 'CRITICAL'  // System-breaking errors, immediate response required
+  LOW = 'LOW', // Minor errors, recoverable, minimal impact
+  MEDIUM = 'MEDIUM', // Moderate errors, some user impact, requires attention
+  HIGH = 'HIGH', // Significant errors, major user impact, urgent fix needed
+  CRITICAL = 'CRITICAL', // System-breaking errors, immediate response required
 }
 
 export enum ErrorCategory {
@@ -154,5 +154,5 @@ export enum ErrorCategory {
   EXTERNAL_SERVICE = 'EXTERNAL_SERVICE',
   SYSTEM = 'SYSTEM',
   RATE_LIMITING = 'RATE_LIMITING',
-  FILE_HANDLING = 'FILE_HANDLING'
+  FILE_HANDLING = 'FILE_HANDLING',
 }

@@ -1,8 +1,4 @@
-import {
-  Theme,
-  NotificationChannel,
-  NotificationType,
-} from '../enums';
+import { Theme, NotificationChannel, NotificationType } from '../enums';
 
 // =====================================================
 // USER PREFERENCES CORE TYPES
@@ -11,34 +7,34 @@ import {
 export interface UserPreferences {
   id: string;
   userId: string;
-  
+
   // Localization preferences
   language: string;
   timezone: string;
   currency: string;
   dateFormat: string;
   timeFormat: '12h' | '24h';
-  
+
   // UI/UX preferences
   theme: Theme;
   compactMode: boolean;
   animationsEnabled: boolean;
   tooltipsEnabled: boolean;
-  
+
   // Notification preferences
   emailNotifications: NotificationSettings;
   pushNotifications: NotificationSettings;
   inAppNotifications: NotificationSettings;
-  
+
   // Privacy settings
   privacySettings: PrivacySettings;
-  
+
   // Brand and creative preferences
   brandSettings: BrandSettings;
-  
+
   // Workflow preferences
   workflowSettings: WorkflowSettings;
-  
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -54,7 +50,7 @@ export interface NotificationSettings {
   quietHours?: {
     enabled: boolean;
     startTime: string; // HH:mm format
-    endTime: string;   // HH:mm format
+    endTime: string; // HH:mm format
     timezone: string;
   };
   frequency?: 'IMMEDIATE' | 'DAILY_DIGEST' | 'WEEKLY_DIGEST';
@@ -79,34 +75,34 @@ export interface PrivacySettings {
   profileVisible: boolean;
   showOnlineStatus: boolean;
   allowDirectMessages: boolean;
-  
+
   // Data sharing preferences
   analyticsSharing: boolean;
   usageDataSharing: boolean;
   crashReportSharing: boolean;
-  
+
   // Marketing preferences
   marketingEmails: boolean;
   productUpdates: boolean;
   partnerOffers: boolean;
-  
+
   // GDPR/Privacy compliance
   dataProcessingConsent: {
-    essential: boolean;           // Always true, required for service
-    analytics: boolean;           // Optional analytics tracking
-    marketing: boolean;           // Marketing communications
+    essential: boolean; // Always true, required for service
+    analytics: boolean; // Optional analytics tracking
+    marketing: boolean; // Marketing communications
     personalizedContent: boolean; // Content personalization
     thirdPartyIntegrations: boolean; // External service integrations
   };
-  
+
   // Cookie preferences
   cookieConsent: {
-    essential: boolean;      // Always true
-    functional: boolean;     // Remember settings
-    analytics: boolean;      // Usage analytics
-    advertising: boolean;    // Targeted advertising
+    essential: boolean; // Always true
+    functional: boolean; // Remember settings
+    analytics: boolean; // Usage analytics
+    advertising: boolean; // Targeted advertising
   };
-  
+
   // Data retention
   dataRetentionPreferences: {
     deleteInactiveAccount: boolean;
@@ -124,21 +120,21 @@ export interface BrandSettings {
   // Brand identity
   companyName?: string;
   companyLogo?: string;
-  
+
   // Color palette
   primaryColors: string[];
   secondaryColors: string[];
   accentColors: string[];
-  
+
   // Typography
   primaryFont?: string;
   secondaryFont?: string;
   fontWeights: string[];
-  
+
   // Templates and styles
   favoriteTemplateCategories: string[];
   defaultImageStyles: ImageStylePreferences;
-  
+
   // Brand guidelines
   brandGuidelines?: {
     dosList: string[];
@@ -146,7 +142,7 @@ export interface BrandSettings {
     toneOfVoice: string;
     keyMessages: string[];
   };
-  
+
   // Asset library
   logoVariations: BrandAsset[];
   imageAssets: BrandAsset[];
@@ -191,22 +187,22 @@ export interface WorkflowSettings {
   defaultImageSize: string;
   defaultImageFormat: string;
   defaultQuality: 'STANDARD' | 'HIGH' | 'ULTRA';
-  
+
   // Automation settings
   autoSaveEnabled: boolean;
   autoSaveInterval: number; // minutes
   autoBackupEnabled: boolean;
-  
+
   // Collaboration settings
   defaultSharingPermissions: 'PRIVATE' | 'TEAM' | 'PUBLIC';
   allowComments: boolean;
   allowSuggestions: boolean;
-  
+
   // Project organization
   defaultProjectStructure: 'FLAT' | 'HIERARCHICAL';
   autoTagging: boolean;
   customTags: string[];
-  
+
   // Advanced settings
   enableAdvancedFeatures: boolean;
   experimentalFeatures: boolean;

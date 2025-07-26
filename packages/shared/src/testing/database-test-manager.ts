@@ -21,10 +21,10 @@ export interface TestIsolationOptions {
 
 /**
  * Centralized Database Test Manager
- * 
+ *
  * Provides a unified interface for database testing across all services.
  * Handles connection management, data isolation, and cleanup automatically.
- * 
+ *
  * Features:
  * - Single configuration point for all tests
  * - Multiple isolation strategies
@@ -35,12 +35,12 @@ export interface TestIsolationOptions {
 export class DatabaseTestManager {
   private static instance: DatabaseTestManager;
   private readonly logger = new Logger(DatabaseTestManager.name);
-  
+
   // Connection Management
   private dataSource: DataSource | null = null;
   private testingModule: TestingModule | null = null;
   private activeTransactions = new Map<string, QueryRunner>();
-  
+
   // Configuration
   private readonly defaultConfig: Required<DatabaseTestConfig> = {
     host: 'localhost',
@@ -87,10 +87,10 @@ export class DatabaseTestManager {
     }
 
     const dbConfig = { ...this.defaultConfig, ...config };
-    
+
     try {
       this.logger.debug('Initializing test database connection...');
-      
+
       this.testingModule = await Test.createTestingModule({
         imports: [
           ConfigModule.forRoot({ isGlobal: true }),
@@ -109,10 +109,9 @@ export class DatabaseTestManager {
 
       this.dataSource = this.testingModule.get(DataSource);
       await this.ensureCleanSchema();
-      
+
       this.logger.debug('Test database initialized successfully');
       return this.testingModule;
-      
     } catch (error) {
       this.logger.error('Failed to initialize test database:', error);
       throw new Error(`Database initialization failed: ${error.message}`);
@@ -151,34 +150,33 @@ export class DatabaseTestManager {
    * Call this in beforeEach or at test start
    */
   async startIsolation(
-    testId: string, 
+    testId: string,
     options: TestIsolationOptions = { strategy: 'transaction' }
   ): Promise<EntityManager> {
-    
     switch (options.strategy) {
       case 'transaction':
         return this.startTransactionIsolation(testId);
-      
+
       case 'truncate':
         await this.truncateAllTables(options.entities);
         return this.getEntityManager();
-      
+
       case 'schema':
         await this.resetSchema();
         return this.getEntityManager();
-      
+
       default:
         throw new Error(`Unknown isolation strategy: ${options.strategy}`);
     }
   }
 
   /**
-   * End test isolation  
+   * End test isolation
    * Call this in afterEach or at test end
    */
   async endIsolation(testId: string): Promise<void> {
     const queryRunner = this.activeTransactions.get(testId);
-    
+
     if (queryRunner) {
       try {
         if (queryRunner.isTransactionActive) {
@@ -186,7 +184,7 @@ export class DatabaseTestManager {
         }
         await queryRunner.release();
         this.activeTransactions.delete(testId);
-        
+
         this.logger.debug(`Isolation ended for test: ${testId}`);
       } catch (error) {
         this.logger.error(`Failed to end isolation for test ${testId}:`, error);
@@ -221,7 +219,6 @@ export class DatabaseTestManager {
       this.dataSource = null;
       this.testingModule = null;
       DatabaseTestManager.instance = null;
-      
     } catch (error) {
       this.logger.error('Error during shutdown:', error);
       throw error;
@@ -231,10 +228,7 @@ export class DatabaseTestManager {
   /**
    * Seed test data
    */
-  async seedTestData<T>(
-    entityClass: new () => T, 
-    data: Partial<T>[]
-  ): Promise<T[]> {
+  async seedTestData<T>(entityClass: new () => T, data: Partial<T>[]): Promise<T[]> {
     const repository = this.getDataSource().getRepository(entityClass);
     const entities = repository.create(data as any);
     return repository.save(entities);
@@ -254,30 +248,32 @@ export class DatabaseTestManager {
     const queryRunner = this.getDataSource().createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
-    
+
     this.activeTransactions.set(testId, queryRunner);
     this.logger.debug(`Transaction isolation started for test: ${testId}`);
-    
+
     return queryRunner.manager;
   }
 
   private async truncateAllTables(entities?: Function[]): Promise<void> {
     const tablesToTruncate = entities || this.allEntities;
     const entityManager = this.getEntityManager();
-    
+
     // Disable foreign key checks temporarily
     await entityManager.query('SET session_replication_role = replica;');
-    
+
     try {
       for (const entity of tablesToTruncate) {
         const metadata = this.getDataSource().getMetadata(entity);
-        await entityManager.query(`TRUNCATE TABLE "${metadata.tableName}" RESTART IDENTITY CASCADE;`);
+        await entityManager.query(
+          `TRUNCATE TABLE "${metadata.tableName}" RESTART IDENTITY CASCADE;`
+        );
       }
     } finally {
       // Re-enable foreign key checks
       await entityManager.query('SET session_replication_role = DEFAULT;');
     }
-    
+
     this.logger.debug('All tables truncated');
   }
 
@@ -291,11 +287,11 @@ export class DatabaseTestManager {
     try {
       // Create schema if it doesn't exist
       await this.dataSource.synchronize();
-      
+
       // Verify essential extensions
       await this.dataSource.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
       await this.dataSource.query('CREATE EXTENSION IF NOT EXISTS "vector"');
-      
+
       this.logger.debug('Database schema verified');
     } catch (error) {
       this.logger.warn('Schema setup warning:', error.message);
@@ -321,10 +317,10 @@ export async function setupIntegrationTest(
   const dbManager = DatabaseTestManager.getInstance();
   dbManager.setEntities(entities);
   const module = await dbManager.initialize(config);
-  const entityManager = await dbManager.startIsolation(testId, { 
-    strategy: 'transaction' 
+  const entityManager = await dbManager.startIsolation(testId, {
+    strategy: 'transaction',
   });
-  
+
   return {
     module,
     dataSource: dbManager.getDataSource(),
@@ -334,7 +330,7 @@ export async function setupIntegrationTest(
 }
 
 /**
- * Quick setup for E2E tests  
+ * Quick setup for E2E tests
  */
 export async function setupE2ETest(
   entities: Function[],
@@ -348,10 +344,10 @@ export async function setupE2ETest(
   const dbManager = DatabaseTestManager.getInstance();
   dbManager.setEntities(entities);
   const module = await dbManager.initialize(config);
-  const entityManager = await dbManager.startIsolation('e2e', { 
-    strategy: 'truncate' 
+  const entityManager = await dbManager.startIsolation('e2e', {
+    strategy: 'truncate',
   });
-  
+
   return {
     module,
     dataSource: dbManager.getDataSource(),

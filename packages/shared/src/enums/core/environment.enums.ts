@@ -1,9 +1,9 @@
 /**
  * @fileoverview Environment and deployment enumerations
- * 
+ *
  * Defines environment types and deployment-related constants
  * used for configuration and feature flagging.
- * 
+ *
  * @version 1.0.0
  * @domain Core System
  */
@@ -15,8 +15,11 @@ export enum CoreEnvironment {
   DEVELOPMENT = 'development',
   TESTING = 'testing',
   STAGING = 'staging',
-  PRODUCTION = 'production'
+  PRODUCTION = 'production',
 }
+
+// Alias for backward compatibility
+export const Environment = CoreEnvironment;
 
 /**
  * Time units for durations and scheduling
@@ -30,5 +33,5 @@ export enum TimeUnit {
   WEEK = 'week',
   MONTH = 'month',
   QUARTER = 'quarter',
-  YEAR = 'year'
+  YEAR = 'year',
 }

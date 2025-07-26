@@ -1,8 +1,8 @@
 /**
  * @fileoverview AI Agent core enumerations
- * 
+ *
  * Defines agent types, roles, status, and behavioral characteristics
- * 
+ *
  * @version 1.0.0
  * @domain AI Agents
  */
@@ -12,11 +12,12 @@
  */
 export enum AgentType {
   CREATIVE = 'CREATIVE',
-  ANALYTICAL = 'ANALYTICAL', 
+  ANALYTICAL = 'ANALYTICAL',
   COLLABORATIVE = 'COLLABORATIVE',
   SPECIALIZED = 'SPECIALIZED',
   ORCHESTRATOR = 'ORCHESTRATOR',
-  MODERATOR = 'MODERATOR'
+  MODERATOR = 'MODERATOR',
+  IMAGE_GENERATOR = 'IMAGE_GENERATOR',
 }
 
 /**
@@ -28,7 +29,7 @@ export enum AgentRole {
   SPECIALIST = 'SPECIALIST',
   COORDINATOR = 'COORDINATOR',
   REVIEWER = 'REVIEWER',
-  ADVISOR = 'ADVISOR'
+  ADVISOR = 'ADVISOR',
 }
 
 /**
@@ -41,7 +42,7 @@ export enum AgentStatus {
   BUSY = 'BUSY',
   MAINTENANCE = 'MAINTENANCE',
   ERROR = 'ERROR',
-  PAUSED = 'PAUSED'
+  PAUSED = 'PAUSED',
 }
 
 /**
@@ -50,8 +51,8 @@ export enum AgentStatus {
 export enum LearningMode {
   ACTIVE = 'ACTIVE',
   PASSIVE = 'PASSIVE',
-  HYBRID = 'HYBRID', 
-  DISABLED = 'DISABLED'
+  HYBRID = 'HYBRID',
+  DISABLED = 'DISABLED',
 }
 
 /**
@@ -62,7 +63,7 @@ export enum SessionType {
   MULTI_TASK = 'MULTI_TASK',
   COLLABORATIVE = 'COLLABORATIVE',
   TRAINING = 'TRAINING',
-  EVALUATION = 'EVALUATION'
+  EVALUATION = 'EVALUATION',
 }
 
 /**
@@ -72,5 +73,58 @@ export enum InteractionMode {
   GUIDED = 'GUIDED',
   AUTONOMOUS = 'AUTONOMOUS',
   COLLABORATIVE = 'COLLABORATIVE',
-  SUPERVISED = 'SUPERVISED'
+  SUPERVISED = 'SUPERVISED',
+}
+
+/**
+ * Configuration scope for agent settings
+ */
+export enum ConfigurationScope {
+  GLOBAL = 'GLOBAL',
+  USER = 'USER',
+  SESSION = 'SESSION',
+  TASK = 'TASK',
+  ORGANIZATION = 'ORGANIZATION',
+  AGENT_SPECIFIC = 'AGENT_SPECIFIC',
+}
+
+/**
+ * Configuration status for tracking changes
+ */
+export enum ConfigurationStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  PENDING = 'PENDING',
+  DEPRECATED = 'DEPRECATED',
+  TESTING = 'TESTING',
+  ERROR = 'ERROR',
+}
+
+/**
+ * AI model update types for tracking changes
+ */
+export enum ModelUpdateType {
+  MAJOR_VERSION = 'MAJOR_VERSION',
+  MINOR_VERSION = 'MINOR_VERSION',
+  PATCH = 'PATCH',
+  HOTFIX = 'HOTFIX',
+  PARAMETER_TUNING = 'PARAMETER_TUNING',
+  TRAINING_DATA = 'TRAINING_DATA',
+  CONFIGURATION = 'CONFIGURATION',
+}
+
+/**
+ * AI model providers for external services
+ */
+export enum AIModelProvider {
+  OPENAI = 'OPENAI',
+  ANTHROPIC = 'ANTHROPIC',
+  GOOGLE = 'GOOGLE',
+  MICROSOFT = 'MICROSOFT',
+  AMAZON = 'AMAZON',
+  HUGGING_FACE = 'HUGGING_FACE',
+  STABILITY_AI = 'STABILITY_AI',
+  MIDJOURNEY = 'MIDJOURNEY',
+  REPLICATE = 'REPLICATE',
+  CUSTOM = 'CUSTOM',
 }

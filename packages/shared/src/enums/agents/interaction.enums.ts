@@ -1,8 +1,8 @@
 /**
  * @fileoverview Agent interaction enumerations
- * 
+ *
  * Defines interaction types, messaging, and communication patterns
- * 
+ *
  * @version 1.0.0
  * @domain AI Agents
  */
@@ -16,7 +16,7 @@ export enum InteractionType {
   FEEDBACK = 'FEEDBACK',
   COLLABORATION = 'COLLABORATION',
   LEARNING = 'LEARNING',
-  STATUS_UPDATE = 'STATUS_UPDATE'
+  STATUS_UPDATE = 'STATUS_UPDATE',
 }
 
 /**
@@ -27,7 +27,7 @@ export enum MessageSentiment {
   NEUTRAL = 'NEUTRAL',
   NEGATIVE = 'NEGATIVE',
   MIXED = 'MIXED',
-  UNKNOWN = 'UNKNOWN'
+  UNKNOWN = 'UNKNOWN',
 }
 
 /**
@@ -41,5 +41,5 @@ export enum IntentCategory {
   FEEDBACK = 'FEEDBACK',
   COMPLAINT = 'COMPLAINT',
   COMPLIMENT = 'COMPLIMENT',
-  GENERAL_CHAT = 'GENERAL_CHAT'
+  GENERAL_CHAT = 'GENERAL_CHAT',
 }

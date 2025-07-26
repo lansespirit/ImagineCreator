@@ -1,9 +1,9 @@
 /**
  * @fileoverview Subscription and billing enumerations
- * 
+ *
  * Defines membership tiers, payment providers, billing intervals,
  * and subscription-related status for the billing system.
- * 
+ *
  * @version 1.0.0
  * @domain Subscription & Billing
  */
@@ -14,9 +14,10 @@
 export enum MembershipTier {
   FREE = 'FREE',
   BASIC = 'BASIC',
+  BUSINESS = 'BUSINESS',
   PREMIUM = 'PREMIUM',
   PROFESSIONAL = 'PROFESSIONAL',
-  ENTERPRISE = 'ENTERPRISE'
+  ENTERPRISE = 'ENTERPRISE',
 }
 
 /**
@@ -27,7 +28,7 @@ export enum PaymentProvider {
   PAYPAL = 'PAYPAL',
   SQUARE = 'SQUARE',
   APPLE_PAY = 'APPLE_PAY',
-  GOOGLE_PAY = 'GOOGLE_PAY'
+  GOOGLE_PAY = 'GOOGLE_PAY',
 }
 
 /**
@@ -38,7 +39,7 @@ export enum PaymentMethodType {
   DEBIT_CARD = 'DEBIT_CARD',
   BANK_TRANSFER = 'BANK_TRANSFER',
   DIGITAL_WALLET = 'DIGITAL_WALLET',
-  CRYPTOCURRENCY = 'CRYPTOCURRENCY'
+  CRYPTOCURRENCY = 'CRYPTOCURRENCY',
 }
 
 /**
@@ -51,7 +52,7 @@ export enum InvoiceStatus {
   PAID = 'PAID',
   OVERDUE = 'OVERDUE',
   CANCELLED = 'CANCELLED',
-  REFUNDED = 'REFUNDED'
+  REFUNDED = 'REFUNDED',
 }
 
 /**
@@ -61,7 +62,7 @@ export enum BillingInterval {
   MONTHLY = 'MONTHLY',
   QUARTERLY = 'QUARTERLY',
   ANNUALLY = 'ANNUALLY',
-  LIFETIME = 'LIFETIME'
+  LIFETIME = 'LIFETIME',
 }
 
 /**
@@ -69,9 +70,24 @@ export enum BillingInterval {
  */
 export enum Currency {
   USD = 'USD',
-  EUR = 'EUR', 
+  EUR = 'EUR',
   GBP = 'GBP',
   JPY = 'JPY',
   CAD = 'CAD',
-  AUD = 'AUD'
+  AUD = 'AUD',
+}
+
+/**
+ * Subscription status for lifecycle management
+ */
+export enum SubscriptionStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  PENDING = 'PENDING',
+  CANCELLED = 'CANCELLED',
+  EXPIRED = 'EXPIRED',
+  SUSPENDED = 'SUSPENDED',
+  PAST_DUE = 'PAST_DUE',
+  TRIALING = 'TRIALING',
+  PAUSED = 'PAUSED',
 }

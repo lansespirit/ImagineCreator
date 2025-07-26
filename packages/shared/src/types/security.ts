@@ -1,10 +1,5 @@
 // Security and compliance related types
-import { 
-  SecurityLevel, 
-  SessionStatus,
-  NotificationChannel,
-  NotificationType 
-} from '../enums';
+import { SecurityLevel, SessionStatus, NotificationChannel, NotificationType } from '../enums';
 
 // Geographic location information
 export interface GeoLocation {
@@ -52,7 +47,14 @@ export interface SessionLocation {
 
 // Security flags for session monitoring
 export interface SecurityFlag {
-  type: 'UNUSUAL_LOCATION' | 'NEW_DEVICE' | 'VPN_DETECTED' | 'TOR_DETECTED' | 'HIGH_RISK_IP' | 'SUSPICIOUS_ACTIVITY' | 'SUSPICIOUS_ACTIVITY_DETECTED';
+  type:
+    | 'UNUSUAL_LOCATION'
+    | 'NEW_DEVICE'
+    | 'VPN_DETECTED'
+    | 'TOR_DETECTED'
+    | 'HIGH_RISK_IP'
+    | 'SUSPICIOUS_ACTIVITY'
+    | 'SUSPICIOUS_ACTIVITY_DETECTED';
   severity: SecurityLevel;
   description: string;
   timestamp: Date;
@@ -73,7 +75,14 @@ export interface SessionLimits {
 
 // Security response actions
 export interface SecurityResponse {
-  action: 'EMAIL_NOTIFICATION' | 'ACCOUNT_LOCK' | 'SESSION_TERMINATE' | 'TWO_FACTOR_REQUIRED' | 'IP_BLOCK' | 'MANUAL_REVIEW' | 'AUTOMATED_BLOCK';
+  action:
+    | 'EMAIL_NOTIFICATION'
+    | 'ACCOUNT_LOCK'
+    | 'SESSION_TERMINATE'
+    | 'TWO_FACTOR_REQUIRED'
+    | 'IP_BLOCK'
+    | 'MANUAL_REVIEW'
+    | 'AUTOMATED_BLOCK';
   timestamp: Date;
   performedBy: 'SYSTEM' | 'ADMIN' | 'USER' | string;
   details?: string;
@@ -98,7 +107,7 @@ export interface NotificationSettings {
   frequency: 'IMMEDIATE' | 'HOURLY' | 'DAILY' | 'WEEKLY' | 'NEVER';
   quietHours?: {
     start: string; // HH:MM format
-    end: string;   // HH:MM format
+    end: string; // HH:MM format
     timezone: string;
   };
 }
