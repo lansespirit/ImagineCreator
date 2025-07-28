@@ -2,11 +2,15 @@
 
 ## Overview
 
-This guide provides step-by-step instructions for implementing the Template Management System within the ImagineCreator platform. It covers setup, development workflow, testing strategies, and deployment procedures following NestJS best practices and TypeScript strict mode compliance.
+This guide provides step-by-step instructions for implementing the Template
+Management System within the ImagineCreator platform. It covers setup,
+development workflow, testing strategies, and deployment procedures following
+NestJS best practices and TypeScript strict mode compliance.
 
 ## Prerequisites
 
 ### System Requirements
+
 - Node.js 22.17.0+
 - PostgreSQL 17 with vector extension (pgvector)
 - Redis 8 for caching
@@ -85,7 +89,17 @@ Create the core database entities following the data model specifications:
 
 ```typescript
 // services/template-service/src/entities/prompt-template.entity.ts
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 import { User } from '@imagine-creator/shared';
 
 @Entity('prompt_templates')
@@ -119,14 +133,14 @@ export class PromptTemplate {
   @Column({
     type: 'enum',
     enum: TemplateVisibility,
-    default: TemplateVisibility.Private
+    default: TemplateVisibility.Private,
   })
   visibility!: TemplateVisibility;
 
   @Column({
     type: 'enum',
     enum: ModerationStatus,
-    default: ModerationStatus.Pending
+    default: ModerationStatus.Pending,
   })
   moderationStatus!: ModerationStatus;
 
@@ -191,8 +205,10 @@ export class PromptTemplate {
   }
 
   get isApproved(): boolean {
-    return this.moderationStatus === ModerationStatus.Approved || 
-           this.moderationStatus === ModerationStatus.AutoApproved;
+    return (
+      this.moderationStatus === ModerationStatus.Approved ||
+      this.moderationStatus === ModerationStatus.AutoApproved
+    );
   }
 
   get isPremium(): boolean {
@@ -207,7 +223,12 @@ export class PromptTemplate {
 
 ```typescript
 // services/template-service/src/services/template.service.ts
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PromptTemplate } from '../entities/prompt-template.entity';
@@ -226,7 +247,10 @@ export class TemplateService {
     private readonly eventEmitter: EventEmitter2
   ) {}
 
-  async createTemplate(userId: string, createDto: CreateTemplateDto): Promise<PromptTemplate> {
+  async createTemplate(
+    userId: string,
+    createDto: CreateTemplateDto
+  ): Promise<PromptTemplate> {
     // Validate input data
     await this.validateCreateTemplate(createDto);
 
@@ -239,8 +263,8 @@ export class TemplateService {
         tags: this.normalizeTags(createDto.metadata?.tags),
         permissions: this.getDefaultPermissions(createDto.visibility),
         lastOptimized: new Date(),
-        embeddingVersion: 'text-embedding-ada-002'
-      }
+        embeddingVersion: 'text-embedding-ada-002',
+      },
     });
 
     // Save to database
@@ -260,18 +284,25 @@ export class TemplateService {
     this.eventEmitter.emit('template.created', {
       templateId: savedTemplate.id,
       creatorId: userId,
-      metadata: savedTemplate.metadata
+      metadata: savedTemplate.metadata,
     });
 
     return savedTemplate;
   }
 
-  async updateTemplate(id: string, userId: string, updateDto: UpdateTemplateDto): Promise<PromptTemplate> {
+  async updateTemplate(
+    id: string,
+    userId: string,
+    updateDto: UpdateTemplateDto
+  ): Promise<PromptTemplate> {
     // Verify ownership
     const template = await this.findTemplateWithOwnership(id, userId);
 
     // Check if content changes require new version
-    const requiresNewVersion = this.doesUpdateRequireNewVersion(template, updateDto);
+    const requiresNewVersion = this.doesUpdateRequireNewVersion(
+      template,
+      updateDto
+    );
 
     if (requiresNewVersion) {
       return this.createNewVersion(template, updateDto);
@@ -280,10 +311,13 @@ export class TemplateService {
     }
   }
 
-  async getTemplateWithPermissions(id: string, user?: { id: string; role: string; membershipTier: string }): Promise<PromptTemplate> {
+  async getTemplateWithPermissions(
+    id: string,
+    user?: { id: string; role: string; membershipTier: string }
+  ): Promise<PromptTemplate> {
     const template = await this.templateRepository.findOne({
       where: { id, isActive: true },
-      relations: ['creator', 'category']
+      relations: ['creator', 'category'],
     });
 
     if (!template) {
@@ -292,7 +326,9 @@ export class TemplateService {
 
     // Check access permissions
     if (!this.canUserAccessTemplate(template, user)) {
-      throw new ForbiddenException('Insufficient permissions to access template');
+      throw new ForbiddenException(
+        'Insufficient permissions to access template'
+      );
     }
 
     // Track usage for analytics
@@ -303,31 +339,45 @@ export class TemplateService {
     return template;
   }
 
-  private async validateCreateTemplate(createDto: CreateTemplateDto): Promise<void> {
+  private async validateCreateTemplate(
+    createDto: CreateTemplateDto
+  ): Promise<void> {
     // Validate tags against predefined values
     if (createDto.metadata?.tags) {
       const validation = this.validateTags(createDto.metadata.tags);
       if (!validation.isValid) {
-        throw new BadRequestException(`Invalid tags: ${validation.errors.join(', ')}`);
+        throw new BadRequestException(
+          `Invalid tags: ${validation.errors.join(', ')}`
+        );
       }
     }
 
     // Validate model compatibility
     if (createDto.modelCompatibility) {
       const validModels = await this.getValidModelList();
-      const invalidModels = createDto.modelCompatibility.filter(model => !validModels.includes(model));
+      const invalidModels = createDto.modelCompatibility.filter(
+        model => !validModels.includes(model)
+      );
       if (invalidModels.length > 0) {
-        throw new BadRequestException(`Invalid models: ${invalidModels.join(', ')}`);
+        throw new BadRequestException(
+          `Invalid models: ${invalidModels.join(', ')}`
+        );
       }
     }
 
     // Validate price range
-    if (createDto.priceUSD !== undefined && (createDto.priceUSD < 0.99 || createDto.priceUSD > 999.99)) {
+    if (
+      createDto.priceUSD !== undefined &&
+      (createDto.priceUSD < 0.99 || createDto.priceUSD > 999.99)
+    ) {
       throw new BadRequestException('Price must be between $0.99 and $999.99');
     }
   }
 
-  private canUserAccessTemplate(template: PromptTemplate, user?: { id: string; role: string; membershipTier: string }): boolean {
+  private canUserAccessTemplate(
+    template: PromptTemplate,
+    user?: { id: string; role: string; membershipTier: string }
+  ): boolean {
     // Owner always has access
     if (user && template.creatorId === user.id) {
       return true;
@@ -397,26 +447,45 @@ export class EmbeddingService {
     });
   }
 
-  async generateEmbeddings(template: PromptTemplate): Promise<TemplateEmbedding[]> {
+  async generateEmbeddings(
+    template: PromptTemplate
+  ): Promise<TemplateEmbedding[]> {
     const embeddings: TemplateEmbedding[] = [];
 
     try {
       // Generate embeddings for different content types
       const embeddingTasks = [
         this.createEmbedding(template, EmbeddingType.Title, template.title),
-        this.createEmbedding(template, EmbeddingType.Description, template.description),
-        this.createEmbedding(template, EmbeddingType.PromptText, template.promptText),
-        this.createEmbedding(template, EmbeddingType.Combined, this.combineContent(template)),
+        this.createEmbedding(
+          template,
+          EmbeddingType.Description,
+          template.description
+        ),
+        this.createEmbedding(
+          template,
+          EmbeddingType.PromptText,
+          template.promptText
+        ),
+        this.createEmbedding(
+          template,
+          EmbeddingType.Combined,
+          this.combineContent(template)
+        ),
       ];
 
       // Generate tag-based embedding if tags exist
-      if (template.tagsDimensions && Object.keys(template.tagsDimensions).length > 0) {
+      if (
+        template.tagsDimensions &&
+        Object.keys(template.tagsDimensions).length > 0
+      ) {
         const tagText = this.tagsToText(template.tagsDimensions);
-        embeddingTasks.push(this.createEmbedding(template, EmbeddingType.Tags, tagText));
+        embeddingTasks.push(
+          this.createEmbedding(template, EmbeddingType.Tags, tagText)
+        );
       }
 
       const results = await Promise.allSettled(embeddingTasks);
-      
+
       for (const result of results) {
         if (result.status === 'fulfilled' && result.value) {
           embeddings.push(result.value);
@@ -428,33 +497,39 @@ export class EmbeddingService {
       // Save all embeddings
       if (embeddings.length > 0) {
         await this.embeddingRepository.save(embeddings);
-        this.logger.log(`Generated ${embeddings.length} embeddings for template ${template.id}`);
+        this.logger.log(
+          `Generated ${embeddings.length} embeddings for template ${template.id}`
+        );
       }
 
       return embeddings;
-
     } catch (error) {
-      this.logger.error(`Failed to generate embeddings for template ${template.id}:`, error);
+      this.logger.error(
+        `Failed to generate embeddings for template ${template.id}:`,
+        error
+      );
       throw error;
     }
   }
 
   private async createEmbedding(
-    template: PromptTemplate, 
-    type: EmbeddingType, 
+    template: PromptTemplate,
+    type: EmbeddingType,
     text: string
   ): Promise<TemplateEmbedding | null> {
     try {
       // Token count estimation (rough approximation)
       const tokenCount = Math.ceil(text.length / 4);
-      
+
       if (tokenCount > 8191) {
-        this.logger.warn(`Text too long for embedding (${tokenCount} tokens), truncating...`);
+        this.logger.warn(
+          `Text too long for embedding (${tokenCount} tokens), truncating...`
+        );
         text = text.substring(0, 32764); // Roughly 8191 tokens
       }
 
       const startTime = Date.now();
-      
+
       const response = await this.openai.embeddings.create({
         model: 'text-embedding-ada-002',
         input: text,
@@ -475,10 +550,9 @@ export class EmbeddingService {
           apiCost: this.calculateCost(tokenCount),
           retryCount: 0,
           qualityScore: 1.0,
-          lastUpdated: new Date()
-        }
+          lastUpdated: new Date(),
+        },
       });
-
     } catch (error) {
       this.logger.error(`Failed to create ${type} embedding:`, error);
       return null;
@@ -486,8 +560,8 @@ export class EmbeddingService {
   }
 
   async findSimilarTemplates(
-    queryEmbedding: number[], 
-    limit: number = 10, 
+    queryEmbedding: number[],
+    limit: number = 10,
     threshold: number = 0.8
   ): Promise<Array<{ template: PromptTemplate; similarity: number }>> {
     // PostgreSQL vector similarity query using pgvector
@@ -509,12 +583,12 @@ export class EmbeddingService {
     const results = await this.embeddingRepository.query(query, [
       JSON.stringify(queryEmbedding),
       threshold,
-      limit
+      limit,
     ]);
 
     return results.map((row: any) => ({
       template: row,
-      similarity: parseFloat(row.similarity)
+      similarity: parseFloat(row.similarity),
     }));
   }
 
@@ -524,13 +598,13 @@ export class EmbeddingService {
 
   private tagsToText(tags: TagDimensionsMetadata): string {
     const tagTexts: string[] = [];
-    
+
     for (const [dimension, values] of Object.entries(tags)) {
       if (Array.isArray(values) && values.length > 0) {
         tagTexts.push(`${dimension}: ${values.join(', ')}`);
       }
     }
-    
+
     return tagTexts.join('\n');
   }
 
@@ -545,23 +619,32 @@ export class EmbeddingService {
 
 ```typescript
 // services/template-service/src/controllers/template.controller.ts
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Put, 
-  Delete, 
-  Body, 
-  Param, 
-  Query, 
-  UseGuards, 
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
   Request,
   HttpStatus,
-  HttpCode
+  HttpCode,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { TemplateService } from '../services/template.service';
-import { CreateTemplateDto, UpdateTemplateDto, TemplateSearchDto } from '../dto/template.dto';
+import {
+  CreateTemplateDto,
+  UpdateTemplateDto,
+  TemplateSearchDto,
+} from '../dto/template.dto';
 import { JwtAuthGuard, OptionalAuthGuard, OwnershipGuard } from '../guards';
 import { User } from '../decorators/user.decorator';
 import { UserDto } from '../dto/user.dto';
@@ -591,10 +674,7 @@ export class TemplateController {
   @ApiResponse({ status: 200, description: 'Template retrieved successfully' })
   @ApiResponse({ status: 404, description: 'Template not found' })
   @ApiResponse({ status: 403, description: 'Insufficient permissions' })
-  async getTemplate(
-    @Param('id') id: string,
-    @User() user?: UserDto
-  ) {
+  async getTemplate(@Param('id') id: string, @User() user?: UserDto) {
     return this.templateService.getTemplateWithPermissions(id, user);
   }
 
@@ -621,10 +701,7 @@ export class TemplateController {
   @ApiResponse({ status: 204, description: 'Template deleted successfully' })
   @ApiResponse({ status: 403, description: 'Not template owner' })
   @ApiResponse({ status: 404, description: 'Template not found' })
-  async deleteTemplate(
-    @Param('id') id: string,
-    @User() user: UserDto
-  ) {
+  async deleteTemplate(@Param('id') id: string, @User() user: UserDto) {
     await this.templateService.deleteTemplate(id, user.id);
   }
 
@@ -661,7 +738,10 @@ export class SearchController {
   @Post()
   @UseGuards(OptionalAuthGuard)
   @ApiOperation({ summary: 'Advanced search with semantic similarity' })
-  @ApiResponse({ status: 200, description: 'Search results retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Search results retrieved successfully',
+  })
   async advancedSearch(
     @Body() searchDto: TemplateSearchDto,
     @User() user?: UserDto
@@ -748,7 +828,7 @@ describe('TemplateService', () => {
     averageRating: 0,
     tagsDimensions: {},
     isApproved: false,
-    isPremium: false
+    isPremium: false,
   };
 
   beforeEach(async () => {
@@ -781,7 +861,9 @@ describe('TemplateService', () => {
     }).compile();
 
     service = module.get<TemplateService>(TemplateService);
-    templateRepository = module.get<Repository<PromptTemplate>>(getRepositoryToken(PromptTemplate));
+    templateRepository = module.get<Repository<PromptTemplate>>(
+      getRepositoryToken(PromptTemplate)
+    );
     embeddingService = module.get<EmbeddingService>(EmbeddingService);
     moderationService = module.get<ModerationService>(ModerationService);
     eventEmitter = module.get<EventEmitter2>(EventEmitter2);
@@ -803,26 +885,33 @@ describe('TemplateService', () => {
         description: 'Test description',
         promptText: 'Test prompt text',
         visibility: TemplateVisibility.Public,
-        modelCompatibility: ['midjourney']
+        modelCompatibility: ['midjourney'],
       };
 
       jest.spyOn(templateRepository, 'create').mockReturnValue(mockTemplate);
       jest.spyOn(templateRepository, 'save').mockResolvedValue(mockTemplate);
       jest.spyOn(embeddingService, 'generateEmbeddings').mockResolvedValue([]);
-      jest.spyOn(moderationService, 'submitForModeration').mockResolvedValue({} as any);
+      jest
+        .spyOn(moderationService, 'submitForModeration')
+        .mockResolvedValue({} as any);
       jest.spyOn(eventEmitter, 'emit').mockReturnValue(true);
 
       const result = await service.createTemplate('user-uuid', createDto);
 
       expect(result).toEqual(mockTemplate);
-      expect(templateRepository.create).toHaveBeenCalledWith(expect.objectContaining({
-        title: createDto.title,
-        description: createDto.description,
-        promptText: createDto.promptText,
-        creatorId: 'user-uuid',
-      }));
+      expect(templateRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: createDto.title,
+          description: createDto.description,
+          promptText: createDto.promptText,
+          creatorId: 'user-uuid',
+        })
+      );
       expect(templateRepository.save).toHaveBeenCalledWith(mockTemplate);
-      expect(eventEmitter.emit).toHaveBeenCalledWith('template.created', expect.any(Object));
+      expect(eventEmitter.emit).toHaveBeenCalledWith(
+        'template.created',
+        expect.any(Object)
+      );
     });
 
     it('should validate tags correctly', async () => {
@@ -832,12 +921,14 @@ describe('TemplateService', () => {
         promptText: 'Test prompt text',
         metadata: {
           tags: {
-            industryDomain: ['invalid-tag']
-          }
-        }
+            industryDomain: ['invalid-tag'],
+          },
+        },
       };
 
-      await expect(service.createTemplate('user-uuid', createDto)).rejects.toThrow('Invalid tags');
+      await expect(
+        service.createTemplate('user-uuid', createDto)
+      ).rejects.toThrow('Invalid tags');
     });
 
     it('should validate price range', async () => {
@@ -845,10 +936,12 @@ describe('TemplateService', () => {
         title: 'Test Template',
         description: 'Test description',
         promptText: 'Test prompt text',
-        priceUSD: 1000.00 // Invalid price
+        priceUSD: 1000.0, // Invalid price
       };
 
-      await expect(service.createTemplate('user-uuid', createDto)).rejects.toThrow('Price must be between $0.99 and $999.99');
+      await expect(
+        service.createTemplate('user-uuid', createDto)
+      ).rejects.toThrow('Price must be between $0.99 and $999.99');
     });
   });
 
@@ -859,7 +952,7 @@ describe('TemplateService', () => {
       const result = await service.getTemplateWithPermissions('template-uuid', {
         id: 'user-uuid',
         role: 'USER',
-        membershipTier: 'FREE'
+        membershipTier: 'FREE',
       });
 
       expect(result).toEqual(mockTemplate);
@@ -868,18 +961,27 @@ describe('TemplateService', () => {
     it('should throw NotFoundException for non-existent template', async () => {
       jest.spyOn(templateRepository, 'findOne').mockResolvedValue(null);
 
-      await expect(service.getTemplateWithPermissions('invalid-uuid')).rejects.toThrow('Template not found');
+      await expect(
+        service.getTemplateWithPermissions('invalid-uuid')
+      ).rejects.toThrow('Template not found');
     });
 
     it('should throw ForbiddenException for insufficient permissions', async () => {
-      const privateTemplate = { ...mockTemplate, visibility: TemplateVisibility.Private };
-      jest.spyOn(templateRepository, 'findOne').mockResolvedValue(privateTemplate);
+      const privateTemplate = {
+        ...mockTemplate,
+        visibility: TemplateVisibility.Private,
+      };
+      jest
+        .spyOn(templateRepository, 'findOne')
+        .mockResolvedValue(privateTemplate);
 
-      await expect(service.getTemplateWithPermissions('template-uuid', {
-        id: 'other-user-uuid',
-        role: 'USER',
-        membershipTier: 'FREE'
-      })).rejects.toThrow('Insufficient permissions');
+      await expect(
+        service.getTemplateWithPermissions('template-uuid', {
+          id: 'other-user-uuid',
+          role: 'USER',
+          membershipTier: 'FREE',
+        })
+      ).rejects.toThrow('Insufficient permissions');
     });
   });
 });
@@ -903,11 +1005,7 @@ describe('Template Integration Tests', () => {
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [
-        DatabaseTestModule,
-        AuthTestModule,
-        TemplateModule,
-      ],
+      imports: [DatabaseTestModule, AuthTestModule, TemplateModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -928,7 +1026,7 @@ describe('Template Integration Tests', () => {
         description: 'Test description for integration test',
         promptText: 'Test prompt text with sufficient length',
         visibility: 'PUBLIC',
-        modelCompatibility: ['midjourney']
+        modelCompatibility: ['midjourney'],
       };
 
       const response = await request(app.getHttpServer())
@@ -952,7 +1050,7 @@ describe('Template Integration Tests', () => {
       const invalidDto = {
         title: 'Hi', // Too short
         description: 'Short', // Too short
-        promptText: 'Short' // Too short
+        promptText: 'Short', // Too short
       };
 
       const response = await request(app.getHttpServer())
@@ -969,7 +1067,7 @@ describe('Template Integration Tests', () => {
       const createDto = {
         title: 'Test Template',
         description: 'Test description',
-        promptText: 'Test prompt text'
+        promptText: 'Test prompt text',
       };
 
       await request(app.getHttpServer())
@@ -991,7 +1089,7 @@ describe('Template Integration Tests', () => {
           title: 'Test Template for GET',
           description: 'Test description for GET endpoint',
           promptText: 'Test prompt text for GET endpoint',
-          visibility: 'PUBLIC'
+          visibility: 'PUBLIC',
         });
 
       templateId = createResponse.body.id;
@@ -1028,9 +1126,9 @@ describe('Template Integration Tests', () => {
           metadata: {
             tags: {
               artisticStyle: ['cyberpunk'],
-              industryDomain: ['gaming']
-            }
-          }
+              industryDomain: ['gaming'],
+            },
+          },
         },
         {
           title: 'Fantasy Landscape',
@@ -1040,10 +1138,10 @@ describe('Template Integration Tests', () => {
           metadata: {
             tags: {
               artisticStyle: ['fantasy'],
-              industryDomain: ['entertainment']
-            }
-          }
-        }
+              industryDomain: ['entertainment'],
+            },
+          },
+        },
       ];
 
       for (const template of templates) {
@@ -1060,7 +1158,7 @@ describe('Template Integration Tests', () => {
     it('should search templates by query', async () => {
       const searchDto = {
         query: 'cyberpunk',
-        limit: 10
+        limit: 10,
       };
 
       const response = await request(app.getHttpServer())
@@ -1070,8 +1168,8 @@ describe('Template Integration Tests', () => {
 
       expect(response.body.templates).toBeInstanceOf(Array);
       expect(response.body.total).toBeGreaterThan(0);
-      
-      const cyberpunkTemplate = response.body.templates.find((t: any) => 
+
+      const cyberpunkTemplate = response.body.templates.find((t: any) =>
         t.title.includes('Cyberpunk')
       );
       expect(cyberpunkTemplate).toBeDefined();
@@ -1080,9 +1178,9 @@ describe('Template Integration Tests', () => {
     it('should filter templates by tags', async () => {
       const searchDto = {
         tags: {
-          artisticStyle: ['fantasy']
+          artisticStyle: ['fantasy'],
         },
-        limit: 10
+        limit: 10,
       };
 
       const response = await request(app.getHttpServer())
@@ -1091,9 +1189,9 @@ describe('Template Integration Tests', () => {
         .expect(200);
 
       expect(response.body.templates).toBeInstanceOf(Array);
-      
+
       if (response.body.templates.length > 0) {
-        const fantasyTemplate = response.body.templates.find((t: any) => 
+        const fantasyTemplate = response.body.templates.find((t: any) =>
           t.title.includes('Fantasy')
         );
         expect(fantasyTemplate).toBeDefined();
@@ -1110,7 +1208,7 @@ async function getTestUserToken(app: INestApplication): Promise<string> {
     .send({
       userId: 'test-user-id',
       role: 'USER',
-      membershipTier: 'FREE'
+      membershipTier: 'FREE',
     });
 
   return authResponse.body.accessToken;
@@ -1135,11 +1233,11 @@ CREATE INDEX CONCURRENTLY idx_templates_metadata_tags ON prompt_templates USING 
 CREATE INDEX CONCURRENTLY idx_templates_model_compatibility ON prompt_templates USING GIN (model_compatibility);
 
 -- Partial indexes for active templates
-CREATE INDEX CONCURRENTLY idx_templates_active_public ON prompt_templates(created_at DESC) 
+CREATE INDEX CONCURRENTLY idx_templates_active_public ON prompt_templates(created_at DESC)
 WHERE is_active = true AND is_public = true;
 
 -- Vector similarity index for embeddings
-CREATE INDEX CONCURRENTLY idx_embeddings_vector_cosine ON template_embeddings 
+CREATE INDEX CONCURRENTLY idx_embeddings_vector_cosine ON template_embeddings
 USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
 
 -- Composite index for embedding queries
@@ -1170,9 +1268,17 @@ export class CacheService {
   }
 
   // Template caching
-  async cacheTemplate(templateId: string, template: any, ttl: number = 3600): Promise<void> {
+  async cacheTemplate(
+    templateId: string,
+    template: any,
+    ttl: number = 3600
+  ): Promise<void> {
     try {
-      await this.redis.setex(`template:${templateId}`, ttl, JSON.stringify(template));
+      await this.redis.setex(
+        `template:${templateId}`,
+        ttl,
+        JSON.stringify(template)
+      );
     } catch (error) {
       this.logger.error(`Failed to cache template ${templateId}:`, error);
     }
@@ -1189,9 +1295,17 @@ export class CacheService {
   }
 
   // Search result caching
-  async cacheSearchResults(queryHash: string, results: any, ttl: number = 1800): Promise<void> {
+  async cacheSearchResults(
+    queryHash: string,
+    results: any,
+    ttl: number = 1800
+  ): Promise<void> {
     try {
-      await this.redis.setex(`search:${queryHash}`, ttl, JSON.stringify(results));
+      await this.redis.setex(
+        `search:${queryHash}`,
+        ttl,
+        JSON.stringify(results)
+      );
     } catch (error) {
       this.logger.error(`Failed to cache search results:`, error);
     }
@@ -1208,15 +1322,27 @@ export class CacheService {
   }
 
   // Embedding caching
-  async cacheEmbedding(templateId: string, type: string, embedding: number[], ttl: number = 86400): Promise<void> {
+  async cacheEmbedding(
+    templateId: string,
+    type: string,
+    embedding: number[],
+    ttl: number = 86400
+  ): Promise<void> {
     try {
-      await this.redis.setex(`embedding:${templateId}:${type}`, ttl, JSON.stringify(embedding));
+      await this.redis.setex(
+        `embedding:${templateId}:${type}`,
+        ttl,
+        JSON.stringify(embedding)
+      );
     } catch (error) {
       this.logger.error(`Failed to cache embedding:`, error);
     }
   }
 
-  async getCachedEmbedding(templateId: string, type: string): Promise<number[] | null> {
+  async getCachedEmbedding(
+    templateId: string,
+    type: string
+  ): Promise<number[] | null> {
     try {
       const cached = await this.redis.get(`embedding:${templateId}:${type}`);
       return cached ? JSON.parse(cached) : null;
@@ -1306,7 +1432,7 @@ services:
       context: ./services/template-service
       dockerfile: Dockerfile
     ports:
-      - "8093:8093"
+      - '8093:8093'
     environment:
       - NODE_ENV=production
       - DB_HOST=postgres
@@ -1421,14 +1547,17 @@ import { LoggerModule } from 'nestjs-pino';
 export const loggerConfig = LoggerModule.forRoot({
   pinoHttp: {
     level: process.env.LOG_LEVEL || 'info',
-    transport: process.env.NODE_ENV === 'development' ? {
-      target: 'pino-pretty',
-      options: {
-        colorize: true,
-        translateTime: 'SYS:standard',
-        ignore: 'pid,hostname',
-      },
-    } : undefined,
+    transport:
+      process.env.NODE_ENV === 'development'
+        ? {
+            target: 'pino-pretty',
+            options: {
+              colorize: true,
+              translateTime: 'SYS:standard',
+              ignore: 'pid,hostname',
+            },
+          }
+        : undefined,
     serializers: {
       req: (req: any) => ({
         method: req.method,
@@ -1486,12 +1615,27 @@ export class TemplateMetrics {
     register.registerMetric(this.moderationQueue);
   }
 
-  incrementTemplatesCreated(creatorTier: string, category: string, visibility: string): void {
-    this.templatesCreated.inc({ creator_tier: creatorTier, category, visibility });
+  incrementTemplatesCreated(
+    creatorTier: string,
+    category: string,
+    visibility: string
+  ): void {
+    this.templatesCreated.inc({
+      creator_tier: creatorTier,
+      category,
+      visibility,
+    });
   }
 
-  observeSearchDuration(duration: number, searchType: string, resultCount: number): void {
-    this.searchDuration.observe({ search_type: searchType, result_count: resultCount.toString() }, duration);
+  observeSearchDuration(
+    duration: number,
+    searchType: string,
+    resultCount: number
+  ): void {
+    this.searchDuration.observe(
+      { search_type: searchType, result_count: resultCount.toString() },
+      duration
+    );
   }
 
   updateEmbeddingCost(cost: number): void {
@@ -1530,6 +1674,6 @@ export class TemplateMetrics {
 
 ---
 
-**Implementation Status**: Complete Development Guide
-**Next Steps**: Begin implementation following this guide
-**Support**: Reference architecture and API documentation for detailed specifications
+**Implementation Status**: Complete Development Guide **Next Steps**: Begin
+implementation following this guide **Support**: Reference architecture and API
+documentation for detailed specifications

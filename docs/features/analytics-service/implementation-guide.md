@@ -2,11 +2,15 @@
 
 ## Overview
 
-This implementation guide provides step-by-step instructions for building the Analytics Service, following the enterprise-grade architecture and requirements specifications. The guide covers infrastructure setup, core component implementation, testing strategies, and deployment procedures.
+This implementation guide provides step-by-step instructions for building the
+Analytics Service, following the enterprise-grade architecture and requirements
+specifications. The guide covers infrastructure setup, core component
+implementation, testing strategies, and deployment procedures.
 
 ## Prerequisites
 
 ### Required Technologies
+
 - **Node.js**: v20+ with TypeScript 5.8.3
 - **NestJS**: v11.1.3 framework
 - **Apache Kafka**: v7.8 for event streaming
@@ -17,6 +21,7 @@ This implementation guide provides step-by-step instructions for building the An
 - **Docker**: v24+ for containerization
 
 ### Development Environment
+
 ```bash
 # Install dependencies
 npm install -g @nestjs/cli nx
@@ -55,30 +60,32 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 async function bootstrap(): Promise<void> {
   const logger = new Logger('Analytics Service');
-  
+
   try {
     const app = await NestFactory.create(AppModule, {
-      logger: ['error', 'warn', 'log', 'debug', 'verbose']
+      logger: ['error', 'warn', 'log', 'debug', 'verbose'],
     });
 
     const configService = app.get(ConfigService);
     const port = configService.get<number>('PORT', 8095);
 
     // Global pipes and filters
-    app.useGlobalPipes(new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      validateCustomDecorators: true
-    }));
-    
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+        validateCustomDecorators: true,
+      })
+    );
+
     app.useGlobalFilters(new GlobalExceptionFilter());
     app.useGlobalInterceptors(new LoggingInterceptor());
 
     // CORS configuration
     app.enableCors({
       origin: configService.get<string>('CORS_ORIGIN', '*'),
-      credentials: true
+      credentials: true,
     });
 
     // Swagger documentation
@@ -95,8 +102,9 @@ async function bootstrap(): Promise<void> {
 
     await app.listen(port);
     logger.log(`Analytics Service running on port ${port}`);
-    logger.log(`API Documentation available at http://localhost:${port}/api/docs`);
-
+    logger.log(
+      `API Documentation available at http://localhost:${port}/api/docs`
+    );
   } catch (error) {
     logger.error('Failed to start Analytics Service', error);
     process.exit(1);
@@ -323,15 +331,28 @@ GROUP BY timestamp, service_id;
 
 ```typescript
 // services/analytics-service/src/ingestion/ingestion.controller.ts
-import { Controller, Post, Body, Headers, UseGuards, HttpCode } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiKeyAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Body,
+  Headers,
+  UseGuards,
+  HttpCode,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiKeyAuth,
+} from '@nestjs/swagger';
 import { IngestionService } from './ingestion.service';
 import { ApiKeyGuard, JwtAuthGuard } from '../auth/guards';
-import { 
-  AnalyticsEventDto, 
-  EventBatchDto, 
+import {
+  AnalyticsEventDto,
+  EventBatchDto,
   IngestionResponseDto,
-  PrometheusMetricDto 
+  PrometheusMetricDto,
 } from './dto';
 import { RateLimiterGuard } from '../common/guards/rate-limiter.guard';
 
@@ -403,12 +424,18 @@ export class IngestionService {
     private readonly metricsService: MetricsService,
     private readonly eventEmitter: EventEmitter2
   ) {
-    this.batchSize = this.configService.get<number>('analytics.BATCH_SIZE', 1000);
-    this.batchTimeout = this.configService.get<number>('analytics.BATCH_TIMEOUT', 10000);
+    this.batchSize = this.configService.get<number>(
+      'analytics.BATCH_SIZE',
+      1000
+    );
+    this.batchTimeout = this.configService.get<number>(
+      'analytics.BATCH_TIMEOUT',
+      10000
+    );
   }
 
   async ingestEvents(
-    events: AnalyticsEventDto[], 
+    events: AnalyticsEventDto[],
     serviceId: string
   ): Promise<IngestionResponseDto> {
     const startTime = Date.now();
@@ -430,30 +457,31 @@ export class IngestionService {
         events.map(async (event, index) => {
           try {
             // Schema validation
-            const validationResult = await this.schemaRegistry.validateEvent(event);
+            const validationResult =
+              await this.schemaRegistry.validateEvent(event);
             if (!validationResult.valid) {
               return {
                 event,
                 enriched: null,
                 valid: false,
-                error: validationResult.error
+                error: validationResult.error,
               };
             }
 
             // Event enrichment
             const enrichedEvent = await this.enrichEvent(event, serviceId);
-            
+
             return {
               event,
               enriched: enrichedEvent,
-              valid: true
+              valid: true,
             };
           } catch (error) {
             return {
               event,
               enriched: null,
               valid: false,
-              error: error.message
+              error: error.message,
             };
           }
         })
@@ -464,8 +492,7 @@ export class IngestionService {
         .filter(result => result.valid)
         .map(result => result.enriched);
 
-      const invalidEvents = validatedEvents
-        .filter(result => !result.valid);
+      const invalidEvents = validatedEvents.filter(result => !result.valid);
 
       // Publish to Kafka for stream processing
       if (validEvents.length > 0) {
@@ -479,7 +506,7 @@ export class IngestionService {
         invalidEvents.forEach((result, index) => {
           errors.push({
             eventIndex: index,
-            error: result.error || 'Unknown validation error'
+            error: result.error || 'Unknown validation error',
           });
         });
       }
@@ -489,14 +516,14 @@ export class IngestionService {
         serviceId,
         accepted,
         rejected,
-        processingTime: Date.now() - startTime
+        processingTime: Date.now() - startTime,
       });
 
       // Emit ingestion event for real-time processing
       this.eventEmitter.emit('events.ingested', {
         serviceId,
         eventCount: accepted,
-        timestamp: new Date()
+        timestamp: new Date(),
       });
 
       return {
@@ -504,52 +531,70 @@ export class IngestionService {
         rejected,
         processingTime: Date.now() - startTime,
         batchId: this.generateBatchId(),
-        errors: errors.length > 0 ? errors : undefined
+        errors: errors.length > 0 ? errors : undefined,
       };
-
     } catch (error) {
-      this.logger.error(`Event ingestion failed for service ${serviceId}`, error);
+      this.logger.error(
+        `Event ingestion failed for service ${serviceId}`,
+        error
+      );
       this.metricsService.recordIngestionError(error, serviceId);
       throw new BadRequestException(`Event ingestion failed: ${error.message}`);
     }
   }
 
-  async ingestPrometheusMetrics(metrics: any[], serviceId: string): Promise<void> {
+  async ingestPrometheusMetrics(
+    metrics: any[],
+    serviceId: string
+  ): Promise<void> {
     try {
       // Parse Prometheus exposition format
-      const parsedMetrics = await this.parsePrometheusMetrics(metrics, serviceId);
-      
+      const parsedMetrics = await this.parsePrometheusMetrics(
+        metrics,
+        serviceId
+      );
+
       // Convert to analytics events
-      const events = parsedMetrics.map(metric => this.prometheusToAnalyticsEvent(metric));
-      
+      const events = parsedMetrics.map(metric =>
+        this.prometheusToAnalyticsEvent(metric)
+      );
+
       // Publish to Kafka
       await this.publishToKafka(events, 'metrics');
-      
+
       this.metricsService.recordMetricIngestion(serviceId, events.length);
-      
     } catch (error) {
-      this.logger.error(`Prometheus metrics ingestion failed for ${serviceId}`, error);
-      throw new BadRequestException(`Metrics ingestion failed: ${error.message}`);
+      this.logger.error(
+        `Prometheus metrics ingestion failed for ${serviceId}`,
+        error
+      );
+      throw new BadRequestException(
+        `Metrics ingestion failed: ${error.message}`
+      );
     }
   }
 
   async ingestLogs(logs: any[], serviceId: string): Promise<void> {
     try {
       // Process and structure logs
-      const processedLogs = logs.map(log => this.processLogEntry(log, serviceId));
-      
+      const processedLogs = logs.map(log =>
+        this.processLogEntry(log, serviceId)
+      );
+
       // Publish to Kafka
       await this.publishToKafka(processedLogs, 'logs');
-      
+
       this.metricsService.recordLogIngestion(serviceId, logs.length);
-      
     } catch (error) {
       this.logger.error(`Log ingestion failed for ${serviceId}`, error);
       throw new BadRequestException(`Log ingestion failed: ${error.message}`);
     }
   }
 
-  private async enrichEvent(event: AnalyticsEventDto, serviceId: string): Promise<any> {
+  private async enrichEvent(
+    event: AnalyticsEventDto,
+    serviceId: string
+  ): Promise<any> {
     const enrichedEvent = {
       ...event,
       metadata: {
@@ -557,8 +602,8 @@ export class IngestionService {
         serviceId,
         eventId: this.generateEventId(),
         ingestionTime: new Date().toISOString(),
-        schemaVersion: await this.schemaRegistry.getLatestVersion(event.type)
-      }
+        schemaVersion: await this.schemaRegistry.getLatestVersion(event.type),
+      },
     };
 
     // Geographic enrichment for user events
@@ -572,7 +617,10 @@ export class IngestionService {
     }
 
     // Cost attribution for generation events
-    if (event.type === 'business_event' && event.data?.eventName === 'generation_completed') {
+    if (
+      event.type === 'business_event' &&
+      event.data?.eventName === 'generation_completed'
+    ) {
       enrichedEvent.cost = await this.calculateEventCost(event);
     }
 
@@ -582,8 +630,8 @@ export class IngestionService {
   private async publishToKafka(events: any[], topic: string): Promise<void> {
     // Partition events by type and service for optimal processing
     const partitions = this.partitionEvents(events);
-    
-    const publishPromises = partitions.map(async (partition) => {
+
+    const publishPromises = partitions.map(async partition => {
       const messages = partition.events.map(event => ({
         key: event.metadata?.eventId || this.generateEventId(),
         value: JSON.stringify(event),
@@ -592,8 +640,8 @@ export class IngestionService {
         headers: {
           'schema-version': event.metadata?.schemaVersion || '1.0',
           'event-type': event.type,
-          'service-id': event.metadata?.serviceId
-        }
+          'service-id': event.metadata?.serviceId,
+        },
       }));
 
       return this.kafkaService.publish(topic, messages);
@@ -602,9 +650,11 @@ export class IngestionService {
     await Promise.all(publishPromises);
   }
 
-  private partitionEvents(events: any[]): Array<{ key: string; events: any[] }> {
+  private partitionEvents(
+    events: any[]
+  ): Array<{ key: string; events: any[] }> {
     const partitions = new Map<string, any[]>();
-    
+
     events.forEach(event => {
       const partitionKey = `${event.type}-${event.metadata?.serviceId || 'unknown'}`;
       if (!partitions.has(partitionKey)) {
@@ -615,7 +665,7 @@ export class IngestionService {
 
     return Array.from(partitions.entries()).map(([key, events]) => ({
       key,
-      events
+      events,
     }));
   }
 
@@ -624,13 +674,16 @@ export class IngestionService {
     let hash = 0;
     for (let i = 0; i < partitionKey.length; i++) {
       const char = partitionKey.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash; // Convert to 32bit integer
     }
     return Math.abs(hash) % 10; // Assuming 10 partitions
   }
 
-  private async checkRateLimit(serviceId: string, eventCount: number): Promise<void> {
+  private async checkRateLimit(
+    serviceId: string,
+    eventCount: number
+  ): Promise<void> {
     // Implementation depends on your rate limiting strategy
     // This is a placeholder for rate limiting logic
     const rateLimit = await this.getRateLimit(serviceId);
@@ -639,7 +692,9 @@ export class IngestionService {
     }
   }
 
-  private async getRateLimit(serviceId: string): Promise<{ limit: number; remaining: number }> {
+  private async getRateLimit(
+    serviceId: string
+  ): Promise<{ limit: number; remaining: number }> {
     // Mock implementation - replace with actual rate limiting logic
     return { limit: 1000, remaining: 800 };
   }
@@ -659,7 +714,10 @@ export class IngestionService {
     return 0.04;
   }
 
-  private parsePrometheusMetrics(metrics: any[], serviceId: string): Promise<any[]> {
+  private parsePrometheusMetrics(
+    metrics: any[],
+    serviceId: string
+  ): Promise<any[]> {
     // Implementation for parsing Prometheus exposition format
     return Promise.resolve([]);
   }
@@ -674,7 +732,7 @@ export class IngestionService {
     return {
       ...log,
       serviceId,
-      processedAt: new Date().toISOString()
+      processedAt: new Date().toISOString(),
     };
   }
 
@@ -706,8 +764,12 @@ export class FlinkService implements OnModuleInit {
     private readonly configService: ConfigService,
     private readonly eventEmitter: EventEmitter2
   ) {
-    const host = this.configService.get<string>('analytics.FLINK_JOBMANAGER_HOST');
-    const port = this.configService.get<number>('analytics.FLINK_JOBMANAGER_PORT');
+    const host = this.configService.get<string>(
+      'analytics.FLINK_JOBMANAGER_HOST'
+    );
+    const port = this.configService.get<number>(
+      'analytics.FLINK_JOBMANAGER_PORT'
+    );
     this.flinkJobManagerUrl = `http://${host}:${port}`;
   }
 
@@ -725,27 +787,31 @@ export class FlinkService implements OnModuleInit {
     await this.submitJob('analytics-stream-processor', {
       sources: {
         kafka: {
-          bootstrapServers: this.configService.get<string>('analytics.KAFKA_BROKERS'),
+          bootstrapServers: this.configService.get<string>(
+            'analytics.KAFKA_BROKERS'
+          ),
           topics: ['analytics-events', 'metrics', 'logs'],
-          groupId: 'analytics-stream-processor'
-        }
+          groupId: 'analytics-stream-processor',
+        },
       },
       sinks: {
         clickhouse: {
           host: this.configService.get<string>('analytics.CLICKHOUSE_HOST'),
           port: this.configService.get<number>('analytics.CLICKHOUSE_PORT'),
-          database: this.configService.get<string>('analytics.CLICKHOUSE_DATABASE')
+          database: this.configService.get<string>(
+            'analytics.CLICKHOUSE_DATABASE'
+          ),
         },
         redis: {
           host: this.configService.get<string>('analytics.REDIS_HOST'),
-          port: this.configService.get<number>('analytics.REDIS_PORT')
-        }
+          port: this.configService.get<number>('analytics.REDIS_PORT'),
+        },
       },
       processing: {
         parallelism: 8,
         checkpointInterval: 60000,
-        watermarkInterval: 5000
-      }
+        watermarkInterval: 5000,
+      },
     });
   }
 
@@ -753,11 +819,14 @@ export class FlinkService implements OnModuleInit {
     try {
       // This would typically submit a JAR file with your Flink job
       // For now, we'll create a placeholder implementation
-      const response = await axios.post(`${this.flinkJobManagerUrl}/jars/upload`, {
-        // Job configuration
-        jobName,
-        config
-      });
+      const response = await axios.post(
+        `${this.flinkJobManagerUrl}/jars/upload`,
+        {
+          // Job configuration
+          jobName,
+          config,
+        }
+      );
 
       return response.data.jobId;
     } catch (error) {
@@ -768,7 +837,9 @@ export class FlinkService implements OnModuleInit {
 
   async getJobStatus(jobId: string): Promise<any> {
     try {
-      const response = await axios.get(`${this.flinkJobManagerUrl}/jobs/${jobId}`);
+      const response = await axios.get(
+        `${this.flinkJobManagerUrl}/jobs/${jobId}`
+      );
       return response.data;
     } catch (error) {
       this.logger.error(`Failed to get job status for ${jobId}`, error);
@@ -779,7 +850,7 @@ export class FlinkService implements OnModuleInit {
   async cancelJob(jobId: string): Promise<void> {
     try {
       await axios.patch(`${this.flinkJobManagerUrl}/jobs/${jobId}`, {
-        mode: 'cancel'
+        mode: 'cancel',
       });
       this.logger.log(`Cancelled Flink job ${jobId}`);
     } catch (error) {
@@ -799,11 +870,11 @@ import { ClickHouseService } from '../database/clickhouse.service';
 import { CacheService } from '../cache/cache.service';
 import { QueryBuilder } from './query-builder';
 import { QueryOptimizer } from './query-optimizer';
-import { 
-  MetricsQueryDto, 
-  CustomQueryDto, 
+import {
+  MetricsQueryDto,
+  CustomQueryDto,
   MetricsResponseDto,
-  QueryResponseDto 
+  QueryResponseDto,
 } from './dto';
 
 @Injectable()
@@ -817,9 +888,11 @@ export class QueryService {
     private readonly queryOptimizer: QueryOptimizer
   ) {}
 
-  async executeMetricsQuery(query: MetricsQueryDto): Promise<MetricsResponseDto> {
+  async executeMetricsQuery(
+    query: MetricsQueryDto
+  ): Promise<MetricsResponseDto> {
     const startTime = Date.now();
-    
+
     try {
       // Build optimized SQL query
       const sqlQuery = this.queryBuilder.buildMetricsQuery(query);
@@ -828,7 +901,7 @@ export class QueryService {
       // Check cache first
       const cacheKey = this.buildCacheKey(optimizedQuery, query);
       const cached = await this.cacheService.get<MetricsResponseDto>(cacheKey);
-      
+
       if (cached) {
         this.logger.debug(`Cache hit for query: ${cacheKey}`);
         return cached;
@@ -836,17 +909,17 @@ export class QueryService {
 
       // Execute query
       const results = await this.clickHouseService.query(optimizedQuery);
-      
+
       // Transform results
       const response: MetricsResponseDto = {
         timeRange: {
           start: query.timeRange.start,
-          end: query.timeRange.end
+          end: query.timeRange.end,
         },
         interval: query.interval,
         metrics: this.transformMetricsResults(results, query.metrics),
         totalDataPoints: results.length,
-        executionTime: Date.now() - startTime
+        executionTime: Date.now() - startTime,
       };
 
       // Cache results with appropriate TTL
@@ -854,7 +927,6 @@ export class QueryService {
       await this.cacheService.set(cacheKey, response, ttl);
 
       return response;
-
     } catch (error) {
       this.logger.error('Metrics query execution failed', error);
       throw new BadRequestException(`Query execution failed: ${error.message}`);
@@ -863,11 +935,11 @@ export class QueryService {
 
   async executeCustomQuery(query: CustomQueryDto): Promise<QueryResponseDto> {
     const startTime = Date.now();
-    
+
     try {
       // Validate and sanitize custom SQL
       const sanitizedQuery = this.sanitizeCustomQuery(query.query);
-      
+
       // Execute with timeout
       const results = await this.clickHouseService.query(
         sanitizedQuery,
@@ -880,7 +952,7 @@ export class QueryService {
         rows: this.transformQueryResults(results, query.format),
         totalRows: results.length,
         executionTime: Date.now() - startTime,
-        queryId: this.generateQueryId()
+        queryId: this.generateQueryId(),
       };
 
       // Cache results for complex queries
@@ -890,10 +962,11 @@ export class QueryService {
       }
 
       return response;
-
     } catch (error) {
       this.logger.error('Custom query execution failed', error);
-      throw new BadRequestException(`Custom query execution failed: ${error.message}`);
+      throw new BadRequestException(
+        `Custom query execution failed: ${error.message}`
+      );
     }
   }
 
@@ -910,8 +983,8 @@ export class QueryService {
         filters,
         timeRange: {
           start: new Date(Date.now() - 24 * 60 * 60 * 1000), // Last 24 hours
-          end: new Date()
-        }
+          end: new Date(),
+        },
       });
 
       const results = await this.clickHouseService.query(query);
@@ -920,23 +993,27 @@ export class QueryService {
       // Calculate comparison if requested
       let comparison;
       if (compareWith) {
-        const comparisonTimeRange = this.calculateComparisonTimeRange(compareWith);
+        const comparisonTimeRange =
+          this.calculateComparisonTimeRange(compareWith);
         const comparisonQuery = this.queryBuilder.buildSingleMetricQuery({
           metric,
           aggregation,
           filters,
-          timeRange: comparisonTimeRange
+          timeRange: comparisonTimeRange,
         });
 
-        const comparisonResults = await this.clickHouseService.query(comparisonQuery);
+        const comparisonResults =
+          await this.clickHouseService.query(comparisonQuery);
         const comparisonValue = comparisonResults[0]?.value || 0;
 
         comparison = {
           value: comparisonValue,
           change: currentValue - comparisonValue,
-          percentChange: comparisonValue > 0 ? 
-            ((currentValue - comparisonValue) / comparisonValue) * 100 : 0,
-          period: compareWith
+          percentChange:
+            comparisonValue > 0
+              ? ((currentValue - comparisonValue) / comparisonValue) * 100
+              : 0,
+          period: compareWith,
         };
       }
 
@@ -946,12 +1023,13 @@ export class QueryService {
         unit: this.getMetricUnit(metric),
         comparison,
         lastUpdated: new Date(),
-        trend: await this.calculateTrend(metric, filters)
+        trend: await this.calculateTrend(metric, filters),
       };
-
     } catch (error) {
       this.logger.error(`Single metric query failed for ${metric}`, error);
-      throw new BadRequestException(`Single metric query failed: ${error.message}`);
+      throw new BadRequestException(
+        `Single metric query failed: ${error.message}`
+      );
     }
   }
 
@@ -965,12 +1043,12 @@ export class QueryService {
         if (!groupedData.has(key)) {
           groupedData.set(key, []);
         }
-        
+
         if (row[metric] !== undefined) {
           groupedData.get(key)!.push({
             timestamp: new Date(row.timestamp),
             value: row[metric],
-            groups: row.groups || {}
+            groups: row.groups || {},
           });
         }
       });
@@ -978,7 +1056,7 @@ export class QueryService {
 
     return Array.from(groupedData.entries()).map(([name, data]) => ({
       name,
-      data: data.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+      data: data.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime()),
     }));
   }
 
@@ -994,10 +1072,10 @@ export class QueryService {
 
   private transformToCSV(results: any[]): string[] {
     if (results.length === 0) return [];
-    
+
     const headers = Object.keys(results[0]);
     const csvRows = [headers.join(',')];
-    
+
     results.forEach(row => {
       const values = headers.map(header => {
         const value = row[header];
@@ -1015,12 +1093,14 @@ export class QueryService {
       /\b(drop|delete|truncate|alter)\s+/i,
       /\b(create|insert|update)\s+/i,
       /\b(grant|revoke)\s+/i,
-      /\b(exec|execute)\s+/i
+      /\b(exec|execute)\s+/i,
     ];
 
     prohibited.forEach(pattern => {
       if (pattern.test(query)) {
-        throw new BadRequestException('Query contains prohibited SQL statements');
+        throw new BadRequestException(
+          'Query contains prohibited SQL statements'
+        );
       }
     });
 
@@ -1030,9 +1110,9 @@ export class QueryService {
   private buildCacheKey(query: any, context: any): string {
     const keyData = {
       query: query.sql || JSON.stringify(query),
-      context: JSON.stringify(context)
+      context: JSON.stringify(context),
     };
-    
+
     // Simple hash function for cache key
     return `analytics_query_${this.generateHash(JSON.stringify(keyData))}`;
   }
@@ -1040,7 +1120,7 @@ export class QueryService {
   private calculateCacheTTL(timeRange: { start: Date; end: Date }): number {
     const duration = timeRange.end.getTime() - timeRange.start.getTime();
     const hours = duration / (1000 * 60 * 60);
-    
+
     // Dynamic TTL based on query time range
     if (hours <= 1) return 60; // 1 minute for real-time queries
     if (hours <= 24) return 300; // 5 minutes for hourly queries
@@ -1048,29 +1128,40 @@ export class QueryService {
     return 3600; // 1 hour for historical queries
   }
 
-  private calculateComparisonTimeRange(compareWith: string): { start: Date; end: Date } {
+  private calculateComparisonTimeRange(compareWith: string): {
+    start: Date;
+    end: Date;
+  } {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    
+
     switch (compareWith) {
       case 'previous_day':
         return {
           start: new Date(today.getTime() - 24 * 60 * 60 * 1000),
-          end: today
+          end: today,
         };
       case 'previous_week':
         return {
           start: new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000),
-          end: new Date(today.getTime() - 6 * 24 * 60 * 60 * 1000)
+          end: new Date(today.getTime() - 6 * 24 * 60 * 60 * 1000),
         };
       case 'previous_month':
-        const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-        const endOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        const lastMonth = new Date(
+          today.getFullYear(),
+          today.getMonth() - 1,
+          1
+        );
+        const endOfLastMonth = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          0
+        );
         return { start: lastMonth, end: endOfLastMonth };
       default:
         return {
           start: new Date(today.getTime() - 24 * 60 * 60 * 1000),
-          end: today
+          end: today,
         };
     }
   }
@@ -1083,23 +1174,23 @@ export class QueryService {
 
   private getMetricUnit(metric: string): string {
     const unitMap: Record<string, string> = {
-      'generation_count': 'count',
-      'response_time': 'ms',
-      'error_rate': 'percentage',
-      'cost': 'USD',
-      'active_users': 'count'
+      generation_count: 'count',
+      response_time: 'ms',
+      error_rate: 'percentage',
+      cost: 'USD',
+      active_users: 'count',
     };
-    
+
     return unitMap[metric] || 'count';
   }
 
   private extractColumnMetadata(results: any[]): any[] {
     if (results.length === 0) return [];
-    
+
     const sample = results[0];
     return Object.keys(sample).map(key => ({
       name: key,
-      type: typeof sample[key]
+      type: typeof sample[key],
     }));
   }
 
@@ -1115,7 +1206,7 @@ export class QueryService {
     let hash = 0;
     for (let i = 0; i < input.length; i++) {
       const char = input.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash; // Convert to 32bit integer
     }
     return Math.abs(hash).toString(36);
@@ -1129,19 +1220,24 @@ export class QueryService {
 
 ```typescript
 // services/analytics-service/src/dashboard/dashboard.controller.ts
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Put, 
-  Delete, 
-  Body, 
-  Param, 
-  Query, 
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
   UseGuards,
-  ParseUUIDPipe 
+  ParseUUIDPipe,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { DashboardService } from './dashboard.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { User } from '../auth/decorators/user.decorator';
@@ -1151,7 +1247,7 @@ import {
   UpdateDashboardDto,
   DashboardResponseDto,
   DashboardListResponseDto,
-  DashboardFiltersDto
+  DashboardFiltersDto,
 } from './dto';
 
 @ApiTags('Dashboards')
@@ -1179,7 +1275,11 @@ export class DashboardController {
     @User() user: UserContext,
     @Query('timeRange') timeRange?: string
   ): Promise<DashboardResponseDto> {
-    return this.dashboardService.getDashboardWithData(dashboardId, user, timeRange);
+    return this.dashboardService.getDashboardWithData(
+      dashboardId,
+      user,
+      timeRange
+    );
   }
 
   @Post()
@@ -1200,7 +1300,11 @@ export class DashboardController {
     @Body() updateRequest: UpdateDashboardDto,
     @User() user: UserContext
   ): Promise<DashboardResponseDto> {
-    return this.dashboardService.updateDashboard(dashboardId, updateRequest, user);
+    return this.dashboardService.updateDashboard(
+      dashboardId,
+      updateRequest,
+      user
+    );
   }
 
   @Delete(':dashboardId')
@@ -1231,7 +1335,12 @@ export class DashboardController {
     @Body() widgetConfig: any,
     @User() user: UserContext
   ): Promise<any> {
-    return this.dashboardService.updateWidget(dashboardId, widgetId, widgetConfig, user);
+    return this.dashboardService.updateWidget(
+      dashboardId,
+      widgetId,
+      widgetConfig,
+      user
+    );
   }
 
   @Delete(':dashboardId/widgets/:widgetId')
@@ -1257,7 +1366,7 @@ import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
-  OnGatewayDisconnect
+  OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import { Logger, UseGuards } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
@@ -1268,11 +1377,13 @@ import { SubscriptionService } from './subscription.service';
 @WebSocketGateway({
   cors: {
     origin: '*',
-    credentials: true
+    credentials: true,
   },
-  namespace: '/analytics'
+  namespace: '/analytics',
 })
-export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class AnalyticsWebSocketGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -1290,7 +1401,10 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
       client.data.user = user;
       this.logger.log(`Client connected: ${client.id} (User: ${user.id})`);
     } catch (error) {
-      this.logger.error('Authentication failed for WebSocket connection', error);
+      this.logger.error(
+        'Authentication failed for WebSocket connection',
+        error
+      );
       client.disconnect();
     }
   }
@@ -1304,7 +1418,8 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
   @SubscribeMessage('subscribe_metrics')
   async handleMetricsSubscription(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: {
+    @MessageBody()
+    data: {
       metrics: string[];
       filters?: any;
       interval?: number;
@@ -1312,25 +1427,26 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
   ): Promise<void> {
     try {
       const user = client.data.user;
-      
+
       // Create subscription
-      const subscription = await this.subscriptionService.createMetricsSubscription({
-        clientId: client.id,
-        userId: user.id,
-        metrics: data.metrics,
-        filters: data.filters,
-        interval: data.interval || 5000
-      });
+      const subscription =
+        await this.subscriptionService.createMetricsSubscription({
+          clientId: client.id,
+          userId: user.id,
+          metrics: data.metrics,
+          filters: data.filters,
+          interval: data.interval || 5000,
+        });
 
       // Join subscription room
       await client.join(`metrics:${subscription.id}`);
 
       // Send initial data
-      const initialData = await this.subscriptionService.getInitialMetricsData(subscription);
+      const initialData =
+        await this.subscriptionService.getInitialMetricsData(subscription);
       client.emit('metrics_data', initialData);
 
       this.logger.log(`Created metrics subscription for client ${client.id}`);
-
     } catch (error) {
       this.logger.error('Failed to create metrics subscription', error);
       client.emit('subscription_error', { error: error.message });
@@ -1340,7 +1456,8 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
   @SubscribeMessage('subscribe_dashboard')
   async handleDashboardSubscription(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: {
+    @MessageBody()
+    data: {
       dashboardId: string;
       timeRange?: string;
     }
@@ -1364,8 +1481,9 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
       // Send initial dashboard data
       client.emit('dashboard_data', dashboardData);
 
-      this.logger.log(`Client ${client.id} subscribed to dashboard ${data.dashboardId}`);
-
+      this.logger.log(
+        `Client ${client.id} subscribed to dashboard ${data.dashboardId}`
+      );
     } catch (error) {
       this.logger.error('Failed to subscribe to dashboard', error);
       client.emit('subscription_error', { error: error.message });
@@ -1377,7 +1495,10 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { subscriptionId: string }
   ): Promise<void> {
-    await this.subscriptionService.removeSubscription(client.id, data.subscriptionId);
+    await this.subscriptionService.removeSubscription(
+      client.id,
+      data.subscriptionId
+    );
     await client.leave(`metrics:${data.subscriptionId}`);
   }
 
@@ -1390,11 +1511,17 @@ export class AnalyticsWebSocketGateway implements OnGatewayConnection, OnGateway
   }
 
   // Broadcast real-time updates to subscribed clients
-  async broadcastMetricsUpdate(subscriptionId: string, data: any): Promise<void> {
+  async broadcastMetricsUpdate(
+    subscriptionId: string,
+    data: any
+  ): Promise<void> {
     this.server.to(`metrics:${subscriptionId}`).emit('metrics_update', data);
   }
 
-  async broadcastDashboardUpdate(dashboardId: string, data: any): Promise<void> {
+  async broadcastDashboardUpdate(
+    dashboardId: string,
+    data: any
+  ): Promise<void> {
     this.server.to(`dashboard:${dashboardId}`).emit('dashboard_update', data);
   }
 
@@ -1416,13 +1543,15 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import configuration from '../src/config/configuration';
 
-export const createTestingModule = async (providers: any[] = []): Promise<TestingModule> => {
+export const createTestingModule = async (
+  providers: any[] = []
+): Promise<TestingModule> => {
   return Test.createTestingModule({
     imports: [
       ConfigModule.forRoot({
         isGlobal: true,
         load: [configuration],
-        envFilePath: ['.env.test', '.env']
+        envFilePath: ['.env.test', '.env'],
       }),
       TypeOrmModule.forRoot({
         type: 'postgres',
@@ -1433,28 +1562,28 @@ export const createTestingModule = async (providers: any[] = []): Promise<Testin
         database: 'analytics_test',
         entities: [],
         synchronize: true,
-        dropSchema: true
-      })
+        dropSchema: true,
+      }),
     ],
-    providers
+    providers,
   }).compile();
 };
 
 // Mock implementations for testing
 export const mockKafkaService = {
   publish: jest.fn().mockResolvedValue(undefined),
-  subscribe: jest.fn().mockResolvedValue(undefined)
+  subscribe: jest.fn().mockResolvedValue(undefined),
 };
 
 export const mockClickHouseService = {
   query: jest.fn().mockResolvedValue([]),
-  insert: jest.fn().mockResolvedValue(undefined)
+  insert: jest.fn().mockResolvedValue(undefined),
 };
 
 export const mockCacheService = {
   get: jest.fn().mockResolvedValue(null),
   set: jest.fn().mockResolvedValue(undefined),
-  del: jest.fn().mockResolvedValue(undefined)
+  del: jest.fn().mockResolvedValue(undefined),
 };
 ```
 
@@ -1475,7 +1604,7 @@ describe('Analytics Ingestion Integration Tests', () => {
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule]
+      imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -1496,13 +1625,13 @@ describe('Analytics Ingestion Integration Tests', () => {
           data: {
             userId: 'user-123',
             action: 'image_generated',
-            generationId: 'gen-456'
+            generationId: 'gen-456',
           },
           metadata: {
             source: 'web-app',
-            version: '1.0.0'
-          }
-        }
+            version: '1.0.0',
+          },
+        },
       ];
 
       const response = await request(app.getHttpServer())
@@ -1521,9 +1650,9 @@ describe('Analytics Ingestion Integration Tests', () => {
       const events = [
         {
           type: 'invalid_type',
-          data: {}
+          data: {},
           // Missing required timestamp field
-        }
+        },
       ];
 
       const response = await request(app.getHttpServer())
@@ -1543,7 +1672,7 @@ describe('Analytics Ingestion Integration Tests', () => {
       const events = Array(1000).fill({
         type: 'user_action',
         timestamp: new Date().toISOString(),
-        data: { test: true }
+        data: { test: true },
       });
 
       await request(app.getHttpServer())
@@ -1564,9 +1693,9 @@ describe('Analytics Ingestion Integration Tests', () => {
           value: JSON.stringify({
             type: 'user_action',
             timestamp: new Date().toISOString(),
-            data: { action: 'test' }
-          })
-        }
+            data: { action: 'test' },
+          }),
+        },
       ]);
 
       // Wait for stream processing
@@ -1581,7 +1710,7 @@ describe('Analytics Ingestion Integration Tests', () => {
           metrics: ['event_count'],
           start: new Date(Date.now() - 3600000).toISOString(),
           end: new Date().toISOString(),
-          interval: '1m'
+          interval: '1m',
         })
         .expect(200);
 
@@ -1644,7 +1773,7 @@ services:
       context: ./services/analytics-service
       dockerfile: Dockerfile
     ports:
-      - "8095:8095"
+      - '8095:8095'
     environment:
       - NODE_ENV=development
       - PORT=8095
@@ -1672,7 +1801,7 @@ services:
   kafka:
     image: confluentinc/cp-kafka:7.8.0
     ports:
-      - "9092:9092"
+      - '9092:9092'
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
@@ -1688,7 +1817,7 @@ services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.8.0
     ports:
-      - "2181:2181"
+      - '2181:2181'
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
@@ -1696,12 +1825,12 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server:24-alpine
     ports:
-      - "8123:8123"
-      - "9000:9000"
+      - '8123:8123'
+      - '9000:9000'
     environment:
       CLICKHOUSE_DB: analytics
       CLICKHOUSE_USER: default
-      CLICKHOUSE_PASSWORD: ""
+      CLICKHOUSE_PASSWORD: ''
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - ./services/analytics-service/scripts/clickhouse-schema.sql:/docker-entrypoint-initdb.d/schema.sql
@@ -1709,14 +1838,14 @@ services:
   redis:
     image: redis:8-alpine
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis-data:/data
 
   flink-jobmanager:
     image: flink:1.18-java11
     ports:
-      - "8081:8081"
+      - '8081:8081'
     command: jobmanager
     environment:
       - |
@@ -1762,49 +1891,49 @@ spec:
         app: analytics-service
     spec:
       containers:
-      - name: analytics-service
-        image: imaginecreator/analytics-service:latest
-        ports:
-        - containerPort: 8095
-        env:
-        - name: NODE_ENV
-          value: "production"
-        - name: PORT
-          value: "8095"
-        - name: KAFKA_BROKERS
-          value: "kafka:9092"
-        - name: CLICKHOUSE_HOST
-          value: "clickhouse"
-        - name: CLICKHOUSE_PORT
-          value: "8123"
-        - name: REDIS_HOST
-          value: "redis"
-        - name: REDIS_PORT
-          value: "6379"
-        - name: JWT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: analytics-secrets
-              key: jwt-secret
-        resources:
-          requests:
-            memory: "512Mi"
-            cpu: "250m"
-          limits:
-            memory: "1Gi"
-            cpu: "500m"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8095
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /health/ready
-            port: 8095
-          initialDelaySeconds: 5
-          periodSeconds: 5
+        - name: analytics-service
+          image: imaginecreator/analytics-service:latest
+          ports:
+            - containerPort: 8095
+          env:
+            - name: NODE_ENV
+              value: 'production'
+            - name: PORT
+              value: '8095'
+            - name: KAFKA_BROKERS
+              value: 'kafka:9092'
+            - name: CLICKHOUSE_HOST
+              value: 'clickhouse'
+            - name: CLICKHOUSE_PORT
+              value: '8123'
+            - name: REDIS_HOST
+              value: 'redis'
+            - name: REDIS_PORT
+              value: '6379'
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: analytics-secrets
+                  key: jwt-secret
+          resources:
+            requests:
+              memory: '512Mi'
+              cpu: '250m'
+            limits:
+              memory: '1Gi'
+              cpu: '500m'
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8095
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8095
+            initialDelaySeconds: 5
+            periodSeconds: 5
 
 ---
 apiVersion: v1
@@ -1816,9 +1945,9 @@ spec:
   selector:
     app: analytics-service
   ports:
-  - protocol: TCP
-    port: 8095
-    targetPort: 8095
+    - protocol: TCP
+      port: 8095
+      targetPort: 8095
   type: ClusterIP
 
 ---
@@ -1865,8 +1994,42 @@ npm run test:performance
 npm run test:coverage
 ```
 
-This comprehensive implementation guide provides the foundation for building a production-ready Analytics Service that can handle enterprise-scale data processing, real-time analytics, and business intelligence requirements.
+This comprehensive implementation guide provides the foundation for building a
+production-ready Analytics Service that can handle enterprise-scale data
+processing, real-time analytics, and business intelligence requirements.
 
-<function_calls>
-<invoke name="TodoWrite">
-<parameter name="todos">[{"content": "Design API Gateway Service comprehensive documentation", "id": "16", "priority": "high", "status": "completed"}, {"content": "Create API Gateway requirements.md", "id": "16a", "priority": "high", "status": "completed"}, {"content": "Create API Gateway architecture.md", "id": "16b", "priority": "high", "status": "completed"}, {"content": "Create API Gateway api-specification.md", "id": "16c", "priority": "high", "status": "completed"}, {"content": "Create API Gateway implementation-guide.md", "id": "16d", "priority": "high", "status": "completed"}, {"content": "Design Image Generation Service documentation", "id": "17", "priority": "high", "status": "completed"}, {"content": "Create Generation Service requirements.md", "id": "17a", "priority": "high", "status": "completed"}, {"content": "Create Generation Service architecture.md", "id": "17b", "priority": "high", "status": "completed"}, {"content": "Create Generation Service api-specification.md", "id": "17c", "priority": "high", "status": "completed"}, {"content": "Create Generation Service implementation-guide.md", "id": "17d", "priority": "high", "status": "completed"}, {"content": "Design Analytics Service documentation", "id": "18", "priority": "medium", "status": "completed"}, {"content": "Create Analytics Service requirements.md", "id": "18a", "priority": "medium", "status": "completed"}, {"content": "Create Analytics Service architecture.md", "id": "18b", "priority": "medium", "status": "completed"}, {"content": "Create Analytics Service api-specification.md", "id": "18c", "priority": "medium", "status": "completed"}, {"content": "Create Analytics Service implementation-guide.md", "id": "18d", "priority": "medium", "status": "completed"}, {"content": "Design Storage Service documentation", "id": "19", "priority": "medium", "status": "pending"}, {"content": "Create Storage Service requirements.md", "id": "19a", "priority": "medium", "status": "pending"}, {"content": "Create Storage Service architecture.md", "id": "19b", "priority": "medium", "status": "pending"}, {"content": "Create Storage Service api-specification.md", "id": "19c", "priority": "medium", "status": "pending"}, {"content": "Design Notification Service documentation", "id": "20", "priority": "low", "status": "pending"}, {"content": "Create Notification Service requirements.md", "id": "20a", "priority": "low", "status": "pending"}, {"content": "Create Notification Service architecture.md", "id": "20b", "priority": "low", "status": "pending"}]
+<function_calls> <invoke name="TodoWrite"> <parameter name="todos">[{"content":
+"Design API Gateway Service comprehensive documentation", "id": "16",
+"priority": "high", "status": "completed"}, {"content": "Create API Gateway
+requirements.md", "id": "16a", "priority": "high", "status": "completed"},
+{"content": "Create API Gateway architecture.md", "id": "16b", "priority":
+"high", "status": "completed"}, {"content": "Create API Gateway
+api-specification.md", "id": "16c", "priority": "high", "status": "completed"},
+{"content": "Create API Gateway implementation-guide.md", "id": "16d",
+"priority": "high", "status": "completed"}, {"content": "Design Image Generation
+Service documentation", "id": "17", "priority": "high", "status": "completed"},
+{"content": "Create Generation Service requirements.md", "id": "17a",
+"priority": "high", "status": "completed"}, {"content": "Create Generation
+Service architecture.md", "id": "17b", "priority": "high", "status":
+"completed"}, {"content": "Create Generation Service api-specification.md",
+"id": "17c", "priority": "high", "status": "completed"}, {"content": "Create
+Generation Service implementation-guide.md", "id": "17d", "priority": "high",
+"status": "completed"}, {"content": "Design Analytics Service documentation",
+"id": "18", "priority": "medium", "status": "completed"}, {"content": "Create
+Analytics Service requirements.md", "id": "18a", "priority": "medium", "status":
+"completed"}, {"content": "Create Analytics Service architecture.md", "id":
+"18b", "priority": "medium", "status": "completed"}, {"content": "Create
+Analytics Service api-specification.md", "id": "18c", "priority": "medium",
+"status": "completed"}, {"content": "Create Analytics Service
+implementation-guide.md", "id": "18d", "priority": "medium", "status":
+"completed"}, {"content": "Design Storage Service documentation", "id": "19",
+"priority": "medium", "status": "pending"}, {"content": "Create Storage Service
+requirements.md", "id": "19a", "priority": "medium", "status": "pending"},
+{"content": "Create Storage Service architecture.md", "id": "19b", "priority":
+"medium", "status": "pending"}, {"content": "Create Storage Service
+api-specification.md", "id": "19c", "priority": "medium", "status": "pending"},
+{"content": "Design Notification Service documentation", "id": "20", "priority":
+"low", "status": "pending"}, {"content": "Create Notification Service
+requirements.md", "id": "20a", "priority": "low", "status": "pending"},
+{"content": "Create Notification Service architecture.md", "id": "20b",
+"priority": "low", "status": "pending"}]

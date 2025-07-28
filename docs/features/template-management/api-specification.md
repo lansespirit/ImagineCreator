@@ -2,12 +2,13 @@
 
 ## API Overview
 
-The Template Management API provides comprehensive RESTful endpoints for template creation, management, search, and moderation. All endpoints follow NestJS best practices with OpenAPI 3.0 documentation, comprehensive validation, and standardized error handling.
+The Template Management API provides comprehensive RESTful endpoints for
+template creation, management, search, and moderation. All endpoints follow
+NestJS best practices with OpenAPI 3.0 documentation, comprehensive validation,
+and standardized error handling.
 
-**Base URL**: `http://localhost:8093/api`
-**API Version**: `v1`
-**Authentication**: JWT Bearer Token
-**Content Type**: `application/json`
+**Base URL**: `http://localhost:8093/api` **API Version**: `v1`
+**Authentication**: JWT Bearer Token **Content Type**: `application/json`
 
 ## Authentication
 
@@ -18,6 +19,7 @@ Authorization: Bearer <jwt_token>
 ```
 
 **Roles and Permissions**:
+
 - `USER`: Can create and manage own templates
 - `MODERATOR`: Can review and moderate templates
 - `ADMIN`: Full system access
@@ -26,47 +28,48 @@ Authorization: Bearer <jwt_token>
 
 ### Create Template
 
-**Endpoint**: `POST /api/templates`
-**Authentication**: Required
-**Description**: Create a new prompt template with automatic moderation submission
+**Endpoint**: `POST /api/templates` **Authentication**: Required
+**Description**: Create a new prompt template with automatic moderation
+submission
 
 ```typescript
 // Request
 interface CreateTemplateRequest {
-  title: string;                    // 5-200 characters
-  description: string;              // 20-1000 characters  
-  promptText: string;               // 10-5000 characters
-  categoryId?: string;              // UUID
-  visibility?: TemplateVisibility;  // Default: PRIVATE
-  priceUSD?: number;               // 0-999.99, precision 2
-  modelCompatibility?: string[];    // Max 10 items
+  title: string; // 5-200 characters
+  description: string; // 20-1000 characters
+  promptText: string; // 10-5000 characters
+  categoryId?: string; // UUID
+  visibility?: TemplateVisibility; // Default: PRIVATE
+  priceUSD?: number; // 0-999.99, precision 2
+  modelCompatibility?: string[]; // Max 10 items
   parameters?: Record<string, any>; // Generation parameters
-  metadata?: TemplateMetadataDto;   // Tags and additional data
+  metadata?: TemplateMetadataDto; // Tags and additional data
 }
 
 interface TemplateMetadataDto {
-  tags?: TagDimensionsDto;          // 7-dimensional tag system
+  tags?: TagDimensionsDto; // 7-dimensional tag system
   permissions?: TemplatePermissionsDto;
-  qualityScore?: number;            // 0-1
-  contentFlags?: string[];          // Content warnings
-  searchKeywords?: string[];        // Max 20 items
-  creatorNotes?: string;           // 0-1000 characters
-  usageInstructions?: string;      // 0-500 characters
-  exampleOutputs?: string[];       // Max 5 URLs
+  qualityScore?: number; // 0-1
+  contentFlags?: string[]; // Content warnings
+  searchKeywords?: string[]; // Max 20 items
+  creatorNotes?: string; // 0-1000 characters
+  usageInstructions?: string; // 0-500 characters
+  exampleOutputs?: string[]; // Max 5 URLs
 }
 
 interface TagDimensionsDto {
-  industryDomain?: string[];        // Max 5 items
-  applicationScenario?: string[];   // Max 5 items
-  subjectContent?: string[];        // Max 5 items
-  artisticStyle?: string[];         // Max 5 items
-  technicalParameters?: string[];   // Max 5 items
-  emotionalAtmosphere?: string[];   // Max 5 items
-  generationModel?: string[];       // Max 5 items
+  industryDomain?: string[]; // Max 5 items
+  applicationScenario?: string[]; // Max 5 items
+  subjectContent?: string[]; // Max 5 items
+  artisticStyle?: string[]; // Max 5 items
+  technicalParameters?: string[]; // Max 5 items
+  emotionalAtmosphere?: string[]; // Max 5 items
+  generationModel?: string[]; // Max 5 items
 }
 ```
 
 **Example Request**:
+
 ```json
 {
   "title": "Cyberpunk Character Portrait",
@@ -93,6 +96,7 @@ interface TagDimensionsDto {
 ```
 
 **Response**: `201 Created`
+
 ```json
 {
   "id": "456e7890-e89b-12d3-a456-426614174001",
@@ -106,7 +110,9 @@ interface TagDimensionsDto {
   "isPublic": true,
   "priceUSD": 9.99,
   "modelCompatibility": ["midjourney", "dall-e-3", "stable-diffusion"],
-  "metadata": { /* metadata object */ },
+  "metadata": {
+    /* metadata object */
+  },
   "rating": 0,
   "ratingCount": 0,
   "usageCount": 0,
@@ -120,18 +126,21 @@ interface TagDimensionsDto {
 
 ### Get Template
 
-**Endpoint**: `GET /api/templates/:id`
-**Authentication**: Optional (affects visibility)
-**Description**: Retrieve template details with permission-based access
+**Endpoint**: `GET /api/templates/:id` **Authentication**: Optional (affects
+visibility) **Description**: Retrieve template details with permission-based
+access
 
 **Parameters**:
+
 - `id` (path): Template UUID
 
 **Query Parameters**:
+
 - `includeVersions` (boolean): Include version history (owner only)
 - `includeAnalytics` (boolean): Include usage analytics (owner only)
 
 **Response**: `200 OK`
+
 ```json
 {
   "id": "456e7890-e89b-12d3-a456-426614174001",
@@ -170,9 +179,8 @@ interface TagDimensionsDto {
 
 ### Update Template
 
-**Endpoint**: `PUT /api/templates/:id`
-**Authentication**: Required (Owner or Admin)
-**Description**: Update template creating new version if content changes
+**Endpoint**: `PUT /api/templates/:id` **Authentication**: Required (Owner or
+Admin) **Description**: Update template creating new version if content changes
 
 **Request Body**: Same as CreateTemplateRequest (all fields optional)
 
@@ -180,43 +188,43 @@ interface TagDimensionsDto {
 
 ### Delete Template
 
-**Endpoint**: `DELETE /api/templates/:id`
-**Authentication**: Required (Owner or Admin)
-**Description**: Soft delete template (30-day retention)
+**Endpoint**: `DELETE /api/templates/:id` **Authentication**: Required (Owner or
+Admin) **Description**: Soft delete template (30-day retention)
 
 **Response**: `204 No Content`
 
 ### List Templates
 
-**Endpoint**: `GET /api/templates`
-**Authentication**: Optional
-**Description**: List templates with filtering and pagination
+**Endpoint**: `GET /api/templates` **Authentication**: Optional **Description**:
+List templates with filtering and pagination
 
 **Query Parameters**:
+
 ```typescript
 interface TemplateListQuery {
   // Pagination
-  limit?: number;          // 1-100, default 20
-  offset?: number;         // Default 0
-  
+  limit?: number; // 1-100, default 20
+  offset?: number; // Default 0
+
   // Filtering
-  categoryId?: string;     // UUID
-  creatorId?: string;      // UUID
+  categoryId?: string; // UUID
+  creatorId?: string; // UUID
   visibility?: TemplateVisibility;
   isPublic?: boolean;
-  minRating?: number;      // 1-5
+  minRating?: number; // 1-5
   maxPrice?: number;
-  
+
   // Sorting
   sortBy?: 'createdAt' | 'updatedAt' | 'rating' | 'usageCount' | 'price';
   sortOrder?: 'ASC' | 'DESC';
-  
+
   // Search
-  query?: string;          // Text search in title/description
+  query?: string; // Text search in title/description
 }
 ```
 
 **Response**: `200 OK`
+
 ```json
 {
   "templates": [
@@ -245,37 +253,44 @@ interface TemplateListQuery {
 
 ### Advanced Search
 
-**Endpoint**: `POST /api/templates/search`
-**Authentication**: Optional
-**Description**: Advanced search with semantic similarity and multi-dimensional filtering
+**Endpoint**: `POST /api/templates/search` **Authentication**: Optional
+**Description**: Advanced search with semantic similarity and multi-dimensional
+filtering
 
 ```typescript
 interface TemplateSearchRequest {
   // Text query for semantic search
-  query?: string;                    // 1-200 characters
-  
+  query?: string; // 1-200 characters
+
   // Filters
-  categoryId?: string;               // UUID
-  tags?: TagDimensionsDto;           // Multi-dimensional tag filtering
-  modelCompatibility?: string[];     // Compatible models
-  minPrice?: number;                 // Minimum price
-  maxPrice?: number;                 // Maximum price
-  minRating?: number;                // 1-5 rating filter
-  visibility?: TemplateVisibility;   // Visibility filter
-  
+  categoryId?: string; // UUID
+  tags?: TagDimensionsDto; // Multi-dimensional tag filtering
+  modelCompatibility?: string[]; // Compatible models
+  minPrice?: number; // Minimum price
+  maxPrice?: number; // Maximum price
+  minRating?: number; // 1-5 rating filter
+  visibility?: TemplateVisibility; // Visibility filter
+
   // Pagination and sorting
-  limit?: number;                    // 1-100, default 20
-  offset?: number;                   // Default 0
-  sortBy?: 'relevance' | 'rating' | 'usage' | 'created_at' | 'updated_at' | 'price';
-  sortOrder?: 'asc' | 'desc';        // Default 'desc'
-  
+  limit?: number; // 1-100, default 20
+  offset?: number; // Default 0
+  sortBy?:
+    | 'relevance'
+    | 'rating'
+    | 'usage'
+    | 'created_at'
+    | 'updated_at'
+    | 'price';
+  sortOrder?: 'asc' | 'desc'; // Default 'desc'
+
   // Search options
-  similarityThreshold?: number;      // 0-1, default 0.8
-  useSemanticSearch?: boolean;       // Default true
+  similarityThreshold?: number; // 0-1, default 0.8
+  useSemanticSearch?: boolean; // Default true
 }
 ```
 
 **Example Request**:
+
 ```json
 {
   "query": "cyberpunk character design",
@@ -284,7 +299,7 @@ interface TemplateSearchRequest {
     "artisticStyle": ["cyberpunk", "realistic"]
   },
   "minRating": 4.0,
-  "maxPrice": 15.00,
+  "maxPrice": 15.0,
   "sortBy": "relevance",
   "limit": 20,
   "useSemanticSearch": true,
@@ -293,6 +308,7 @@ interface TemplateSearchRequest {
 ```
 
 **Response**: `200 OK`
+
 ```json
 {
   "templates": [
@@ -340,11 +356,11 @@ interface TemplateSearchRequest {
 
 ### Find Similar Templates
 
-**Endpoint**: `POST /api/templates/similar`
-**Authentication**: Optional
+**Endpoint**: `POST /api/templates/similar` **Authentication**: Optional
 **Description**: Find templates similar to provided prompt text using embeddings
 
 **Request**:
+
 ```json
 {
   "promptText": "A detailed portrait of a cyberpunk character with neon lighting",
@@ -355,6 +371,7 @@ interface TemplateSearchRequest {
 ```
 
 **Response**: `200 OK`
+
 ```json
 {
   "templates": [
@@ -379,15 +396,16 @@ interface TemplateSearchRequest {
 
 ### Search Suggestions
 
-**Endpoint**: `GET /api/templates/search/suggestions`
-**Authentication**: Optional
-**Description**: Auto-complete suggestions for search queries
+**Endpoint**: `GET /api/templates/search/suggestions` **Authentication**:
+Optional **Description**: Auto-complete suggestions for search queries
 
 **Query Parameters**:
+
 - `query` (string): Partial search query
 - `limit` (number): Max suggestions (default 10)
 
 **Response**: `200 OK`
+
 ```json
 {
   "suggestions": [
@@ -408,11 +426,11 @@ interface TemplateSearchRequest {
 
 ### Trending Templates
 
-**Endpoint**: `GET /api/templates/trending`
-**Authentication**: Optional
+**Endpoint**: `GET /api/templates/trending` **Authentication**: Optional
 **Description**: Get popular and trending templates
 
 **Query Parameters**:
+
 - `period` ('1d' | '7d' | '30d'): Time period (default '7d')
 - `limit` (number): Max results (default 20)
 - `categoryId` (string): Filter by category
@@ -423,11 +441,11 @@ interface TemplateSearchRequest {
 
 ### Create New Version
 
-**Endpoint**: `POST /api/templates/:id/version`
-**Authentication**: Required (Owner)
-**Description**: Create new template version with changes
+**Endpoint**: `POST /api/templates/:id/version` **Authentication**: Required
+(Owner) **Description**: Create new template version with changes
 
 **Request**:
+
 ```json
 {
   "changeType": "MINOR",
@@ -444,6 +462,7 @@ interface TemplateSearchRequest {
 ```
 
 **Response**: `201 Created`
+
 ```json
 {
   "id": "version-uuid",
@@ -458,11 +477,12 @@ interface TemplateSearchRequest {
 
 ### Get Version History
 
-**Endpoint**: `GET /api/templates/:id/versions`
-**Authentication**: Required (Owner or Public if template is public)
-**Description**: Get all versions of a template
+**Endpoint**: `GET /api/templates/:id/versions` **Authentication**: Required
+(Owner or Public if template is public) **Description**: Get all versions of a
+template
 
 **Response**: `200 OK`
+
 ```json
 {
   "versions": [
@@ -491,11 +511,11 @@ interface TemplateSearchRequest {
 
 ### Track Template Usage
 
-**Endpoint**: `POST /api/templates/:id/usage`
-**Authentication**: Required
+**Endpoint**: `POST /api/templates/:id/usage` **Authentication**: Required
 **Description**: Record template usage for analytics
 
 **Request**:
+
 ```json
 {
   "usageType": "GENERATION",
@@ -516,11 +536,11 @@ interface TemplateSearchRequest {
 
 ### Rate Template
 
-**Endpoint**: `POST /api/templates/:id/rating`
-**Authentication**: Required
+**Endpoint**: `POST /api/templates/:id/rating` **Authentication**: Required
 **Description**: Rate template quality (1-5 stars)
 
 **Request**:
+
 ```json
 {
   "rating": 4.5,
@@ -541,15 +561,16 @@ interface TemplateSearchRequest {
 
 ### Get Template Analytics
 
-**Endpoint**: `GET /api/templates/:id/analytics`
-**Authentication**: Required (Owner only)
-**Description**: Get detailed usage analytics for template
+**Endpoint**: `GET /api/templates/:id/analytics` **Authentication**: Required
+(Owner only) **Description**: Get detailed usage analytics for template
 
 **Query Parameters**:
+
 - `period` ('1d' | '7d' | '30d' | '90d'): Time period
 - `groupBy` ('day' | 'week' | 'month'): Aggregation period
 
 **Response**: `200 OK`
+
 ```json
 {
   "summary": {
@@ -568,8 +589,8 @@ interface TemplateSearchRequest {
     }
   ],
   "topCountries": [
-    {"country": "US", "count": 400},
-    {"country": "UK", "count": 200}
+    { "country": "US", "count": 400 },
+    { "country": "UK", "count": 200 }
   ],
   "deviceTypes": {
     "desktop": 60,
@@ -583,16 +604,17 @@ interface TemplateSearchRequest {
 
 ### Get Moderation Queue
 
-**Endpoint**: `GET /api/moderation/queue`
-**Authentication**: Required (Moderator, Admin)
-**Description**: Get templates pending moderation
+**Endpoint**: `GET /api/moderation/queue` **Authentication**: Required
+(Moderator, Admin) **Description**: Get templates pending moderation
 
 **Query Parameters**:
+
 - `status` (ModerationStatus): Filter by status
 - `priority` ('high' | 'medium' | 'low'): Priority filter
 - `assignedTo` (string): Assigned moderator ID
 
 **Response**: `200 OK`
+
 ```json
 {
   "templates": [
@@ -622,11 +644,11 @@ interface TemplateSearchRequest {
 
 ### Submit Moderation Review
 
-**Endpoint**: `POST /api/moderation/:reviewId/review`
-**Authentication**: Required (Moderator, Admin)
-**Description**: Submit human moderation decision
+**Endpoint**: `POST /api/moderation/:reviewId/review` **Authentication**:
+Required (Moderator, Admin) **Description**: Submit human moderation decision
 
 **Request**:
+
 ```json
 {
   "status": "APPROVED",
@@ -640,11 +662,11 @@ interface TemplateSearchRequest {
 
 ### Report Template
 
-**Endpoint**: `POST /api/templates/:id/report`
-**Authentication**: Required
+**Endpoint**: `POST /api/templates/:id/report` **Authentication**: Required
 **Description**: Report inappropriate or problematic template
 
 **Request**:
+
 ```json
 {
   "reason": "inappropriate_content",
@@ -659,11 +681,11 @@ interface TemplateSearchRequest {
 
 ### Get Categories
 
-**Endpoint**: `GET /api/categories`
-**Authentication**: Optional
+**Endpoint**: `GET /api/categories` **Authentication**: Optional
 **Description**: Get all available template categories
 
 **Response**: `200 OK`
+
 ```json
 {
   "categories": [
@@ -682,23 +704,17 @@ interface TemplateSearchRequest {
 
 ### Get Tag Options
 
-**Endpoint**: `GET /api/tags/options`
-**Authentication**: Optional
+**Endpoint**: `GET /api/tags/options` **Authentication**: Optional
 **Description**: Get valid tag values for each dimension
 
 **Response**: `200 OK`
+
 ```json
 {
   "tagDimensions": {
-    "industryDomain": [
-      "gaming", "marketing", "education", "entertainment"
-    ],
-    "artisticStyle": [
-      "realistic", "cyberpunk", "fantasy", "minimalist"
-    ],
-    "applicationScenario": [
-      "character-design", "concept-art", "logo-design"
-    ]
+    "industryDomain": ["gaming", "marketing", "education", "entertainment"],
+    "artisticStyle": ["realistic", "cyberpunk", "fantasy", "minimalist"],
+    "applicationScenario": ["character-design", "concept-art", "logo-design"]
   }
 }
 ```
@@ -708,6 +724,7 @@ interface TemplateSearchRequest {
 All endpoints use standardized error responses:
 
 ### Validation Error (400)
+
 ```json
 {
   "statusCode": 400,
@@ -724,6 +741,7 @@ All endpoints use standardized error responses:
 ```
 
 ### Authentication Error (401)
+
 ```json
 {
   "statusCode": 401,
@@ -734,6 +752,7 @@ All endpoints use standardized error responses:
 ```
 
 ### Authorization Error (403)
+
 ```json
 {
   "statusCode": 403,
@@ -744,6 +763,7 @@ All endpoints use standardized error responses:
 ```
 
 ### Not Found Error (404)
+
 ```json
 {
   "statusCode": 404,
@@ -754,6 +774,7 @@ All endpoints use standardized error responses:
 ```
 
 ### Rate Limit Error (429)
+
 ```json
 {
   "statusCode": 429,
@@ -765,6 +786,7 @@ All endpoints use standardized error responses:
 ```
 
 ### Server Error (500)
+
 ```json
 {
   "statusCode": 500,
@@ -779,15 +801,16 @@ All endpoints use standardized error responses:
 
 API endpoints have the following rate limits:
 
-| Endpoint Type | Limit | Window | Notes |
-|---------------|-------|--------|-------|
-| Template CRUD | 100/min | Per user | Creation: 10/min |
-| Search | 200/min | Per user | Semantic search: 50/min |
-| Analytics | 50/min | Per user | Owner data only |
-| Moderation | 500/min | Per moderator | High limit for workflow |
-| Public Read | 1000/min | Per IP | Unauthenticated access |
+| Endpoint Type | Limit    | Window        | Notes                   |
+| ------------- | -------- | ------------- | ----------------------- |
+| Template CRUD | 100/min  | Per user      | Creation: 10/min        |
+| Search        | 200/min  | Per user      | Semantic search: 50/min |
+| Analytics     | 50/min   | Per user      | Owner data only         |
+| Moderation    | 500/min  | Per moderator | High limit for workflow |
+| Public Read   | 1000/min | Per IP        | Unauthenticated access  |
 
 Rate limit headers included in responses:
+
 ```http
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 95
@@ -797,13 +820,12 @@ X-RateLimit-Reset: 1640995200
 ## OpenAPI Specification
 
 Complete OpenAPI 3.0 specification available at:
+
 - **Development**: `http://localhost:8093/api/docs`
 - **Swagger UI**: Interactive API documentation
 - **JSON Schema**: `http://localhost:8093/api/docs-json`
 
 ---
 
-**API Version**: 1.0.0
-**Documentation Status**: Complete
-**Last Updated**: Implementation Phase
-**OpenAPI Compliance**: 3.0.3
+**API Version**: 1.0.0 **Documentation Status**: Complete **Last Updated**:
+Implementation Phase **OpenAPI Compliance**: 3.0.3

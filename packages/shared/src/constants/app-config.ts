@@ -37,7 +37,8 @@ export const APP_CONFIG = {
 
   // Environment settings
   ENV: {
-    CURRENT: (process.env['NODE_ENV'] as DeploymentEnvironment) || DeploymentEnvironment.DEVELOPMENT,
+    CURRENT:
+      (process.env['NODE_ENV'] as DeploymentEnvironment) || DeploymentEnvironment.DEVELOPMENT,
     IS_PRODUCTION: process.env['NODE_ENV'] === DeploymentEnvironment.PRODUCTION,
     IS_DEVELOPMENT: process.env['NODE_ENV'] === DeploymentEnvironment.DEVELOPMENT,
     IS_TESTING: process.env['NODE_ENV'] === DeploymentEnvironment.TEST,
@@ -267,8 +268,8 @@ export const DEV_CONFIG = {
 // === Type Guards and Utilities ===
 
 export const TYPE_GUARDS = {
-  isValidEnvironment: (env: string): env is Environment => {
-    return Object.values(Environment).includes(env as Environment);
+  isValidEnvironment: (env: string): env is DeploymentEnvironment => {
+    return Object.values(DeploymentEnvironment).includes(env as DeploymentEnvironment);
   },
 
   isValidLogLevel: (level: string): level is LogLevel => {

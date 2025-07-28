@@ -2,7 +2,10 @@
 
 ## Overview
 
-This document provides comprehensive API specification for the API Gateway Service, including management endpoints, proxy configuration, health checks, and monitoring APIs. The gateway primarily serves as a proxy for backend services while exposing management and monitoring endpoints.
+This document provides comprehensive API specification for the API Gateway
+Service, including management endpoints, proxy configuration, health checks, and
+monitoring APIs. The gateway primarily serves as a proxy for backend services
+while exposing management and monitoring endpoints.
 
 ## Base Configuration
 
@@ -55,11 +58,13 @@ components:
 ### 1. Health Check Endpoints
 
 #### System Health Check
+
 ```yaml
 /health:
   get:
     summary: Get overall system health status
-    description: Returns comprehensive health information including all backend services
+    description:
+      Returns comprehensive health information including all backend services
     operationId: getSystemHealth
     security: []
     responses:
@@ -70,15 +75,15 @@ components:
             schema:
               $ref: '#/components/schemas/HealthResponse'
             example:
-              status: "healthy"
-              timestamp: "2024-01-15T10:30:00Z"
-              version: "1.0.0"
+              status: 'healthy'
+              timestamp: '2024-01-15T10:30:00Z'
+              version: '1.0.0'
               uptime: 86400
               checks:
-                database: { status: "healthy", responseTime: 23 }
-                redis: { status: "healthy", responseTime: 5 }
-                user-service: { status: "healthy", responseTime: 45 }
-                template-service: { status: "healthy", responseTime: 67 }
+                database: { status: 'healthy', responseTime: 23 }
+                redis: { status: 'healthy', responseTime: 5 }
+                user-service: { status: 'healthy', responseTime: 45 }
+                template-service: { status: 'healthy', responseTime: 67 }
       503:
         description: System is unhealthy
         content:
@@ -86,17 +91,23 @@ components:
             schema:
               $ref: '#/components/schemas/HealthResponse'
             example:
-              status: "unhealthy"
-              timestamp: "2024-01-15T10:30:00Z"
-              version: "1.0.0"
+              status: 'unhealthy'
+              timestamp: '2024-01-15T10:30:00Z'
+              version: '1.0.0'
               uptime: 86400
               checks:
-                database: { status: "healthy", responseTime: 23 }
-                redis: { status: "unhealthy", responseTime: 5000, error: "Connection timeout" }
+                database: { status: 'healthy', responseTime: 23 }
+                redis:
+                  {
+                    status: 'unhealthy',
+                    responseTime: 5000,
+                    error: 'Connection timeout',
+                  }
     tags: [Health]
 ```
 
 #### Readiness Check
+
 ```yaml
 /ready:
   get:
@@ -130,11 +141,12 @@ components:
                   example: false
                 reason:
                   type: string
-                  example: "Redis connection not available"
+                  example: 'Redis connection not available'
     tags: [Health]
 ```
 
 #### Liveness Check
+
 ```yaml
 /live:
   get:
@@ -165,6 +177,7 @@ components:
 ### 2. Metrics and Monitoring Endpoints
 
 #### Prometheus Metrics
+
 ```yaml
 /metrics:
   get:
@@ -184,7 +197,7 @@ components:
                 # TYPE gateway_requests_total counter
                 gateway_requests_total{method="GET",path="/api/v1/users",status_code="200",user_tier="professional"} 1234
                 gateway_requests_total{method="POST",path="/api/v1/templates",status_code="201",user_tier="basic"} 567
-                
+
                 # HELP gateway_request_duration_seconds Request processing duration
                 # TYPE gateway_request_duration_seconds histogram
                 gateway_request_duration_seconds_bucket{method="GET",path="/api/v1/users",user_tier="professional",le="0.01"} 12
@@ -192,6 +205,7 @@ components:
 ```
 
 #### System Statistics
+
 ```yaml
 /admin/stats:
   get:
@@ -218,11 +232,11 @@ components:
                 p95ResponseTime: 156.7
                 p99ResponseTime: 234.1
               services:
-                user-service: 
+                user-service:
                   requests: 250000
                   errors: 1250
                   avgResponseTime: 23.4
-                  circuitBreakerState: "closed"
+                  circuitBreakerState: 'closed'
               cache:
                 hitRate: 0.85
                 totalHits: 425000
@@ -237,6 +251,7 @@ components:
 ### 3. Configuration Management
 
 #### Get Gateway Configuration
+
 ```yaml
 /admin/config:
   get:
@@ -255,12 +270,12 @@ components:
             example:
               routing:
                 rules:
-                  - pattern: "/api/v1/users/**"
-                    target: "http://user-service:8091"
+                  - pattern: '/api/v1/users/**'
+                    target: 'http://user-service:8091'
                     timeout: 5000
                     retryPolicy: { maxRetries: 3, backoffMs: 1000 }
-                  - pattern: "/api/v1/templates/**"
-                    target: "http://template-service:8093"
+                  - pattern: '/api/v1/templates/**'
+                    target: 'http://template-service:8093'
                     timeout: 10000
                     retryPolicy: { maxRetries: 2, backoffMs: 2000 }
               rateLimiting:
@@ -280,52 +295,54 @@ components:
 ```
 
 #### Update Gateway Configuration
+
 ```yaml
-  put:
-    summary: Update gateway configuration
-    description: Updates routing rules, rate limits, and other gateway policies
-    operationId: updateGatewayConfig
-    security:
-      - adminAuth: []
-    requestBody:
-      required: true
+put:
+  summary: Update gateway configuration
+  description: Updates routing rules, rate limits, and other gateway policies
+  operationId: updateGatewayConfig
+  security:
+    - adminAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/UpdateGatewayConfigRequest'
+        example:
+          routing:
+            rules:
+              - pattern: '/api/v2/users/**'
+                target: 'http://user-service-v2:8091'
+                timeout: 5000
+          rateLimiting:
+            defaultLimits:
+              free: { perMinute: 150, perHour: 1500 }
+  responses:
+    200:
+      description: Configuration updated successfully
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/UpdateGatewayConfigRequest'
+            $ref: '#/components/schemas/ConfigUpdateResponse'
           example:
-            routing:
-              rules:
-                - pattern: "/api/v2/users/**"
-                  target: "http://user-service-v2:8091"
-                  timeout: 5000
-            rateLimiting:
-              defaultLimits:
-                free: { perMinute: 150, perHour: 1500 }
-    responses:
-      200:
-        description: Configuration updated successfully
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConfigUpdateResponse'
-            example:
-              success: true
-              message: "Configuration updated successfully"
-              appliedAt: "2024-01-15T10:30:00Z"
-              affectedRoutes: ["/api/v2/users/**"]
-      400:
-        $ref: '#/components/responses/BadRequest'
-      401:
-        $ref: '#/components/responses/Unauthorized'
-      403:
-        $ref: '#/components/responses/Forbidden'
-    tags: [Configuration]
+            success: true
+            message: 'Configuration updated successfully'
+            appliedAt: '2024-01-15T10:30:00Z'
+            affectedRoutes: ['/api/v2/users/**']
+    400:
+      $ref: '#/components/responses/BadRequest'
+    401:
+      $ref: '#/components/responses/Unauthorized'
+    403:
+      $ref: '#/components/responses/Forbidden'
+  tags: [Configuration]
 ```
 
 ### 4. Authentication Management
 
 #### Refresh JWT Token
+
 ```yaml
 /auth/refresh:
   post:
@@ -340,7 +357,7 @@ components:
           schema:
             $ref: '#/components/schemas/RefreshTokenRequest'
           example:
-            refreshToken: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+            refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...'
     responses:
       200:
         description: Token refreshed successfully
@@ -349,10 +366,10 @@ components:
             schema:
               $ref: '#/components/schemas/RefreshTokenResponse'
             example:
-              accessToken: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
-              refreshToken: "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+              accessToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...'
+              refreshToken: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...'
               expiresIn: 3600
-              tokenType: "Bearer"
+              tokenType: 'Bearer'
         headers:
           X-New-Access-Token:
             description: New access token
@@ -370,14 +387,15 @@ components:
               $ref: '#/components/schemas/ErrorResponse'
             example:
               error:
-                code: "INVALID_REFRESH_TOKEN"
-                message: "Refresh token is invalid or expired"
+                code: 'INVALID_REFRESH_TOKEN'
+                message: 'Refresh token is invalid or expired'
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [Authentication]
 ```
 
 #### Logout
+
 ```yaml
 /auth/logout:
   post:
@@ -399,7 +417,7 @@ components:
                   example: true
                 message:
                   type: string
-                  example: "Logout successful"
+                  example: 'Logout successful'
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [Authentication]
@@ -408,6 +426,7 @@ components:
 ### 5. Rate Limiting Management
 
 #### Get Rate Limit Status
+
 ```yaml
 /rate-limit/status:
   get:
@@ -424,20 +443,41 @@ components:
             schema:
               $ref: '#/components/schemas/RateLimitStatusResponse'
             example:
-              userId: "user-123"
-              membershipTier: "professional"
+              userId: 'user-123'
+              membershipTier: 'professional'
               quotas:
-                perMinute: { limit: 300, remaining: 245, resetTime: "2024-01-15T10:31:00Z" }
-                perHour: { limit: 5000, remaining: 4756, resetTime: "2024-01-15T11:00:00Z" }
-                perDay: { limit: 50000, remaining: 47834, resetTime: "2024-01-16T00:00:00Z" }
+                perMinute:
+                  {
+                    limit: 300,
+                    remaining: 245,
+                    resetTime: '2024-01-15T10:31:00Z',
+                  }
+                perHour:
+                  {
+                    limit: 5000,
+                    remaining: 4756,
+                    resetTime: '2024-01-15T11:00:00Z',
+                  }
+                perDay:
+                  {
+                    limit: 50000,
+                    remaining: 47834,
+                    resetTime: '2024-01-16T00:00:00Z',
+                  }
               specialLimits:
-                generation: { limit: 50, remaining: 38, resetTime: "2024-01-15T11:00:00Z" }
+                generation:
+                  {
+                    limit: 50,
+                    remaining: 38,
+                    resetTime: '2024-01-15T11:00:00Z',
+                  }
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [Rate Limiting]
 ```
 
 #### Reset Rate Limit (Admin)
+
 ```yaml
 /admin/rate-limit/reset:
   post:
@@ -453,8 +493,8 @@ components:
           schema:
             $ref: '#/components/schemas/ResetRateLimitRequest'
           example:
-            userId: "user-123"
-            reason: "Customer support request"
+            userId: 'user-123'
+            reason: 'Customer support request'
     responses:
       200:
         description: Rate limit reset successfully
@@ -468,7 +508,7 @@ components:
                   example: true
                 message:
                   type: string
-                  example: "Rate limit reset for user user-123"
+                  example: 'Rate limit reset for user user-123'
                 resetAt:
                   type: string
                   format: date-time
@@ -484,6 +524,7 @@ components:
 ### 6. Circuit Breaker Management
 
 #### Get Circuit Breaker Status
+
 ```yaml
 /admin/circuit-breaker/status:
   get:
@@ -502,24 +543,24 @@ components:
             example:
               services:
                 user-service:
-                  state: "closed"
+                  state: 'closed'
                   errorCount: 5
                   successCount: 995
                   errorRate: 0.005
                   lastFailure: null
                 template-service:
-                  state: "half-open"
+                  state: 'half-open'
                   errorCount: 25
                   successCount: 975
                   errorRate: 0.025
-                  lastFailure: "2024-01-15T10:25:00Z"
+                  lastFailure: '2024-01-15T10:25:00Z'
                 generation-service:
-                  state: "open"
+                  state: 'open'
                   errorCount: 100
                   successCount: 900
                   errorRate: 0.10
-                  lastFailure: "2024-01-15T10:29:00Z"
-                  nextAttemptAt: "2024-01-15T10:32:00Z"
+                  lastFailure: '2024-01-15T10:29:00Z'
+                  nextAttemptAt: '2024-01-15T10:32:00Z'
       401:
         $ref: '#/components/responses/Unauthorized'
       403:
@@ -528,6 +569,7 @@ components:
 ```
 
 #### Reset Circuit Breaker
+
 ```yaml
 /admin/circuit-breaker/reset:
   post:
@@ -543,8 +585,8 @@ components:
           schema:
             $ref: '#/components/schemas/ResetCircuitBreakerRequest'
           example:
-            serviceId: "generation-service"
-            reason: "Service issue resolved"
+            serviceId: 'generation-service'
+            reason: 'Service issue resolved'
     responses:
       200:
         description: Circuit breaker reset successfully
@@ -558,13 +600,13 @@ components:
                   example: true
                 serviceId:
                   type: string
-                  example: "generation-service"
+                  example: 'generation-service'
                 previousState:
                   type: string
-                  example: "open"
+                  example: 'open'
                 newState:
                   type: string
-                  example: "closed"
+                  example: 'closed'
                 resetAt:
                   type: string
                   format: date-time
@@ -581,7 +623,8 @@ components:
 
 ### 1. Service Proxying
 
-All backend service endpoints are proxied through the gateway with the following patterns:
+All backend service endpoints are proxied through the gateway with the following
+patterns:
 
 ```yaml
 # User Service Proxy
@@ -595,7 +638,7 @@ All backend service endpoints are proxied through the gateway with the following
     rateLimit: true
     circuitBreaker: true
 
-# Template Service Proxy  
+# Template Service Proxy
 /api/v1/templates/**:
   x-gateway-proxy:
     target: http://template-service:8093
@@ -799,188 +842,188 @@ components:
 ### 2. Configuration Schemas
 
 ```yaml
-    GatewayConfigResponse:
+GatewayConfigResponse:
+  type: object
+  properties:
+    routing:
       type: object
       properties:
-        routing:
-          type: object
-          properties:
-            rules:
-              type: array
-              items:
-                $ref: '#/components/schemas/RoutingRule'
-        rateLimiting:
-          $ref: '#/components/schemas/RateLimitingConfig'
-        circuitBreaker:
-          $ref: '#/components/schemas/CircuitBreakerConfig'
-        security:
-          $ref: '#/components/schemas/SecurityConfig'
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutingRule'
+    rateLimiting:
+      $ref: '#/components/schemas/RateLimitingConfig'
+    circuitBreaker:
+      $ref: '#/components/schemas/CircuitBreakerConfig'
+    security:
+      $ref: '#/components/schemas/SecurityConfig'
 
-    RoutingRule:
-      type: object
-      required: [pattern, target]
-      properties:
-        pattern:
-          type: string
-          example: "/api/v1/users/**"
-        target:
-          type: string
-          format: uri
-          example: "http://user-service:8091"
-        timeout:
-          type: integer
-          minimum: 1000
-          maximum: 300000
-        retryPolicy:
-          $ref: '#/components/schemas/RetryPolicy'
-        loadBalancing:
-          type: string
-          enum: [round-robin, least-connections, weighted, resource-aware]
+RoutingRule:
+  type: object
+  required: [pattern, target]
+  properties:
+    pattern:
+      type: string
+      example: '/api/v1/users/**'
+    target:
+      type: string
+      format: uri
+      example: 'http://user-service:8091'
+    timeout:
+      type: integer
+      minimum: 1000
+      maximum: 300000
+    retryPolicy:
+      $ref: '#/components/schemas/RetryPolicy'
+    loadBalancing:
+      type: string
+      enum: [round-robin, least-connections, weighted, resource-aware]
 
-    RetryPolicy:
-      type: object
-      properties:
-        maxRetries:
-          type: integer
-          minimum: 0
-          maximum: 5
-        backoffMs:
-          type: integer
-          minimum: 100
-        backoffMultiplier:
-          type: number
-          minimum: 1.0
-          default: 2.0
+RetryPolicy:
+  type: object
+  properties:
+    maxRetries:
+      type: integer
+      minimum: 0
+      maximum: 5
+    backoffMs:
+      type: integer
+      minimum: 100
+    backoffMultiplier:
+      type: number
+      minimum: 1.0
+      default: 2.0
 
-    RateLimitingConfig:
+RateLimitingConfig:
+  type: object
+  properties:
+    enabled:
+      type: boolean
+    defaultLimits:
       type: object
-      properties:
-        enabled:
-          type: boolean
-        defaultLimits:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/RateLimits'
+      additionalProperties:
+        $ref: '#/components/schemas/RateLimits'
 
-    RateLimits:
-      type: object
-      properties:
-        perSecond:
-          type: integer
-          minimum: 1
-        perMinute:
-          type: integer
-          minimum: 1
-        perHour:
-          type: integer
-          minimum: 1
-        perDay:
-          type: integer
-          minimum: 1
+RateLimits:
+  type: object
+  properties:
+    perSecond:
+      type: integer
+      minimum: 1
+    perMinute:
+      type: integer
+      minimum: 1
+    perHour:
+      type: integer
+      minimum: 1
+    perDay:
+      type: integer
+      minimum: 1
 ```
 
 ### 3. Authentication Schemas
 
 ```yaml
-    RefreshTokenRequest:
-      type: object
-      required: [refreshToken]
-      properties:
-        refreshToken:
-          type: string
-          minLength: 10
+RefreshTokenRequest:
+  type: object
+  required: [refreshToken]
+  properties:
+    refreshToken:
+      type: string
+      minLength: 10
 
-    RefreshTokenResponse:
-      type: object
-      required: [accessToken, refreshToken, expiresIn, tokenType]
-      properties:
-        accessToken:
-          type: string
-        refreshToken:
-          type: string
-        expiresIn:
-          type: integer
-          description: Token expiration in seconds
-        tokenType:
-          type: string
-          enum: [Bearer]
+RefreshTokenResponse:
+  type: object
+  required: [accessToken, refreshToken, expiresIn, tokenType]
+  properties:
+    accessToken:
+      type: string
+    refreshToken:
+      type: string
+    expiresIn:
+      type: integer
+      description: Token expiration in seconds
+    tokenType:
+      type: string
+      enum: [Bearer]
 
-    RateLimitStatusResponse:
+RateLimitStatusResponse:
+  type: object
+  properties:
+    userId:
+      type: string
+    membershipTier:
+      type: string
+    quotas:
       type: object
       properties:
-        userId:
-          type: string
-        membershipTier:
-          type: string
-        quotas:
-          type: object
-          properties:
-            perMinute:
-              $ref: '#/components/schemas/QuotaStatus'
-            perHour:
-              $ref: '#/components/schemas/QuotaStatus'
-            perDay:
-              $ref: '#/components/schemas/QuotaStatus'
-        specialLimits:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/QuotaStatus'
+        perMinute:
+          $ref: '#/components/schemas/QuotaStatus'
+        perHour:
+          $ref: '#/components/schemas/QuotaStatus'
+        perDay:
+          $ref: '#/components/schemas/QuotaStatus'
+    specialLimits:
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/QuotaStatus'
 
-    QuotaStatus:
-      type: object
-      properties:
-        limit:
-          type: integer
-        remaining:
-          type: integer
-        resetTime:
-          type: string
-          format: date-time
+QuotaStatus:
+  type: object
+  properties:
+    limit:
+      type: integer
+    remaining:
+      type: integer
+    resetTime:
+      type: string
+      format: date-time
 ```
 
 ### 4. Circuit Breaker Schemas
 
 ```yaml
-    CircuitBreakerStatusResponse:
+CircuitBreakerStatusResponse:
+  type: object
+  properties:
+    services:
       type: object
-      properties:
-        services:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/CircuitBreakerState'
+      additionalProperties:
+        $ref: '#/components/schemas/CircuitBreakerState'
 
-    CircuitBreakerState:
-      type: object
-      properties:
-        state:
-          type: string
-          enum: [closed, half-open, open]
-        errorCount:
-          type: integer
-        successCount:
-          type: integer
-        errorRate:
-          type: number
-          minimum: 0
-          maximum: 1
-        lastFailure:
-          type: string
-          format: date-time
-          nullable: true
-        nextAttemptAt:
-          type: string
-          format: date-time
-          nullable: true
+CircuitBreakerState:
+  type: object
+  properties:
+    state:
+      type: string
+      enum: [closed, half-open, open]
+    errorCount:
+      type: integer
+    successCount:
+      type: integer
+    errorRate:
+      type: number
+      minimum: 0
+      maximum: 1
+    lastFailure:
+      type: string
+      format: date-time
+      nullable: true
+    nextAttemptAt:
+      type: string
+      format: date-time
+      nullable: true
 
-    ResetCircuitBreakerRequest:
-      type: object
-      required: [serviceId]
-      properties:
-        serviceId:
-          type: string
-        reason:
-          type: string
-          maxLength: 200
+ResetCircuitBreakerRequest:
+  type: object
+  required: [serviceId]
+  properties:
+    serviceId:
+      type: string
+    reason:
+      type: string
+      maxLength: 200
 ```
 
 ## Error Responses
@@ -996,11 +1039,11 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "VALIDATION_ERROR"
-              message: "Request validation failed"
+              code: 'VALIDATION_ERROR'
+              message: 'Request validation failed'
               details:
-                field: "refreshToken"
-                message: "RefreshToken is required"
+                field: 'refreshToken'
+                message: 'RefreshToken is required'
 
     Unauthorized:
       description: Authentication required
@@ -1010,8 +1053,8 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "UNAUTHORIZED"
-              message: "Valid authentication token required"
+              code: 'UNAUTHORIZED'
+              message: 'Valid authentication token required'
 
     Forbidden:
       description: Insufficient permissions
@@ -1021,8 +1064,8 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "FORBIDDEN"
-              message: "Insufficient permissions for this operation"
+              code: 'FORBIDDEN'
+              message: 'Insufficient permissions for this operation'
 
     RateLimited:
       description: Rate limit exceeded
@@ -1045,12 +1088,12 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "RATE_LIMIT_EXCEEDED"
-              message: "Rate limit exceeded"
+              code: 'RATE_LIMIT_EXCEEDED'
+              message: 'Rate limit exceeded'
               details:
                 limit: 1000
                 remaining: 0
-                resetTime: "2024-01-15T11:00:00Z"
+                resetTime: '2024-01-15T11:00:00Z'
 
     ServiceUnavailable:
       description: Backend service unavailable
@@ -1067,11 +1110,11 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "SERVICE_UNAVAILABLE"
-              message: "Backend service temporarily unavailable"
+              code: 'SERVICE_UNAVAILABLE'
+              message: 'Backend service temporarily unavailable'
               details:
-                service: "generation-service"
-                circuitBreakerState: "open"
+                service: 'generation-service'
+                circuitBreakerState: 'open'
                 retryAfter: 300
 
   schemas:
@@ -1115,12 +1158,12 @@ class GatewayClient {
       timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
-        ...(apiKey && { 'X-API-Key': apiKey })
-      }
+        ...(apiKey && { 'X-API-Key': apiKey }),
+      },
     });
 
     // Add request interceptor for auth tokens
-    this.client.interceptors.request.use((config) => {
+    this.client.interceptors.request.use(config => {
       const token = localStorage.getItem('access_token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -1130,21 +1173,21 @@ class GatewayClient {
 
     // Add response interceptor for token refresh
     this.client.interceptors.response.use(
-      (response) => {
+      response => {
         // Check for new tokens in response headers
         const newAccessToken = response.headers['x-new-access-token'];
         const newRefreshToken = response.headers['x-new-refresh-token'];
-        
+
         if (newAccessToken) {
           localStorage.setItem('access_token', newAccessToken);
         }
         if (newRefreshToken) {
           localStorage.setItem('refresh_token', newRefreshToken);
         }
-        
+
         return response;
       },
-      async (error) => {
+      async error => {
         if (error.response?.status === 401) {
           // Try to refresh token
           const refreshToken = localStorage.getItem('refresh_token');
@@ -1153,7 +1196,7 @@ class GatewayClient {
               const response = await this.refreshToken(refreshToken);
               localStorage.setItem('access_token', response.accessToken);
               localStorage.setItem('refresh_token', response.refreshToken);
-              
+
               // Retry original request
               error.config.headers.Authorization = `Bearer ${response.accessToken}`;
               return this.client.request(error.config);
@@ -1183,7 +1226,7 @@ class GatewayClient {
   // Refresh token
   async refreshToken(refreshToken: string) {
     const response = await this.client.post('/auth/refresh', {
-      refreshToken
+      refreshToken,
     });
     return response.data;
   }
@@ -1199,7 +1242,7 @@ class GatewayClient {
     const response = await this.client.request({
       method,
       url: path,
-      data
+      data,
     });
     return response.data;
   }
@@ -1231,10 +1274,10 @@ class GatewayClient:
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()
         self.session.timeout = 30
-        
+
         if api_key:
             self.session.headers.update({'X-API-Key': api_key})
-            
+
         self.access_token = None
         self.refresh_token = None
 
@@ -1250,11 +1293,11 @@ class GatewayClient:
         """Refresh authentication token"""
         if not self.refresh_token:
             raise ValueError("No refresh token available")
-            
+
         response = self.session.post(f'{self.base_url}/auth/refresh', json={
             'refreshToken': self.refresh_token
         })
-        
+
         if response.status_code == 200:
             data = response.json()
             self.set_auth_tokens(data['accessToken'], data['refreshToken'])
@@ -1285,20 +1328,20 @@ class GatewayClient:
     def proxy_request(self, method: str, path: str, **kwargs) -> requests.Response:
         """Make a request through the gateway proxy"""
         url = f'{self.base_url}{path}'
-        
+
         try:
             response = self.session.request(method, url, **kwargs)
-            
+
             # Check for new tokens in headers
             if 'X-New-Access-Token' in response.headers:
                 new_access_token = response.headers['X-New-Access-Token']
                 new_refresh_token = response.headers.get('X-New-Refresh-Token')
-                
+
                 if new_refresh_token:
                     self.set_auth_tokens(new_access_token, new_refresh_token)
-                    
+
             return response
-            
+
         except requests.exceptions.RequestException as e:
             if hasattr(e, 'response') and e.response.status_code == 401:
                 # Try to refresh token and retry
@@ -1312,7 +1355,7 @@ class GatewayClient:
     def wait_for_healthy(self, timeout: int = 300, interval: int = 5) -> bool:
         """Wait for gateway to become healthy"""
         start_time = time.time()
-        
+
         while time.time() - start_time < timeout:
             try:
                 health = self.get_health()
@@ -1320,9 +1363,9 @@ class GatewayClient:
                     return True
             except Exception:
                 pass
-                
+
             time.sleep(interval)
-            
+
         return False
 
 # Usage example
@@ -1331,11 +1374,11 @@ client = GatewayClient('https://api.imaginecreator.com')
 # Wait for gateway to be healthy
 if client.wait_for_healthy():
     print("Gateway is healthy")
-    
+
     # Check system stats
     stats = client.get_stats()
     print(f"Total requests: {stats['requests']['total']}")
-    
+
     # Make proxy request
     response = client.proxy_request('GET', '/api/v1/users/profile')
     if response.status_code == 200:
@@ -1345,4 +1388,6 @@ else:
     print("Gateway health check timeout")
 ```
 
-This comprehensive API specification provides complete documentation for the API Gateway Service, including all management endpoints, proxy configuration, authentication flows, and client integration examples.
+This comprehensive API specification provides complete documentation for the API
+Gateway Service, including all management endpoints, proxy configuration,
+authentication flows, and client integration examples.

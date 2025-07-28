@@ -33,7 +33,9 @@ export abstract class AbstractAgent {
   }
 
   abstract async execute(request: AgentRequest): Promise<AgentResponse>;
-  abstract async validateRequest(request: AgentRequest): Promise<ValidationResult>;
+  abstract async validateRequest(
+    request: AgentRequest
+  ): Promise<ValidationResult>;
   abstract getHealthStatus(): Promise<HealthStatus>;
 }
 
@@ -43,7 +45,7 @@ export enum AgentType {
   GENERATION = 'generation',
   WORKFLOW = 'workflow',
   COLLABORATION = 'collaboration',
-  ANALYTICS = 'analytics'
+  ANALYTICS = 'analytics',
 }
 
 // Agent status enumeration
@@ -53,7 +55,7 @@ export enum AgentStatus {
   BUSY = 'busy',
   ERROR = 'error',
   MAINTENANCE = 'maintenance',
-  OFFLINE = 'offline'
+  OFFLINE = 'offline',
 }
 
 // Agent capabilities
@@ -65,7 +67,7 @@ export enum AgentCapability {
   REAL_TIME_COLLABORATION = 'real_time_collaboration',
   PERFORMANCE_ANALYTICS = 'performance_analytics',
   QUALITY_ASSESSMENT = 'quality_assessment',
-  PARAMETER_OPTIMIZATION = 'parameter_optimization'
+  PARAMETER_OPTIMIZATION = 'parameter_optimization',
 }
 ```
 
@@ -116,7 +118,7 @@ export enum RequestPriority {
   LOW = 1,
   NORMAL = 2,
   HIGH = 3,
-  CRITICAL = 4
+  CRITICAL = 4,
 }
 
 // Agent error interface
@@ -237,7 +239,7 @@ export enum OptimizationType {
   PARAMETER_TUNING = 'parameter_tuning',
   STYLE_ENHANCEMENT = 'style_enhancement',
   SPECIFICITY_IMPROVEMENT = 'specificity_improvement',
-  CONTEXT_ENRICHMENT = 'context_enrichment'
+  CONTEXT_ENRICHMENT = 'context_enrichment',
 }
 ```
 
@@ -275,7 +277,7 @@ export enum AIModel {
   DALLE_3 = 'dall-e-3',
   DALLE_2 = 'dall-e-2',
   STABLE_DIFFUSION = 'stable-diffusion',
-  MIDJOURNEY = 'midjourney'
+  MIDJOURNEY = 'midjourney',
 }
 
 // Image size options
@@ -285,14 +287,14 @@ export enum ImageSize {
   LANDSCAPE_1792 = '1792x1024',
   SQUARE_512 = '512x512',
   PORTRAIT_512 = '512x768',
-  LANDSCAPE_768 = '768x512'
+  LANDSCAPE_768 = '768x512',
 }
 
 // Quality level enumeration
 export enum QualityLevel {
   STANDARD = 'standard',
   HD = 'hd',
-  ULTRA_HD = '4k'
+  ULTRA_HD = '4k',
 }
 
 // Image style enumeration
@@ -301,7 +303,7 @@ export enum ImageStyle {
   NATURAL = 'natural',
   ARTISTIC = 'artistic',
   PHOTOGRAPHIC = 'photographic',
-  ILLUSTRATION = 'illustration'
+  ILLUSTRATION = 'illustration',
 }
 
 // Generation response
@@ -393,7 +395,7 @@ export enum WorkflowStepType {
   NOTIFICATION = 'notification',
   DATA_EXPORT = 'data_export',
   COLLABORATION_SYNC = 'collaboration_sync',
-  ANALYTICS_TRACKING = 'analytics_tracking'
+  ANALYTICS_TRACKING = 'analytics_tracking',
 }
 
 // Workflow execution state
@@ -419,7 +421,7 @@ export enum WorkflowStatus {
   PAUSED = 'paused',
   COMPLETED = 'completed',
   FAILED = 'failed',
-  CANCELLED = 'cancelled'
+  CANCELLED = 'cancelled',
 }
 
 // Step execution result
@@ -440,7 +442,7 @@ export enum StepStatus {
   COMPLETED = 'completed',
   FAILED = 'failed',
   SKIPPED = 'skipped',
-  RETRYING = 'retrying'
+  RETRYING = 'retrying',
 }
 
 // Workflow context
@@ -466,7 +468,7 @@ export enum BackoffStrategy {
   FIXED = 'fixed',
   LINEAR = 'linear',
   EXPONENTIAL = 'exponential',
-  RANDOM = 'random'
+  RANDOM = 'random',
 }
 ```
 
@@ -507,7 +509,7 @@ export enum ParticipantRole {
   OWNER = 'owner',
   EDITOR = 'editor',
   VIEWER = 'viewer',
-  COMMENTER = 'commenter'
+  COMMENTER = 'commenter',
 }
 
 // Participant status enumeration
@@ -515,7 +517,7 @@ export enum ParticipantStatus {
   ACTIVE = 'active',
   IDLE = 'idle',
   AWAY = 'away',
-  OFFLINE = 'offline'
+  OFFLINE = 'offline',
 }
 
 // Collaborative update
@@ -538,7 +540,7 @@ export enum UpdateType {
   RESULT_ANNOTATION = 'result_annotation',
   CURSOR_MOVEMENT = 'cursor_movement',
   SELECTION_CHANGE = 'selection_change',
-  CHAT_MESSAGE = 'chat_message'
+  CHAT_MESSAGE = 'chat_message',
 }
 
 // Operational transform for conflict resolution
@@ -557,7 +559,7 @@ export enum OperationType {
   DELETE = 'delete',
   REPLACE = 'replace',
   MOVE = 'move',
-  COPY = 'copy'
+  COPY = 'copy',
 }
 
 // Resource lock for concurrent editing
@@ -575,7 +577,7 @@ export interface ResourceLock {
 export enum LockType {
   EXCLUSIVE = 'exclusive',
   SHARED = 'shared',
-  READ_ONLY = 'read_only'
+  READ_ONLY = 'read_only',
 }
 
 // Shared state management
@@ -620,7 +622,7 @@ export enum ResolutionStrategy {
   LAST_WRITE_WINS = 'last_write_wins',
   MERGE = 'merge',
   MANUAL = 'manual',
-  PRIORITY_BASED = 'priority_based'
+  PRIORITY_BASED = 'priority_based',
 }
 ```
 
@@ -656,7 +658,7 @@ export enum MetricType {
   QUALITY_SCORE = 'quality_score',
   USAGE_FREQUENCY = 'usage_frequency',
   CONVERSION_RATE = 'conversion_rate',
-  COLLABORATION_ACTIVITY = 'collaboration_activity'
+  COLLABORATION_ACTIVITY = 'collaboration_activity',
 }
 
 // Dimension types
@@ -668,7 +670,7 @@ export enum DimensionType {
   TIME_PERIOD = 'time_period',
   TEMPLATE_CATEGORY = 'template_category',
   GENERATION_MODEL = 'generation_model',
-  WORKFLOW_TYPE = 'workflow_type'
+  WORKFLOW_TYPE = 'workflow_type',
 }
 
 // Analytics response
@@ -710,7 +712,7 @@ export enum InsightType {
   QUALITY_TREND = 'quality_trend',
   USER_BEHAVIOR = 'user_behavior',
   SYSTEM_OPTIMIZATION = 'system_optimization',
-  BUSINESS_OPPORTUNITY = 'business_opportunity'
+  BUSINESS_OPPORTUNITY = 'business_opportunity',
 }
 
 // Trend analysis
@@ -729,7 +731,7 @@ export enum TrendDirection {
   INCREASING = 'increasing',
   DECREASING = 'decreasing',
   STABLE = 'stable',
-  VOLATILE = 'volatile'
+  VOLATILE = 'volatile',
 }
 ```
 
@@ -759,7 +761,7 @@ export enum AGUIEventType {
   STREAM_START = 'stream_start',
   STREAM_END = 'stream_end',
   CONTEXT_UPDATE = 'context_update',
-  
+
   // Custom ImagineCreator events
   TEMPLATE_DISCOVERED = 'template_discovered',
   GENERATION_STARTED = 'generation_started',
@@ -767,7 +769,7 @@ export enum AGUIEventType {
   GENERATION_COMPLETED = 'generation_completed',
   WORKFLOW_STEP_COMPLETED = 'workflow_step_completed',
   COLLABORATION_UPDATE = 'collaboration_update',
-  OPTIMIZATION_SUGGESTION = 'optimization_suggestion'
+  OPTIMIZATION_SUGGESTION = 'optimization_suggestion',
 }
 
 // AG-UI Context model
@@ -817,7 +819,7 @@ export enum ParameterType {
   INTEGER = 'integer',
   BOOLEAN = 'boolean',
   ARRAY = 'array',
-  OBJECT = 'object'
+  OBJECT = 'object',
 }
 
 // Tool result
@@ -945,7 +947,7 @@ export enum ErrorSeverity {
   LOW = 'low',
   MEDIUM = 'medium',
   HIGH = 'high',
-  CRITICAL = 'critical'
+  CRITICAL = 'critical',
 }
 
 // Health status
@@ -962,7 +964,7 @@ export enum HealthStatusType {
   HEALTHY = 'healthy',
   DEGRADED = 'degraded',
   UNHEALTHY = 'unhealthy',
-  UNKNOWN = 'unknown'
+  UNKNOWN = 'unknown',
 }
 
 // Health check
@@ -992,21 +994,21 @@ export enum TimeUnit {
   DAY = 'day',
   WEEK = 'week',
   MONTH = 'month',
-  YEAR = 'year'
+  YEAR = 'year',
 }
 
 export enum ComplexityLevel {
   SIMPLE = 'simple',
   MODERATE = 'moderate',
   COMPLEX = 'complex',
-  ADVANCED = 'advanced'
+  ADVANCED = 'advanced',
 }
 
 export enum ImpactLevel {
   LOW = 'low',
   MEDIUM = 'medium',
   HIGH = 'high',
-  CRITICAL = 'critical'
+  CRITICAL = 'critical',
 }
 ```
 
@@ -1015,7 +1017,16 @@ export enum ImpactLevel {
 ### 1. Request DTOs
 
 ```typescript
-import { IsString, IsOptional, IsEnum, IsNumber, IsArray, ValidateNested, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsArray,
+  ValidateNested,
+  Min,
+  Max,
+} from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 
 // Template discovery DTO
@@ -1230,22 +1241,22 @@ export class DiscoveredTemplateDto {
   title: string;
   description: string;
   prompt: string;
-  
+
   @Type(() => AuthorInfoDto)
   author: AuthorInfoDto;
-  
+
   @Type(() => TagInfoDto)
   tags: TagInfoDto[];
-  
+
   rating: number;
   usageCount: number;
   relevanceScore: number;
   qualityScore: number;
   optimizations: string[];
-  
+
   @Type(() => GenerationExampleDto)
   examples: GenerationExampleDto[];
-  
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -1254,15 +1265,15 @@ export class DiscoveredTemplateDto {
 export class GenerationResponseDto {
   @Type(() => GeneratedImageDto)
   images: GeneratedImageDto[];
-  
+
   revisedPrompt?: string;
-  
+
   @Type(() => QualityAssessmentDto)
   qualityAssessment: QualityAssessmentDto;
-  
+
   @Type(() => OptimizationSuggestionDto)
   optimizationSuggestions: OptimizationSuggestionDto[];
-  
+
   @Type(() => UsageMetricsDto)
   usage: UsageMetricsDto;
 }
@@ -1272,16 +1283,16 @@ export class GeneratedImageDto {
   id: string;
   url: string;
   thumbnailUrl?: string;
-  
+
   @Type(() => GenerationParametersDto)
   parameters: GenerationParametersDto;
-  
+
   qualityScore: number;
   fileSize: number;
-  
+
   @Type(() => ImageDimensionsDto)
   dimensions: ImageDimensionsDto;
-  
+
   format: ImageFormat;
   generatedAt: Date;
 }
@@ -1291,13 +1302,13 @@ export class WorkflowExecutionResponseDto {
   id: string;
   workflowId: string;
   status: WorkflowStatus;
-  
+
   @Type(() => StepResultDto)
   stepResults: Record<string, StepResultDto>;
-  
+
   @Type(() => ExecutionMetricsDto)
   metrics: ExecutionMetricsDto;
-  
+
   error?: WorkflowError;
   startedAt: Date;
   completedAt?: Date;
@@ -1307,16 +1318,16 @@ export class WorkflowExecutionResponseDto {
 export class AnalyticsResponseDto {
   @Type(() => AnalyticsDataPointDto)
   data: AnalyticsDataPointDto[];
-  
+
   @Type(() => AnalyticsInsightDto)
   insights: AnalyticsInsightDto[];
-  
+
   @Type(() => TrendAnalysisDto)
   trends: TrendAnalysisDto[];
-  
+
   @Type(() => AnalyticsRecommendationDto)
   recommendations: AnalyticsRecommendationDto[];
-  
+
   @Type(() => AnalyticsMetadataDto)
   metadata: AnalyticsMetadataDto;
 }
@@ -1327,7 +1338,17 @@ export class AnalyticsResponseDto {
 ### 1. TypeORM Entities
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 
 // Agent execution entity
 @Entity('agent_executions')
@@ -1361,7 +1382,11 @@ export class AgentExecution {
   @Column({ type: 'int', default: 0 })
   processingTime: number;
 
-  @Column({ type: 'enum', enum: RequestPriority, default: RequestPriority.NORMAL })
+  @Column({
+    type: 'enum',
+    enum: RequestPriority,
+    default: RequestPriority.NORMAL,
+  })
   priority: RequestPriority;
 
   @Column({ type: 'jsonb', nullable: true })
@@ -1567,4 +1592,7 @@ export class AgentStateEntity {
 }
 ```
 
-This comprehensive data model structure provides type-safe interfaces and entities for all aspects of the AI Agent System, ensuring consistency across the application and enabling robust development with TypeScript strict mode compliance.
+This comprehensive data model structure provides type-safe interfaces and
+entities for all aspects of the AI Agent System, ensuring consistency across the
+application and enabling robust development with TypeScript strict mode
+compliance.

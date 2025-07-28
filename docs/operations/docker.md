@@ -7,12 +7,14 @@
 ## 前置要求
 
 ### 系统要求
+
 - Docker Engine 24.0+
 - Docker Compose 2.20+
 - 最小内存: 8GB RAM
 - 最小磁盘: 20GB 可用空间
 
 ### 验证安装
+
 ```bash
 docker --version
 docker-compose --version
@@ -21,12 +23,14 @@ docker-compose --version
 ## 快速启动
 
 ### 1. 克隆项目
+
 ```bash
 git clone <repository-url>
 cd ImagineCreator
 ```
 
 ### 2. 环境配置
+
 ```bash
 # 复制环境变量模板
 cp .env.example .env
@@ -36,6 +40,7 @@ vim .env
 ```
 
 ### 3. 启动服务
+
 ```bash
 # 启动所有服务
 npm run dev:services
@@ -45,6 +50,7 @@ docker-compose -f infrastructure/docker/docker-compose.dev.yml up -d
 ```
 
 ### 4. 验证部署
+
 ```bash
 # 检查服务状态
 docker-compose ps
@@ -57,27 +63,29 @@ curl http://localhost:8091/health  # User Service
 ## 服务架构
 
 ### 核心服务端口映射
+
 ```yaml
 services:
   # 基础设施服务
-  postgresql:     5442:5432
-  redis:          6389:6379
-  kafka:          9102:9092
-  minio:          9010:9000, 9011:9001
-  
+  postgresql: 5442:5432
+  redis: 6389:6379
+  kafka: 9102:9092
+  minio: 9010:9000, 9011:9001
+
   # 微服务
-  api-gateway:    8090:8090
-  user-service:   8091:8091
-  ai-agent:       8092:8092
-  template:       8093:8093
-  generation:     8094:8094
-  
+  api-gateway: 8090:8090
+  user-service: 8091:8091
+  ai-agent: 8092:8092
+  template: 8093:8093
+  generation: 8094:8094
+
   # 监控服务
-  prometheus:     9100:9090
-  grafana:        3011:3000
+  prometheus: 9100:9090
+  grafana: 3011:3000
 ```
 
 ### 服务依赖关系
+
 ```mermaid
 graph TD
     A[PostgreSQL] --> B[User Service]
@@ -85,7 +93,7 @@ graph TD
     D[Redis] --> E[API Gateway]
     F[Kafka] --> G[AI Agent Service]
     F --> H[Generation Service]
-    
+
     B --> E
     C --> E
     G --> E
@@ -97,6 +105,7 @@ graph TD
 ### 基础设施服务
 
 #### PostgreSQL 配置
+
 ```yaml
 postgresql:
   image: postgres:17-alpine
@@ -105,34 +114,36 @@ postgresql:
     POSTGRES_USER: imagine_user
     POSTGRES_PASSWORD: ${DB_PASSWORD}
   ports:
-    - "5442:5432"
+    - '5442:5432'
   volumes:
     - postgres_data:/var/lib/postgresql/data
     - ./infrastructure/docker/init-db.sql:/docker-entrypoint-initdb.d/
   healthcheck:
-    test: ["CMD-SHELL", "pg_isready -U imagine_user -d imagine_db"]
+    test: ['CMD-SHELL', 'pg_isready -U imagine_user -d imagine_db']
     interval: 10s
     timeout: 5s
     retries: 5
 ```
 
 #### Redis 配置
+
 ```yaml
 redis:
   image: redis:8-alpine
   ports:
-    - "6389:6379"
+    - '6389:6379'
   command: redis-server --appendonly yes
   volumes:
     - redis_data:/data
   healthcheck:
-    test: ["CMD", "redis-cli", "ping"]
+    test: ['CMD', 'redis-cli', 'ping']
     interval: 10s
     timeout: 5s
     retries: 3
 ```
 
 #### Kafka 配置
+
 ```yaml
 kafka:
   image: confluentinc/cp-kafka:7.8.0
@@ -142,7 +153,7 @@ kafka:
     KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9102
     KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
   ports:
-    - "9102:9092"
+    - '9102:9092'
   depends_on:
     - zookeeper
 ```
@@ -150,13 +161,14 @@ kafka:
 ### 微服务配置
 
 #### API Gateway
+
 ```yaml
 api-gateway:
   build:
     context: .
     dockerfile: services/api-gateway/Dockerfile
   ports:
-    - "8090:8090"
+    - '8090:8090'
   environment:
     NODE_ENV: development
     PORT: 8090
@@ -170,7 +182,7 @@ api-gateway:
     redis:
       condition: service_healthy
   healthcheck:
-    test: ["CMD", "curl", "-f", "http://localhost:8090/health"]
+    test: ['CMD', 'curl', '-f', 'http://localhost:8090/health']
     interval: 30s
     timeout: 10s
     retries: 3
@@ -179,6 +191,7 @@ api-gateway:
 ## 环境变量配置
 
 ### 必需的环境变量
+
 ```bash
 # 数据库配置
 DB_HOST=postgresql
@@ -208,6 +221,7 @@ LOG_LEVEL=debug
 ```
 
 ### 可选的环境变量
+
 ```bash
 # 监控配置
 PROMETHEUS_ENABLED=true
@@ -221,34 +235,39 @@ NODE_ENV=development
 ## 开发工作流
 
 ### 日常开发流程
+
 1. **启动基础设施**
+
    ```bash
    docker-compose up -d postgresql redis kafka minio
    ```
 
 2. **启动特定服务**
+
    ```bash
    # 只启动后端服务
    npm run dev:backend
-   
+
    # 只启动前端
    npm run dev:web
    ```
 
 3. **查看日志**
+
    ```bash
    # 查看所有服务日志
    docker-compose logs -f
-   
+
    # 查看特定服务日志
    docker-compose logs -f api-gateway
    ```
 
 4. **重启服务**
+
    ```bash
    # 重启特定服务
    docker-compose restart user-service
-   
+
    # 重新构建并启动
    docker-compose up -d --build user-service
    ```
@@ -256,6 +275,7 @@ NODE_ENV=development
 ### 数据库操作
 
 #### 连接数据库
+
 ```bash
 # 使用psql连接
 docker exec -it imagecreator_postgresql_1 psql -U imagine_user -d imagine_db
@@ -265,6 +285,7 @@ docker-compose exec postgresql psql -U imagine_user -d imagine_db
 ```
 
 #### 运行迁移
+
 ```bash
 # 在主机上运行迁移
 npm run db:migrate
@@ -274,6 +295,7 @@ docker-compose exec user-service npm run migration:run
 ```
 
 #### 重置数据库
+
 ```bash
 # 停止服务并删除数据卷
 docker-compose down -v
@@ -287,6 +309,7 @@ docker-compose up -d
 ### 常见问题
 
 #### 1. 端口冲突
+
 ```bash
 # 检查端口占用
 lsof -i :5442
@@ -296,6 +319,7 @@ lsof -i :6389
 ```
 
 #### 2. 数据库连接失败
+
 ```bash
 # 检查PostgreSQL服务状态
 docker-compose ps postgresql
@@ -308,6 +332,7 @@ docker-compose exec postgresql pg_isready -U imagine_user
 ```
 
 #### 3. 内存不足
+
 ```bash
 # 检查Docker资源使用
 docker stats
@@ -317,6 +342,7 @@ docker stats
 ```
 
 #### 4. 容器启动失败
+
 ```bash
 # 查看失败的容器日志
 docker-compose logs <service-name>
@@ -331,6 +357,7 @@ docker-compose build --no-cache <service-name>
 ### 性能优化
 
 #### 容器资源限制
+
 ```yaml
 services:
   api-gateway:
@@ -345,6 +372,7 @@ services:
 ```
 
 #### 卷挂载优化
+
 ```yaml
 volumes:
   # 使用命名卷而不是绑定挂载提升性能
@@ -357,6 +385,7 @@ volumes:
 ## 清理和维护
 
 ### 清理未使用的资源
+
 ```bash
 # 清理未使用的镜像
 docker image prune
@@ -369,6 +398,7 @@ docker system prune -a --volumes
 ```
 
 ### 备份重要数据
+
 ```bash
 # 备份PostgreSQL数据
 docker exec imagecreator_postgresql_1 pg_dump -U imagine_user imagine_db > backup.sql
@@ -386,6 +416,7 @@ docker exec imagecreator_redis_1 redis-cli BGSAVE
 ---
 
 **相关链接**:
+
 - [Docker官方文档](https://docs.docker.com/)
 - [Docker Compose参考](https://docs.docker.com/compose/)
 - [项目架构文档](../technical/ARCHITECTURE.md)

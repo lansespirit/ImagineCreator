@@ -1,6 +1,10 @@
 # AI Agent Service API Reference
 
-The AI Agent Service is the core AI orchestration service for ImagineCreator, responsible for coordinating multiple AI agents for intelligent image generation. The service integrates various AI models and provides advanced features like intelligent prompt optimization, style transfer, and image enhancement.
+The AI Agent Service is the core AI orchestration service for ImagineCreator,
+responsible for coordinating multiple AI agents for intelligent image
+generation. The service integrates various AI models and provides advanced
+features like intelligent prompt optimization, style transfer, and image
+enhancement.
 
 ## Base Configuration
 
@@ -39,14 +43,14 @@ import { AIAgentServiceAPI } from '@imaginecreator/api-sdk';
 
 const aiAPI = new AIAgentServiceAPI({
   baseURL: 'https://api.imaginecreator.com',
-  apiKey: 'your-api-key'
+  apiKey: 'your-api-key',
 });
 
 // Optimize prompt
 const result = await aiAPI.optimizePrompt({
   prompt: 'beautiful sunset by the ocean',
   targetStyle: 'photorealistic',
-  language: 'en'
+  language: 'en',
 });
 
 console.log('Optimized:', result.optimizedPrompt);
@@ -55,8 +59,8 @@ console.log('Optimized:', result.optimizedPrompt);
 const task = await aiAPI.createTask({
   type: 'style_analysis',
   input: {
-    image: 'https://example.com/image.jpg'
-  }
+    image: 'https://example.com/image.jpg',
+  },
 });
 
 // Monitor task completion
@@ -70,37 +74,37 @@ console.log('Task completed:', taskResult);
 
 ```typescript
 interface AIAgent {
-  id: string;                    // Unique agent identifier
-  name: string;                  // Agent name
-  type: AIAgentType;             // Agent type
-  description: string;           // Agent description
-  
+  id: string; // Unique agent identifier
+  name: string; // Agent name
+  type: AIAgentType; // Agent type
+  description: string; // Agent description
+
   // Configuration
-  config: AIAgentConfig;         // Agent configuration
-  capabilities: Capability[];    // List of capabilities
-  supportedModels: string[];     // Supported AI models
-  
+  config: AIAgentConfig; // Agent configuration
+  capabilities: Capability[]; // List of capabilities
+  supportedModels: string[]; // Supported AI models
+
   // Status
   status: 'active' | 'inactive' | 'maintenance';
-  version: string;               // Agent version
-  lastUpdated: Date;             // Last update time
-  
+  version: string; // Agent version
+  lastUpdated: Date; // Last update time
+
   // Performance metrics
   performance: AgentPerformance; // Performance statistics
-  
+
   // Access control
   accessLevel: 'public' | 'premium' | 'admin';
-  requiredCredits: number;       // Required credits
+  requiredCredits: number; // Required credits
 }
 
 enum AIAgentType {
-  PROMPT_OPTIMIZER = 'prompt_optimizer',     // Prompt optimizer
-  STYLE_ANALYZER = 'style_analyzer',         // Style analyzer
-  IMAGE_ENHANCER = 'image_enhancer',         // Image enhancer
-  CONTENT_MODERATOR = 'content_moderator',   // Content moderator
-  QUALITY_ASSESSOR = 'quality_assessor',     // Quality assessor
-  TAG_GENERATOR = 'tag_generator',           // Tag generator
-  PROMPT_TRANSLATOR = 'prompt_translator'    // Prompt translator
+  PROMPT_OPTIMIZER = 'prompt_optimizer', // Prompt optimizer
+  STYLE_ANALYZER = 'style_analyzer', // Style analyzer
+  IMAGE_ENHANCER = 'image_enhancer', // Image enhancer
+  CONTENT_MODERATOR = 'content_moderator', // Content moderator
+  QUALITY_ASSESSOR = 'quality_assessor', // Quality assessor
+  TAG_GENERATOR = 'tag_generator', // Tag generator
+  PROMPT_TRANSLATOR = 'prompt_translator', // Prompt translator
 }
 ```
 
@@ -108,50 +112,50 @@ enum AIAgentType {
 
 ```typescript
 interface AITask {
-  id: string;                    // Unique task identifier
-  type: AITaskType;              // Task type
-  status: TaskStatus;            // Task status
-  
+  id: string; // Unique task identifier
+  type: AITaskType; // Task type
+  status: TaskStatus; // Task status
+
   // Input data
-  input: TaskInput;              // Input data
-  context: TaskContext;          // Task context
-  
+  input: TaskInput; // Input data
+  context: TaskContext; // Task context
+
   // Output data
-  output?: TaskOutput;           // Output results
-  intermediateResults?: any[];   // Intermediate results
-  
+  output?: TaskOutput; // Output results
+  intermediateResults?: any[]; // Intermediate results
+
   // Agent information
-  assignedAgents: string[];      // Assigned agent IDs
-  currentAgent?: string;         // Current executing agent
-  
+  assignedAgents: string[]; // Assigned agent IDs
+  currentAgent?: string; // Current executing agent
+
   // Execution information
-  priority: number;              // Priority (1-10)
-  retryCount: number;            // Retry count
-  maxRetries: number;            // Maximum retries
-  
+  priority: number; // Priority (1-10)
+  retryCount: number; // Retry count
+  maxRetries: number; // Maximum retries
+
   // Timing information
-  createdAt: Date;               // Creation time
-  startedAt?: Date;              // Start time
-  completedAt?: Date;            // Completion time
-  estimatedDuration?: number;    // Estimated duration (seconds)
-  
+  createdAt: Date; // Creation time
+  startedAt?: Date; // Start time
+  completedAt?: Date; // Completion time
+  estimatedDuration?: number; // Estimated duration (seconds)
+
   // User information
-  userId: string;                // User ID
-  sessionId?: string;            // Session ID
-  
+  userId: string; // User ID
+  sessionId?: string; // Session ID
+
   // Cost information
-  creditsRequired: number;       // Required credits
-  creditsConsumed: number;       // Consumed credits
+  creditsRequired: number; // Required credits
+  creditsConsumed: number; // Consumed credits
 }
 
 enum TaskStatus {
-  PENDING = 'pending',           // Waiting
-  QUEUED = 'queued',            // Queued
-  RUNNING = 'running',          // Running
-  COMPLETED = 'completed',      // Completed
-  FAILED = 'failed',            // Failed
-  CANCELLED = 'cancelled',      // Cancelled
-  TIMEOUT = 'timeout'           // Timeout
+  PENDING = 'pending', // Waiting
+  QUEUED = 'queued', // Queued
+  RUNNING = 'running', // Running
+  COMPLETED = 'completed', // Completed
+  FAILED = 'failed', // Failed
+  CANCELLED = 'cancelled', // Cancelled
+  TIMEOUT = 'timeout', // Timeout
 }
 ```
 
@@ -166,12 +170,14 @@ GET /api/v1/ai-agents
 ```
 
 **Query Parameters:**
+
 - `type` - Filter by agent type
 - `accessLevel` - Filter by access level
 - `status` - Filter by status
 - `capability` - Filter by capability
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -199,6 +205,7 @@ GET /api/v1/ai-agents
 ```
 
 **Example Response:**
+
 ```json
 {
   "success": true,
@@ -238,6 +245,7 @@ GET /api/v1/ai-agents/{agentId}
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -288,6 +296,7 @@ POST /api/v1/ai-agents/tasks
 ```
 
 **Request Body:**
+
 ```typescript
 {
   type: 'prompt_optimization' | 'style_analysis' | 'image_enhancement' | 'content_moderation' | 'quality_assessment' | 'tag_generation' | 'prompt_translation';
@@ -314,6 +323,7 @@ POST /api/v1/ai-agents/tasks
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -339,6 +349,7 @@ GET /api/v1/ai-agents/tasks/{taskId}
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -376,6 +387,7 @@ GET /api/v1/ai-agents/tasks
 ```
 
 **Query Parameters:**
+
 - `status` - Filter by task status
 - `type` - Filter by task type
 - `page` - Page number
@@ -402,6 +414,7 @@ POST /api/v1/ai-agents/optimize-prompt
 ```
 
 **Request Body:**
+
 ```typescript
 {
   prompt: string;                  // Original prompt
@@ -418,6 +431,7 @@ POST /api/v1/ai-agents/optimize-prompt
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -452,6 +466,7 @@ POST /api/v1/ai-agents/analyze-style
 ```
 
 **Request Body:**
+
 ```typescript
 {
   input: {
@@ -463,6 +478,7 @@ POST /api/v1/ai-agents/analyze-style
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -499,6 +515,7 @@ POST /api/v1/ai-agents/moderate-content
 ```
 
 **Request Body:**
+
 ```typescript
 {
   content: {
@@ -511,6 +528,7 @@ POST /api/v1/ai-agents/moderate-content
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -539,6 +557,7 @@ POST /api/v1/ai-agents/assess-quality
 ```
 
 **Request Body:**
+
 ```typescript
 {
   image: string;                   // Image URL or base64
@@ -556,6 +575,7 @@ POST /api/v1/ai-agents/generate-tags
 ```
 
 **Request Body:**
+
 ```typescript
 {
   input: {
@@ -579,6 +599,7 @@ POST /api/v1/ai-agents/batch
 ```
 
 **Request Body:**
+
 ```typescript
 {
   tasks: Array<{
@@ -593,17 +614,18 @@ POST /api/v1/ai-agents/batch
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
   data: {
     batchId: string;
     totalTasks: number;
-    estimatedDuration: number;     // Seconds
+    estimatedDuration: number; // Seconds
     estimatedCredits: number;
     createdAt: string;
     status: 'queued' | 'processing' | 'completed' | 'failed';
-  };
+  }
 }
 ```
 
@@ -616,6 +638,7 @@ GET /api/v1/ai-agents/batch/{batchId}
 ```
 
 **Response:**
+
 ```typescript
 {
   success: boolean;
@@ -645,17 +668,21 @@ GET /api/v1/ai-agents/batch/{batchId}
 ### Connection & Authentication
 
 ```javascript
-const ws = new WebSocket('wss://api.imaginecreator.com/ws?token=your-jwt-token');
+const ws = new WebSocket(
+  'wss://api.imaginecreator.com/ws?token=your-jwt-token'
+);
 
 // Subscribe to task updates
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'task_updates',
-  taskId: 'task_xyz789'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'task_updates',
+    taskId: 'task_xyz789',
+  })
+);
 
 // Receive real-time updates
-ws.onmessage = (event) => {
+ws.onmessage = event => {
   const data = JSON.parse(event.data);
   console.log('Task update:', data);
   // {
@@ -674,17 +701,19 @@ For real-time results as they're processed:
 
 ```javascript
 // Stream prompt optimization
-ws.send(JSON.stringify({
-  type: 'stream_request',
-  service: 'prompt_optimization',
-  data: {
-    prompt: "beautiful sunset",
-    streaming: true
-  }
-}));
+ws.send(
+  JSON.stringify({
+    type: 'stream_request',
+    service: 'prompt_optimization',
+    data: {
+      prompt: 'beautiful sunset',
+      streaming: true,
+    },
+  })
+);
 
 // Receive streaming data
-ws.onmessage = (event) => {
+ws.onmessage = event => {
   const chunk = JSON.parse(event.data);
   if (chunk.type === 'stream_chunk') {
     console.log('Partial result:', chunk.data);
@@ -731,26 +760,26 @@ ws.onmessage = (event) => {
 
 ### Common Error Codes
 
-| Code | Description | Solution |
-|------|-------------|----------|
-| `AI_AGENT_NOT_FOUND` | AI agent doesn't exist | Check agent ID |
-| `AI_AGENT_UNAVAILABLE` | AI agent currently unavailable | Retry later or use different agent |
-| `AI_TASK_INVALID_INPUT` | Invalid task input | Check input format and parameters |
-| `AI_TASK_QUOTA_EXCEEDED` | Task quota exceeded | Wait for quota reset or upgrade account |
-| `AI_TASK_TIMEOUT` | Task execution timeout | Resubmit task or reduce complexity |
-| `AI_MODEL_ERROR` | AI model error | Contact technical support |
-| `INSUFFICIENT_CREDITS` | Insufficient credits | Purchase more credits |
-| `RATE_LIMIT_EXCEEDED` | Request rate exceeded | Reduce request frequency |
+| Code                     | Description                    | Solution                                |
+| ------------------------ | ------------------------------ | --------------------------------------- |
+| `AI_AGENT_NOT_FOUND`     | AI agent doesn't exist         | Check agent ID                          |
+| `AI_AGENT_UNAVAILABLE`   | AI agent currently unavailable | Retry later or use different agent      |
+| `AI_TASK_INVALID_INPUT`  | Invalid task input             | Check input format and parameters       |
+| `AI_TASK_QUOTA_EXCEEDED` | Task quota exceeded            | Wait for quota reset or upgrade account |
+| `AI_TASK_TIMEOUT`        | Task execution timeout         | Resubmit task or reduce complexity      |
+| `AI_MODEL_ERROR`         | AI model error                 | Contact technical support               |
+| `INSUFFICIENT_CREDITS`   | Insufficient credits           | Purchase more credits                   |
+| `RATE_LIMIT_EXCEEDED`    | Request rate exceeded          | Reduce request frequency                |
 
 ## Rate Limits
 
 ### Rate Limits by User Tier
 
-| User Type | Requests/Minute | Concurrent Tasks | Daily Tasks |
-|-----------|----------------|------------------|-------------|
-| Free | 10 | 2 | 100 |
-| Premium | 100 | 15 | 2000 |
-| Enterprise | 500 | 50 | Unlimited |
+| User Type  | Requests/Minute | Concurrent Tasks | Daily Tasks |
+| ---------- | --------------- | ---------------- | ----------- |
+| Free       | 10              | 2                | 100         |
+| Premium    | 100             | 15               | 2000        |
+| Enterprise | 500             | 50               | Unlimited   |
 
 ### Rate Limit Headers
 
@@ -840,20 +869,20 @@ print(f"Style analysis: {final_result['output']['result']}")
 ```javascript
 // Step 1: Optimize prompt
 const optimized = await aiAPI.optimizePrompt({
-  prompt: 'sunset landscape'
+  prompt: 'sunset landscape',
 });
 
 // Step 2: Generate image with optimized prompt
 const generation = await generationAPI.createImage({
   prompt: optimized.optimizedPrompt,
   style: 'photorealistic',
-  size: '1024x1024'
+  size: '1024x1024',
 });
 
 // Step 3: Assess quality
 const quality = await aiAPI.assessQuality({
   image: generation.imageUrl,
-  referencePrompt: optimized.optimizedPrompt
+  referencePrompt: optimized.optimizedPrompt,
 });
 ```
 
@@ -864,21 +893,21 @@ const quality = await aiAPI.assessQuality({
 const analysis = await aiAPI.analyzeStyle({
   input: {
     type: 'prompt',
-    data: template.prompt
-  }
+    data: template.prompt,
+  },
 });
 
 const tags = await aiAPI.generateTags({
   input: {
-    prompt: template.prompt
+    prompt: template.prompt,
   },
-  tagTypes: ['style', 'theme', 'objects']
+  tagTypes: ['style', 'theme', 'objects'],
 });
 
 // Update template with analysis results
 await templateAPI.updateTemplate(template.id, {
   styleAnalysis: analysis,
-  generatedTags: tags.tags
+  generatedTags: tags.tags,
 });
 ```
 
@@ -891,6 +920,7 @@ GET /health
 ```
 
 **Response:**
+
 ```json
 {
   "status": "healthy",
@@ -920,7 +950,7 @@ Provides Prometheus-compatible metrics for monitoring and alerting.
 ## Support & Resources
 
 - **API Documentation**: https://docs.imaginecreator.com/ai-agents
-- **SDK Documentation**: https://docs.imaginecreator.com/sdks/ai-agents  
+- **SDK Documentation**: https://docs.imaginecreator.com/sdks/ai-agents
 - **Model Documentation**: https://docs.imaginecreator.com/models
 - **Status Page**: https://status.imaginecreator.com
 - **Support Portal**: https://support.imaginecreator.com
@@ -928,4 +958,7 @@ Provides Prometheus-compatible metrics for monitoring and alerting.
 
 ---
 
-*The AI Agent Service provides intelligent AI orchestration with advanced prompt optimization, style analysis, content moderation, and quality assessment capabilities. Perfect for enhancing image generation workflows with AI-powered insights and automation.*
+_The AI Agent Service provides intelligent AI orchestration with advanced prompt
+optimization, style analysis, content moderation, and quality assessment
+capabilities. Perfect for enhancing image generation workflows with AI-powered
+insights and automation._

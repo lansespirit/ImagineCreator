@@ -1,6 +1,9 @@
 # Storage Service API Reference
 
-The Storage Service provides scalable file storage, intelligent content processing, and global content delivery capabilities for the ImagineCreator platform. Handle file uploads, optimization, similarity search, and multi-tier storage management.
+The Storage Service provides scalable file storage, intelligent content
+processing, and global content delivery capabilities for the ImagineCreator
+platform. Handle file uploads, optimization, similarity search, and multi-tier
+storage management.
 
 ## Base Configuration
 
@@ -30,7 +33,7 @@ import { StorageClient } from '@imaginecreator/storage-sdk';
 
 const client = new StorageClient({
   baseUrl: 'https://api.imaginecreator.com/storage/v1',
-  apiKey: 'your_api_key_here'
+  apiKey: 'your_api_key_here',
 });
 
 // Upload file with processing
@@ -40,11 +43,11 @@ const result = await client.uploadFile({
   options: {
     generateThumbnails: true,
     optimizeImages: true,
-    enhanceQuality: true
+    enhanceQuality: true,
   },
-  onProgress: (progress) => {
+  onProgress: progress => {
     console.log(`Upload progress: ${progress.percentage}%`);
-  }
+  },
 });
 
 console.log('File uploaded:', result.fileId);
@@ -88,6 +91,7 @@ Content-Type: multipart/form-data
 ```
 
 **Form Data:**
+
 ```typescript
 {
   file: File;                      // The file to upload
@@ -106,6 +110,7 @@ Content-Type: multipart/form-data
 ```
 
 **Response:**
+
 ```typescript
 {
   fileId: string;                 // Unique file identifier
@@ -141,12 +146,14 @@ GET /api/v1/files/{fileId}
 ```
 
 **Query Parameters:**
+
 - `format` - Response format: `metadata` | `redirect` | `download`
 - `size` - Thumbnail size (e.g., "300_webp")
 - `quality` - Image quality (1-100)
 - `download` - Force download (boolean)
 
 **Response:**
+
 ```typescript
 {
   fileId: string;
@@ -194,6 +201,7 @@ PUT /api/v1/files/{fileId}/metadata
 ```
 
 **Request Body:**
+
 ```typescript
 {
   fileName?: string;
@@ -212,9 +220,11 @@ DELETE /api/v1/files/{fileId}
 ```
 
 **Query Parameters:**
+
 - `permanent` - Permanent deletion (default: false)
 
 **Response:**
+
 ```typescript
 {
   fileId: string;
@@ -238,6 +248,7 @@ POST /api/v1/files/upload/multipart/initiate
 ```
 
 **Request Body:**
+
 ```typescript
 {
   fileName: string;             // File name
@@ -253,6 +264,7 @@ POST /api/v1/files/upload/multipart/initiate
 ```
 
 **Response:**
+
 ```typescript
 {
   uploadId: string;             // Multipart upload ID
@@ -277,12 +289,13 @@ POST /api/v1/files/upload/multipart/complete
 ```
 
 **Request Body:**
+
 ```typescript
 {
-  uploadId: string;            // Multipart upload ID
+  uploadId: string; // Multipart upload ID
   parts: Array<{
-    partNumber: number;        // Part number (1-based)
-    etag: string;             // ETag from upload response
+    partNumber: number; // Part number (1-based)
+    etag: string; // ETag from upload response
   }>;
 }
 ```
@@ -299,6 +312,7 @@ Content-Type: multipart/form-data
 ```
 
 **Response:**
+
 ```typescript
 {
   batchId: string;
@@ -321,6 +335,7 @@ DELETE /api/v1/files/batch
 ```
 
 **Request Body:**
+
 ```typescript
 {
   fileIds: string[];
@@ -339,6 +354,7 @@ GET /api/v1/files/search
 ```
 
 **Query Parameters:**
+
 ```typescript
 {
   query?: string;              // Text search query
@@ -361,14 +377,15 @@ GET /api/v1/files/search
 ```
 
 **Response:**
+
 ```typescript
 {
   files: Array<{
     fileId: string;
     fileName: string;
     thumbnailUrl: string;
-    score: number;            // Relevance score (0-1)
-    metadata?: FileMetadata;  // Full metadata if requested
+    score: number; // Relevance score (0-1)
+    metadata?: FileMetadata; // Full metadata if requested
   }>;
   pagination: {
     total: number;
@@ -376,13 +393,14 @@ GET /api/v1/files/search
     offset: number;
     hasNext: boolean;
     hasPrev: boolean;
-  };
-  facets: {                   // Aggregation data
+  }
+  facets: {
+    // Aggregation data
     mimeTypes: Array<{ value: string; count: number }>;
     tags: Array<{ value: string; count: number }>;
     sizes: Array<{ range: string; count: number }>;
-  };
-  searchTime: number;         // Search time in ms
+  }
+  searchTime: number; // Search time in ms
 }
 ```
 
@@ -395,11 +413,13 @@ GET /api/v1/files/{fileId}/similar
 ```
 
 **Query Parameters:**
+
 - `limit` - Number of results (max 50, default: 20)
 - `threshold` - Similarity threshold (0.0-1.0, default: 0.7)
 - `includePublic` - Include public images (default: false)
 
 **Response:**
+
 ```typescript
 {
   targetFileId: string;
@@ -407,9 +427,9 @@ GET /api/v1/files/{fileId}/similar
     fileId: string;
     fileName: string;
     thumbnailUrl: string;
-    similarity: number;       // Similarity score (0.0-1.0)
+    similarity: number; // Similarity score (0.0-1.0)
     tags: string[];
-    matchReason: string;      // Why this image is similar
+    matchReason: string; // Why this image is similar
   }>;
   searchTime: number;
 }
@@ -424,6 +444,7 @@ GET /api/v1/files/search/suggestions
 ```
 
 **Query Parameters:**
+
 - `query` - Partial query string
 - `type` - Suggestion type: `tags` | `filenames` | `all`
 - `limit` - Number of suggestions (default: 10)
@@ -439,6 +460,7 @@ POST /api/v1/albums
 ```
 
 **Request Body:**
+
 ```typescript
 {
   name: string;
@@ -455,6 +477,7 @@ POST /api/v1/albums/{albumId}/files
 ```
 
 **Request Body:**
+
 ```typescript
 {
   fileIds: string[];
@@ -468,6 +491,7 @@ GET /api/v1/albums/{albumId}
 ```
 
 **Response:**
+
 ```typescript
 {
   id: string;
@@ -496,6 +520,7 @@ GET /api/v1/analytics
 ```
 
 **Query Parameters:**
+
 ```typescript
 {
   timeRange?: {
@@ -508,16 +533,17 @@ GET /api/v1/analytics
 ```
 
 **Response:**
+
 ```typescript
 {
   summary: {
     totalFiles: number;
-    totalStorage: number;      // Bytes
-    totalBandwidth: number;    // Bytes transferred
-    totalCost: number;         // USD
-    averageFileSize: number;   // Bytes
-    growthRate: number;        // Percentage
-  };
+    totalStorage: number; // Bytes
+    totalBandwidth: number; // Bytes transferred
+    totalCost: number; // USD
+    averageFileSize: number; // Bytes
+    growthRate: number; // Percentage
+  }
   timeSeries: Array<{
     timestamp: string;
     uploads: number;
@@ -546,7 +572,7 @@ GET /api/v1/analytics
       storageUsed: number;
       cost: number;
     }>;
-  };
+  }
 }
 ```
 
@@ -559,6 +585,7 @@ GET /api/v1/files/{fileId}/access-logs
 ```
 
 **Query Parameters:**
+
 - `limit` - Number of log entries (default: 100)
 - `offset` - Pagination offset
 - `startDate` - Filter from date
@@ -571,7 +598,7 @@ The Storage Service supports multiple storage tiers for cost optimization:
 ### Storage Tier Types
 
 - **Hot Tier**: Frequently accessed files, fastest retrieval
-- **Standard Tier**: Regular access patterns, balanced cost/performance  
+- **Standard Tier**: Regular access patterns, balanced cost/performance
 - **Cold Tier**: Infrequently accessed files, lowest cost
 
 ### Automatic Tier Management
@@ -579,7 +606,7 @@ The Storage Service supports multiple storage tiers for cost optimization:
 Files are automatically moved between tiers based on access patterns:
 
 - Files accessed daily → Hot tier
-- Files accessed weekly → Standard tier  
+- Files accessed weekly → Standard tier
 - Files not accessed for 30+ days → Cold tier
 
 ### Manual Tier Migration (Admin Only)
@@ -589,6 +616,7 @@ POST /api/v1/admin/files/{fileId}/migrate
 ```
 
 **Request Body:**
+
 ```typescript
 {
   targetTier: 'hot' | 'standard' | 'cold';
@@ -605,13 +633,13 @@ Connect to WebSocket for real-time processing updates:
 ```javascript
 const socket = io('wss://api.imaginecreator.com/storage', {
   auth: { token: 'your-jwt-token' },
-  transports: ['websocket']
+  transports: ['websocket'],
 });
 
 // Subscribe to file processing updates
 socket.emit('subscribe_processing', { fileId: 'file-123' });
 
-socket.on('processing_update', (data) => {
+socket.on('processing_update', data => {
   console.log('Processing update:', data);
   // {
   //   fileId: 'file-123',
@@ -630,7 +658,7 @@ socket.on('processing_update', (data) => {
 
 ```javascript
 // Listen for upload progress
-socket.on('upload_progress', (data) => {
+socket.on('upload_progress', data => {
   console.log(`Upload progress: ${data.progress * 100}%`);
   // {
   //   fileId: 'file-123',
@@ -643,7 +671,7 @@ socket.on('upload_progress', (data) => {
 });
 
 // Listen for upload completion
-socket.on('upload_complete', (data) => {
+socket.on('upload_complete', data => {
   console.log('Upload completed:', data.fileId);
 });
 ```
@@ -654,10 +682,10 @@ socket.on('upload_complete', (data) => {
 // Subscribe to storage analytics (updates every 5 seconds)
 socket.emit('subscribe_analytics', {
   metrics: ['uploads', 'downloads', 'storage_used'],
-  interval: 5000
+  interval: 5000,
 });
 
-socket.on('analytics_update', (data) => {
+socket.on('analytics_update', data => {
   console.log('Analytics:', data.metrics);
 });
 ```
@@ -717,7 +745,11 @@ query GetFile($fileId: ID!) {
 #### Search Files with Facets
 
 ```graphql
-query SearchFiles($query: String!, $filter: SearchFilter, $pagination: PaginationInput) {
+query SearchFiles(
+  $query: String!
+  $filter: SearchFilter
+  $pagination: PaginationInput
+) {
   searchFiles(query: $query, filter: $filter, pagination: $pagination) {
     files {
       file {
@@ -737,9 +769,18 @@ query SearchFiles($query: String!, $filter: SearchFilter, $pagination: Paginatio
       }
     }
     facets {
-      mimeTypes { value count }
-      tags { value count }
-      sizes { value count }
+      mimeTypes {
+        value
+        count
+      }
+      tags {
+        value
+        count
+      }
+      sizes {
+        value
+        count
+      }
     }
     pagination {
       hasNext
@@ -830,28 +871,28 @@ subscription ProcessingUpdates($fileId: ID!) {
 
 ### Common Error Codes
 
-| Code | Description | Solution |
-|------|-------------|----------|
-| `FILE_NOT_FOUND` | File doesn't exist | Check file ID |
-| `FILE_TOO_LARGE` | File exceeds size limit | Use multipart upload |
-| `UNSUPPORTED_FILE_TYPE` | File type not supported | Check supported formats |
-| `MALWARE_DETECTED` | File contains malware | File rejected for security |
-| `INSUFFICIENT_STORAGE` | Storage quota exceeded | Upgrade storage plan |
-| `PROCESSING_FAILED` | File processing error | Retry or contact support |
-| `INVALID_TOKEN` | Authentication failed | Refresh JWT token |
-| `RATE_LIMIT_EXCEEDED` | Too many requests | Implement backoff |
+| Code                    | Description             | Solution                   |
+| ----------------------- | ----------------------- | -------------------------- |
+| `FILE_NOT_FOUND`        | File doesn't exist      | Check file ID              |
+| `FILE_TOO_LARGE`        | File exceeds size limit | Use multipart upload       |
+| `UNSUPPORTED_FILE_TYPE` | File type not supported | Check supported formats    |
+| `MALWARE_DETECTED`      | File contains malware   | File rejected for security |
+| `INSUFFICIENT_STORAGE`  | Storage quota exceeded  | Upgrade storage plan       |
+| `PROCESSING_FAILED`     | File processing error   | Retry or contact support   |
+| `INVALID_TOKEN`         | Authentication failed   | Refresh JWT token          |
+| `RATE_LIMIT_EXCEEDED`   | Too many requests       | Implement backoff          |
 
 ## Rate Limiting
 
 ### Rate Limits by Operation
 
-| Operation | Free Tier | Premium | Enterprise |
-|-----------|-----------|---------|------------|
-| File Upload | 60/minute | 300/minute | 1000/minute |
-| File Download | 1000/minute | 5000/minute | Unlimited |
-| Metadata Operations | 300/minute | 1500/minute | 5000/minute |
-| Search Operations | 120/minute | 600/minute | 2000/minute |
-| Admin Operations | 30/minute | 150/minute | 500/minute |
+| Operation           | Free Tier   | Premium     | Enterprise  |
+| ------------------- | ----------- | ----------- | ----------- |
+| File Upload         | 60/minute   | 300/minute  | 1000/minute |
+| File Download       | 1000/minute | 5000/minute | Unlimited   |
+| Metadata Operations | 300/minute  | 1500/minute | 5000/minute |
+| Search Operations   | 120/minute  | 600/minute  | 2000/minute |
+| Admin Operations    | 30/minute   | 150/minute  | 500/minute  |
 
 ### Rate Limit Headers
 
@@ -979,32 +1020,42 @@ GET /api/v1/health
 ```
 
 **Response:**
+
 ```typescript
 {
   status: 'healthy' | 'degraded' | 'unhealthy';
   version: string;
-  uptime: number;             // Seconds
+  uptime: number; // Seconds
   storage: {
-    totalCapacity: number;    // Bytes
+    totalCapacity: number; // Bytes
     usedCapacity: number;
     availableCapacity: number;
     tierUsage: {
-      hot: { used: number; capacity: number };
-      standard: { used: number; capacity: number };
-      cold: { used: number; capacity: number };
-    };
-  };
+      hot: {
+        used: number;
+        capacity: number;
+      }
+      standard: {
+        used: number;
+        capacity: number;
+      }
+      cold: {
+        used: number;
+        capacity: number;
+      }
+    }
+  }
   performance: {
-    uploadThroughput: number;  // MB/s
+    uploadThroughput: number; // MB/s
     downloadThroughput: number;
     averageResponseTime: number; // ms
-    errorRate: number;         // percentage
-  };
+    errorRate: number; // percentage
+  }
   processing: {
     queueSize: number;
-    processingRate: number;    // files/minute
-    failureRate: number;       // percentage
-  };
+    processingRate: number; // files/minute
+    failureRate: number; // percentage
+  }
 }
 ```
 
@@ -1026,4 +1077,7 @@ GET /api/v1/health
 
 ---
 
-*The Storage Service provides enterprise-grade file storage with intelligent processing, multi-tier storage management, AI-powered search capabilities, and global CDN delivery. Perfect for handling images, documents, and media files at scale.*
+_The Storage Service provides enterprise-grade file storage with intelligent
+processing, multi-tier storage management, AI-powered search capabilities, and
+global CDN delivery. Perfect for handling images, documents, and media files at
+scale._

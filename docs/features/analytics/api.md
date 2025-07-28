@@ -4,8 +4,8 @@
 
 The Analytics API provides comprehensive tracking and analytics capabilities for
 the ImagineCreator platform. It allows users to record, query, aggregate, and
-export various types of analytics including usage, performance, user activity, and
-system analytics.
+export various types of analytics including usage, performance, user activity,
+and system analytics.
 
 ## Base URL
 

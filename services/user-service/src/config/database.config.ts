@@ -9,7 +9,7 @@ import {
   GenerationTask,
   GeneratedImage,
   UserSession,
-  
+
   // Enhanced User Service entities
   UserMembership,
   UserSubscription,
@@ -21,7 +21,7 @@ import {
   UserPreferences,
   AuditLog,
   SecurityAuditEvent,
-  
+
   // Image Generation Service entities
   GenerationQueue,
   ProgressTracking,
@@ -30,13 +30,13 @@ import {
   AIModelProvider,
   AIModelConfiguration,
   ImageEnhancement,
-  
+
   // Template Management Service entities
   Template,
   TemplateVersion,
   TemplateUsage,
   TemplateTag,
-  
+
   // AI Agent Service entities
   AIAgent,
   AgentCapability,
@@ -44,18 +44,18 @@ import {
   AgentSession,
   AgentInteraction,
   AgentLearning,
-  
+
   // Analytics Service entities
   AnalyticsEvent,
   AnalyticsDashboard,
   AnalyticsWidget,
   BusinessMetrics,
-  
+
   // Storage Service entities
   StorageBucket,
   StorageObject,
   StorageOperation,
-  
+
   // Shared cross-service entities
   Notification,
   SystemMetrics,
@@ -79,7 +79,7 @@ export default registerAs(
       GenerationTask,
       GeneratedImage,
       UserSession,
-      
+
       // Enhanced User Service entities
       UserMembership,
       UserSubscription,
@@ -91,7 +91,7 @@ export default registerAs(
       UserPreferences,
       AuditLog,
       SecurityAuditEvent,
-      
+
       // Image Generation Service entities
       GenerationQueue,
       ProgressTracking,
@@ -100,13 +100,13 @@ export default registerAs(
       AIModelProvider,
       AIModelConfiguration,
       ImageEnhancement,
-      
+
       // Template Management Service entities
       Template,
       TemplateVersion,
       TemplateUsage,
       TemplateTag,
-      
+
       // AI Agent Service entities
       AIAgent,
       AgentCapability,
@@ -114,18 +114,18 @@ export default registerAs(
       AgentSession,
       AgentInteraction,
       AgentLearning,
-      
+
       // Analytics Service entities
       AnalyticsEvent,
       AnalyticsDashboard,
       AnalyticsWidget,
       BusinessMetrics,
-      
+
       // Storage Service entities
       StorageBucket,
       StorageObject,
       StorageOperation,
-      
+
       // Shared cross-service entities
       Notification,
       SystemMetrics,

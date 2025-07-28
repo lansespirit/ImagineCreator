@@ -8,7 +8,7 @@ import {
   GenerationTask,
   GeneratedImage,
   UserSession,
-  
+
   // AI Agent entities
   AIAgent,
   AgentCapability,
@@ -34,7 +34,7 @@ export const AppDataSource = new DataSource({
     GenerationTask,
     GeneratedImage,
     UserSession,
-    
+
     // AI Agent entities
     AIAgent,
     AgentCapability,

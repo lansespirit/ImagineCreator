@@ -1,8 +1,8 @@
 /**
  * @fileoverview Analytics system interfaces and types
- * 
+ *
  * Data transfer objects and interfaces for analytics and metrics system
- * 
+ *
  * @version 1.0.0
  * @domain Analytics
  */

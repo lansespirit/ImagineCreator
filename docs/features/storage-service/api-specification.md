@@ -2,28 +2,35 @@
 
 ## Overview
 
-This document provides comprehensive API specifications for the Storage Service, including RESTful endpoints, GraphQL schemas, WebSocket APIs, and client SDK examples. The Storage Service provides scalable file storage, intelligent content processing, and global content delivery capabilities.
+This document provides comprehensive API specifications for the Storage Service,
+including RESTful endpoints, GraphQL schemas, WebSocket APIs, and client SDK
+examples. The Storage Service provides scalable file storage, intelligent
+content processing, and global content delivery capabilities.
 
 ## Base Configuration
 
 - **Service Port**: 8094
 - **Base URL**: `https://api.imaginecreator.com/storage/v1`
 - **Protocol**: HTTPS only
-- **Content Types**: `application/json`, `multipart/form-data`, `application/octet-stream`
+- **Content Types**: `application/json`, `multipart/form-data`,
+  `application/octet-stream`
 
 ## Authentication
 
 ### JWT Token Authentication
+
 ```http
 Authorization: Bearer <jwt_token>
 ```
 
 ### API Key Authentication
+
 ```http
 X-API-Key: <api_key>
 ```
 
 ### Service-to-Service Authentication
+
 ```http
 X-Service-Token: <service_token>
 X-Service-ID: <service_id>
@@ -42,48 +49,52 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface FileUploadRequest {
-  file: File;                    // The file to upload
-  fileName?: string;             // Optional custom filename
-  description?: string;          // File description
-  tags?: string[];              // File tags for organization
-  isPublic?: boolean;           // Public visibility flag
-  allowDuplicates?: boolean;    // Allow duplicate uploads
+  file: File; // The file to upload
+  fileName?: string; // Optional custom filename
+  description?: string; // File description
+  tags?: string[]; // File tags for organization
+  isPublic?: boolean; // Public visibility flag
+  allowDuplicates?: boolean; // Allow duplicate uploads
   processingOptions?: {
     generateThumbnails?: boolean;
     optimizeImages?: boolean;
     enhanceQuality?: boolean;
-    formats?: string[];         // Target formats
+    formats?: string[]; // Target formats
   };
 }
 ```
 
 **Response:**
+
 ```typescript
 interface FileUploadResponse {
-  fileId: string;               // Unique file identifier
-  fileName: string;             // Sanitized filename
-  originalName: string;         // Original filename
-  url: string;                  // Direct access URL
-  cdnUrl: string;              // CDN-optimized URL
-  thumbnailUrls: {             // Generated thumbnails
-    [size: string]: string;    // Format: "150_webp", "300_jpeg", etc.
+  fileId: string; // Unique file identifier
+  fileName: string; // Sanitized filename
+  originalName: string; // Original filename
+  url: string; // Direct access URL
+  cdnUrl: string; // CDN-optimized URL
+  thumbnailUrls: {
+    // Generated thumbnails
+    [size: string]: string; // Format: "150_webp", "300_jpeg", etc.
   };
   metadata: {
-    size: number;              // File size in bytes
-    mimeType: string;          // MIME type
-    hash: string;              // SHA-256 hash
-    width?: number;            // Image width
-    height?: number;           // Image height
+    size: number; // File size in bytes
+    mimeType: string; // MIME type
+    hash: string; // SHA-256 hash
+    width?: number; // Image width
+    height?: number; // Image height
   };
   processingStatus: 'uploaded' | 'processing' | 'completed' | 'failed';
-  uploadTime: string;          // ISO timestamp
-  processingTime: number;      // Processing time in ms
+  uploadTime: string; // ISO timestamp
+  processingTime: number; // Processing time in ms
 }
 ```
 
 **Example:**
+
 ```bash
 curl -X POST https://api.imaginecreator.com/storage/v1/api/v1/storage/files/upload \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
@@ -105,12 +116,13 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface InitiateMultipartRequest {
-  fileName: string;             // File name
-  totalSize: number;            // Total file size
-  mimeType: string;             // MIME type
-  partSize?: number;            // Part size (default: 5MB)
+  fileName: string; // File name
+  totalSize: number; // Total file size
+  mimeType: string; // MIME type
+  partSize?: number; // Part size (default: 5MB)
   metadata?: {
     description?: string;
     tags?: string[];
@@ -120,20 +132,22 @@ interface InitiateMultipartRequest {
 ```
 
 **Response:**
+
 ```typescript
 interface MultipartUploadResponse {
-  uploadId: string;             // Multipart upload ID
-  fileId: string;              // Final file ID
-  partSize: number;            // Part size in bytes
-  totalParts: number;          // Total number of parts
-  presignedUrls: {             // Pre-signed URLs for each part
+  uploadId: string; // Multipart upload ID
+  fileId: string; // Final file ID
+  partSize: number; // Part size in bytes
+  totalParts: number; // Total number of parts
+  presignedUrls: {
+    // Pre-signed URLs for each part
     [partNumber: number]: {
       url: string;
       headers: Record<string, string>;
       expiresAt: string;
     };
   };
-  expiresAt: string;           // Upload session expiration
+  expiresAt: string; // Upload session expiration
 }
 ```
 
@@ -146,12 +160,13 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface CompleteMultipartRequest {
-  uploadId: string;            // Multipart upload ID
+  uploadId: string; // Multipart upload ID
   parts: {
-    partNumber: number;        // Part number (1-based)
-    etag: string;             // ETag from upload response
+    partNumber: number; // Part number (1-based)
+    etag: string; // ETag from upload response
   }[];
 }
 ```
@@ -164,16 +179,18 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 ```typescript
 interface GetFileQuery {
-  format?: 'metadata' | 'redirect' | 'download';  // Response format
-  size?: string;                                    // Thumbnail size (e.g., "300_webp")
-  quality?: number;                                 // Image quality (1-100)
-  download?: boolean;                               // Force download
+  format?: 'metadata' | 'redirect' | 'download'; // Response format
+  size?: string; // Thumbnail size (e.g., "300_webp")
+  quality?: number; // Image quality (1-100)
+  download?: boolean; // Force download
 }
 ```
 
 **Response (metadata format):**
+
 ```typescript
 interface FileMetadataResponse {
   fileId: string;
@@ -189,7 +206,7 @@ interface FileMetadataResponse {
     original: string;
     cdn: string;
     thumbnails: Record<string, string>;
-    optimized: Record<string, string>;  // Different formats
+    optimized: Record<string, string>; // Different formats
   };
   processingStatus: string;
   imageMetadata?: {
@@ -201,8 +218,8 @@ interface FileMetadataResponse {
     orientation?: number;
   };
   qualityAssessment?: {
-    score: number;            // 0-10 quality score
-    issues: string[];         // Detected quality issues
+    score: number; // 0-10 quality score
+    issues: string[]; // Detected quality issues
   };
   createdAt: string;
   updatedAt: string;
@@ -220,6 +237,7 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface UpdateFileMetadataRequest {
   fileName?: string;
@@ -237,20 +255,22 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 ```typescript
 interface DeleteFileQuery {
-  permanent?: boolean;         // Permanent deletion (default: false)
+  permanent?: boolean; // Permanent deletion (default: false)
 }
 ```
 
 **Response:**
+
 ```typescript
 interface DeleteFileResponse {
   fileId: string;
   deleted: boolean;
   permanent: boolean;
   recoverable: boolean;
-  recoveryDeadline?: string;   // Recovery deadline for soft deletes
+  recoveryDeadline?: string; // Recovery deadline for soft deletes
 }
 ```
 
@@ -265,6 +285,7 @@ Authorization: Bearer <token>
 ```
 
 **Response:**
+
 ```typescript
 interface BatchUploadResponse {
   batchId: string;
@@ -287,6 +308,7 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface BatchDeleteRequest {
   fileIds: string[];
@@ -311,36 +333,41 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 ```typescript
 interface SearchFilesQuery {
-  query?: string;              // Text search query
-  tags?: string[];            // Filter by tags
-  mimeTypes?: string[];       // Filter by MIME types
+  query?: string; // Text search query
+  tags?: string[]; // Filter by tags
+  mimeTypes?: string[]; // Filter by MIME types
   dateRange?: {
-    start: string;            // ISO date
-    end: string;              // ISO date
+    start: string; // ISO date
+    end: string; // ISO date
   };
   sizeRange?: {
-    min: number;              // Minimum size in bytes
-    max: number;              // Maximum size in bytes
+    min: number; // Minimum size in bytes
+    max: number; // Maximum size in bytes
   };
   sortBy?: 'name' | 'date' | 'size' | 'relevance';
   sortOrder?: 'asc' | 'desc';
-  limit?: number;             // Results per page (max 100)
-  offset?: number;            // Pagination offset
-  includeMetadata?: boolean;  // Include full metadata
+  limit?: number; // Results per page (max 100)
+  offset?: number; // Pagination offset
+  includeMetadata?: boolean; // Include full metadata
 }
 ```
 
 **Response:**
+
 ```typescript
 interface SearchFilesResponse {
-  files: (FileMetadataResponse | {
-    fileId: string;
-    fileName: string;
-    thumbnailUrl: string;
-    score: number;            // Relevance score
-  })[];
+  files: (
+    | FileMetadataResponse
+    | {
+        fileId: string;
+        fileName: string;
+        thumbnailUrl: string;
+        score: number; // Relevance score
+      }
+  )[];
   pagination: {
     total: number;
     limit: number;
@@ -348,12 +375,13 @@ interface SearchFilesResponse {
     hasNext: boolean;
     hasPrev: boolean;
   };
-  facets: {                   // Aggregation data
+  facets: {
+    // Aggregation data
     mimeTypes: { value: string; count: number }[];
     tags: { value: string; count: number }[];
     sizes: { range: string; count: number }[];
   };
-  searchTime: number;         // Search time in ms
+  searchTime: number; // Search time in ms
 }
 ```
 
@@ -365,15 +393,17 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 ```typescript
 interface SimilarImagesQuery {
-  limit?: number;             // Number of results (max 50)
-  threshold?: number;         // Similarity threshold (0.0-1.0)
-  includePublic?: boolean;    // Include public images
+  limit?: number; // Number of results (max 50)
+  threshold?: number; // Similarity threshold (0.0-1.0)
+  includePublic?: boolean; // Include public images
 }
 ```
 
 **Response:**
+
 ```typescript
 interface SimilarImagesResponse {
   targetFileId: string;
@@ -381,7 +411,7 @@ interface SimilarImagesResponse {
     fileId: string;
     fileName: string;
     thumbnailUrl: string;
-    similarity: number;       // Similarity score (0.0-1.0)
+    similarity: number; // Similarity score (0.0-1.0)
     tags: string[];
   }[];
   searchTime: number;
@@ -396,9 +426,10 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 ```typescript
 interface SearchSuggestionsQuery {
-  query: string;              // Partial query
+  query: string; // Partial query
   type?: 'tags' | 'filenames' | 'all';
   limit?: number;
 }
@@ -415,12 +446,13 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface CreateAlbumRequest {
   name: string;
   description?: string;
   isPublic?: boolean;
-  parentAlbumId?: string;     // For nested albums
+  parentAlbumId?: string; // For nested albums
 }
 ```
 
@@ -433,6 +465,7 @@ Authorization: Bearer <token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface AddFilesToAlbumRequest {
   fileIds: string[];
@@ -456,6 +489,7 @@ Authorization: Bearer <token>
 ```
 
 **Query Parameters:**
+
 ```typescript
 interface StorageAnalyticsQuery {
   timeRange?: {
@@ -463,18 +497,25 @@ interface StorageAnalyticsQuery {
     end: string;
   };
   groupBy?: 'day' | 'week' | 'month';
-  metrics?: ('uploads' | 'downloads' | 'storage_used' | 'bandwidth' | 'costs')[];
+  metrics?: (
+    | 'uploads'
+    | 'downloads'
+    | 'storage_used'
+    | 'bandwidth'
+    | 'costs'
+  )[];
 }
 ```
 
 **Response:**
+
 ```typescript
 interface StorageAnalyticsResponse {
   summary: {
     totalFiles: number;
-    totalStorage: number;      // Bytes
-    totalBandwidth: number;    // Bytes
-    totalCost: number;         // USD
+    totalStorage: number; // Bytes
+    totalBandwidth: number; // Bytes
+    totalCost: number; // USD
   };
   timeSeries: {
     timestamp: string;
@@ -508,14 +549,15 @@ Authorization: Bearer <admin_token>
 ```
 
 **Response:**
+
 ```typescript
 interface SystemStatusResponse {
   status: 'healthy' | 'degraded' | 'unhealthy';
   version: string;
-  uptime: number;             // Seconds
+  uptime: number; // Seconds
   storage: {
-    totalCapacity: number;    // Bytes
-    usedCapacity: number;     // Bytes
+    totalCapacity: number; // Bytes
+    usedCapacity: number; // Bytes
     availableCapacity: number;
     tierUsage: {
       hot: { used: number; capacity: number };
@@ -524,15 +566,15 @@ interface SystemStatusResponse {
     };
   };
   performance: {
-    uploadThroughput: number;  // MB/s
+    uploadThroughput: number; // MB/s
     downloadThroughput: number;
     averageResponseTime: number; // ms
-    errorRate: number;         // percentage
+    errorRate: number; // percentage
   };
   processing: {
     queueSize: number;
-    processingRate: number;    // files/minute
-    failureRate: number;       // percentage
+    processingRate: number; // files/minute
+    failureRate: number; // percentage
   };
 }
 ```
@@ -546,6 +588,7 @@ Authorization: Bearer <admin_token>
 ```
 
 **Request Body:**
+
 ```typescript
 interface MigrateFileRequest {
   targetTier: 'hot' | 'standard' | 'cold';
@@ -566,7 +609,7 @@ type Query {
     sort: FileSort
     pagination: PaginationInput
   ): FileConnection!
-  
+
   # Search queries
   searchFiles(
     query: String
@@ -574,17 +617,17 @@ type Query {
     sort: SearchSort
     pagination: PaginationInput
   ): SearchResult!
-  
+
   similarImages(
     fileId: ID!
     limit: Int = 20
     threshold: Float = 0.7
   ): [SimilarImage!]!
-  
+
   # Album queries
   album(id: ID!): Album
   albums(filter: AlbumFilter): [Album!]!
-  
+
   # Analytics queries
   storageAnalytics(
     timeRange: TimeRangeInput
@@ -597,16 +640,16 @@ type Mutation {
   uploadFile(input: FileUploadInput!): FileUploadPayload!
   updateFileMetadata(id: ID!, input: UpdateFileMetadataInput!): File!
   deleteFile(id: ID!, permanent: Boolean = false): DeleteFilePayload!
-  
+
   # Batch operations
   batchUpload(files: [FileUploadInput!]!): BatchUploadPayload!
   batchDelete(fileIds: [ID!]!, permanent: Boolean = false): BatchDeletePayload!
-  
+
   # Album mutations
   createAlbum(input: CreateAlbumInput!): Album!
   addFilesToAlbum(albumId: ID!, fileIds: [ID!]!): Album!
   removeFilesFromAlbum(albumId: ID!, fileIds: [ID!]!): Album!
-  
+
   # Processing mutations
   reprocessFile(id: ID!, options: ProcessingOptionsInput): File!
 }
@@ -629,17 +672,17 @@ type File {
   size: Int!
   hash: String!
   isPublic: Boolean!
-  
+
   urls: FileUrls!
   processingStatus: ProcessingStatus!
-  
+
   imageMetadata: ImageMetadata
   qualityAssessment: QualityAssessment
-  
+
   createdAt: DateTime!
   updatedAt: DateTime!
   createdBy: User!
-  
+
   # Analytics
   accessCount: Int!
   lastAccessedAt: DateTime
@@ -655,17 +698,17 @@ type FileUrls {
 }
 
 type ThumbnailUrl {
-  size: String!              # e.g., "150_webp"
+  size: String! # e.g., "150_webp"
   url: String!
   width: Int!
   height: Int!
 }
 
 type OptimizedUrl {
-  format: String!            # e.g., "webp", "avif"
+  format: String! # e.g., "webp", "avif"
   url: String!
-  size: Int!                # File size in bytes
-  quality: Int!             # Quality setting used
+  size: Int! # File size in bytes
+  quality: Int! # Quality setting used
 }
 
 type ImageMetadata {
@@ -676,11 +719,11 @@ type ImageMetadata {
   channels: Int!
   hasAlpha: Boolean!
   orientation: Int
-  exif: JSON               # EXIF data as JSON
+  exif: JSON # EXIF data as JSON
 }
 
 type QualityAssessment {
-  score: Float!            # 0.0-10.0
+  score: Float! # 0.0-10.0
   issues: [String!]!
   recommendations: [String!]!
   enhancementAvailable: Boolean!
@@ -813,11 +856,11 @@ type StorageAnalytics {
 
 type StorageSummary {
   totalFiles: Int!
-  totalStorage: Int!      # bytes
-  totalBandwidth: Int!    # bytes
-  totalCost: Float!       # USD
+  totalStorage: Int! # bytes
+  totalBandwidth: Int! # bytes
+  totalCost: Float! # USD
   averageFileSize: Float!
-  growthRate: Float!      # percentage
+  growthRate: Float! # percentage
 }
 
 type StorageTimeSeriesPoint {
@@ -860,13 +903,13 @@ type SearchResult {
   files: [SearchResultFile!]!
   facets: SearchFacets!
   pagination: PaginationInfo!
-  searchTime: Int!        # milliseconds
+  searchTime: Int! # milliseconds
   totalResults: Int!
 }
 
 type SearchResultFile {
   file: File!
-  score: Float!           # relevance score
+  score: Float! # relevance score
   highlights: [SearchHighlight!]!
 }
 
@@ -889,7 +932,7 @@ type FacetBucket {
 
 type SimilarImage {
   file: File!
-  similarity: Float!      # 0.0-1.0
+  similarity: Float! # 0.0-1.0
   matchReason: String!
 }
 
@@ -897,7 +940,7 @@ type SimilarImage {
 type ProcessingStatusUpdate {
   fileId: ID!
   status: ProcessingStatus!
-  progress: Float         # 0.0-1.0
+  progress: Float # 0.0-1.0
   message: String
   completedAt: DateTime
 }
@@ -908,7 +951,7 @@ type BatchProgressUpdate {
   processedFiles: Int!
   successfulFiles: Int!
   failedFiles: Int!
-  progress: Float!        # 0.0-1.0
+  progress: Float! # 0.0-1.0
   estimatedCompletion: DateTime
 }
 
@@ -964,6 +1007,7 @@ type User {
 ### Example GraphQL Queries
 
 #### Get File with All Metadata
+
 ```graphql
 query GetFile($fileId: ID!) {
   file(id: $fileId) {
@@ -1012,8 +1056,13 @@ query GetFile($fileId: ID!) {
 ```
 
 #### Search Files with Facets
+
 ```graphql
-query SearchFiles($query: String!, $filter: SearchFilter, $pagination: PaginationInput) {
+query SearchFiles(
+  $query: String!
+  $filter: SearchFilter
+  $pagination: PaginationInput
+) {
   searchFiles(query: $query, filter: $filter, pagination: $pagination) {
     files {
       file {
@@ -1056,6 +1105,7 @@ query SearchFiles($query: String!, $filter: SearchFilter, $pagination: Paginatio
 ```
 
 #### Upload File Mutation
+
 ```graphql
 mutation UploadFile($input: FileUploadInput!) {
   uploadFile(input: $input) {
@@ -1078,6 +1128,7 @@ mutation UploadFile($input: FileUploadInput!) {
 ```
 
 #### Subscribe to Processing Updates
+
 ```graphql
 subscription ProcessingUpdates($fileId: ID!) {
   fileProcessingStatus(fileId: $fileId) {
@@ -1097,87 +1148,102 @@ subscription ProcessingUpdates($fileId: ID!) {
 ```javascript
 const socket = io('wss://api.imaginecreator.com/storage', {
   auth: {
-    token: 'your-jwt-token'
+    token: 'your-jwt-token',
   },
-  transports: ['websocket']
+  transports: ['websocket'],
 });
 ```
 
 ### Event Types
 
 #### File Upload Progress
+
 ```typescript
 // Listen for upload progress
-socket.on('upload_progress', (data: {
-  fileId: string;
-  bytesUploaded: number;
-  totalBytes: number;
-  progress: number;        // 0.0-1.0
-  speed: number;          // bytes/second
-  estimatedCompletion: string;
-}) => {
-  // Update UI with progress
-});
+socket.on(
+  'upload_progress',
+  (data: {
+    fileId: string;
+    bytesUploaded: number;
+    totalBytes: number;
+    progress: number; // 0.0-1.0
+    speed: number; // bytes/second
+    estimatedCompletion: string;
+  }) => {
+    // Update UI with progress
+  }
+);
 
 // Listen for upload completion
-socket.on('upload_complete', (data: {
-  fileId: string;
-  finalUrl: string;
-  processingStatus: string;
-}) => {
-  // Handle upload completion
-});
+socket.on(
+  'upload_complete',
+  (data: { fileId: string; finalUrl: string; processingStatus: string }) => {
+    // Handle upload completion
+  }
+);
 ```
 
 #### Processing Status Updates
+
 ```typescript
 // Subscribe to processing updates
 socket.emit('subscribe_processing', { fileId: 'file-123' });
 
-socket.on('processing_update', (data: {
-  fileId: string;
-  status: 'processing' | 'completed' | 'failed';
-  progress: number;
-  stage: string;          // e.g., "thumbnail_generation", "optimization"
-  result?: {
-    thumbnailUrls: Record<string, string>;
-    optimizedUrls: Record<string, string>;
-  };
-}) => {
-  // Update processing status
-});
+socket.on(
+  'processing_update',
+  (data: {
+    fileId: string;
+    status: 'processing' | 'completed' | 'failed';
+    progress: number;
+    stage: string; // e.g., "thumbnail_generation", "optimization"
+    result?: {
+      thumbnailUrls: Record<string, string>;
+      optimizedUrls: Record<string, string>;
+    };
+  }) => {
+    // Update processing status
+  }
+);
 ```
 
 #### Real-time Analytics
+
 ```typescript
 // Subscribe to storage analytics
 socket.emit('subscribe_analytics', {
   metrics: ['uploads', 'downloads', 'storage_used'],
-  interval: 5000  // 5 seconds
+  interval: 5000, // 5 seconds
 });
 
-socket.on('analytics_update', (data: {
-  timestamp: string;
-  metrics: {
-    uploads: number;
-    downloads: number;
-    storage_used: number;
-  };
-}) => {
-  // Update analytics dashboard
-});
+socket.on(
+  'analytics_update',
+  (data: {
+    timestamp: string;
+    metrics: {
+      uploads: number;
+      downloads: number;
+      storage_used: number;
+    };
+  }) => {
+    // Update analytics dashboard
+  }
+);
 ```
 
 #### System Alerts
+
 ```typescript
-socket.on('system_alert', (alert: {
-  type: 'quota_warning' | 'processing_error' | 'system_maintenance';
-  severity: 'info' | 'warning' | 'error';
-  message: string;
-  data?: any;
-}) => {
-  // Handle system alerts
-});
+socket.on(
+  'system_alert',
+  (alert: {
+    type: 'quota_warning' | 'processing_error' | 'system_maintenance';
+    severity: 'info' | 'warning' | 'error';
+    message: string;
+    data?: any;
+  }) => {
+    // Handle system alerts
+  }
+);
 ```
 
 ## Error Handling
@@ -1203,13 +1269,13 @@ socket.on('system_alert', (alert: {
 ```typescript
 interface ErrorResponse {
   error: {
-    code: string;                    // Machine-readable error code
-    message: string;                 // Human-readable error message
-    details?: Record<string, any>;   // Additional error details
-    requestId: string;               // Request tracking ID
-    timestamp: string;               // Error timestamp
+    code: string; // Machine-readable error code
+    message: string; // Human-readable error message
+    details?: Record<string, any>; // Additional error details
+    requestId: string; // Request tracking ID
+    timestamp: string; // Error timestamp
   };
-  suggestions?: string[];            // Suggested actions
+  suggestions?: string[]; // Suggested actions
 }
 ```
 
@@ -1223,35 +1289,35 @@ enum StorageErrorCodes {
   UNSUPPORTED_FILE_TYPE = 'UNSUPPORTED_FILE_TYPE',
   MALWARE_DETECTED = 'MALWARE_DETECTED',
   INVALID_FILE_CONTENT = 'INVALID_FILE_CONTENT',
-  
+
   // Processing errors
   PROCESSING_FAILED = 'PROCESSING_FAILED',
   THUMBNAIL_GENERATION_FAILED = 'THUMBNAIL_GENERATION_FAILED',
   IMAGE_OPTIMIZATION_FAILED = 'IMAGE_OPTIMIZATION_FAILED',
-  
+
   // Storage errors
   INSUFFICIENT_STORAGE = 'INSUFFICIENT_STORAGE',
   STORAGE_TIER_UNAVAILABLE = 'STORAGE_TIER_UNAVAILABLE',
   REPLICATION_FAILED = 'REPLICATION_FAILED',
-  
+
   // Authentication errors
   INVALID_TOKEN = 'INVALID_TOKEN',
   TOKEN_EXPIRED = 'TOKEN_EXPIRED',
   INSUFFICIENT_PERMISSIONS = 'INSUFFICIENT_PERMISSIONS',
-  
+
   // Rate limiting
   RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
   QUOTA_EXCEEDED = 'QUOTA_EXCEEDED',
-  
+
   // Validation errors
   INVALID_PARAMETERS = 'INVALID_PARAMETERS',
   MISSING_REQUIRED_FIELDS = 'MISSING_REQUIRED_FIELDS',
   INVALID_FILE_NAME = 'INVALID_FILE_NAME',
-  
+
   // System errors
   SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE',
   DATABASE_ERROR = 'DATABASE_ERROR',
-  EXTERNAL_SERVICE_ERROR = 'EXTERNAL_SERVICE_ERROR'
+  EXTERNAL_SERVICE_ERROR = 'EXTERNAL_SERVICE_ERROR',
 }
 ```
 
@@ -1260,17 +1326,19 @@ enum StorageErrorCodes {
 ### TypeScript/JavaScript SDK
 
 #### Installation
+
 ```bash
 npm install @imaginecreator/storage-sdk
 ```
 
 #### Usage Example
+
 ```typescript
 import { StorageClient } from '@imaginecreator/storage-sdk';
 
 const client = new StorageClient({
   apiKey: 'your-api-key',
-  baseUrl: 'https://api.imaginecreator.com/storage/v1'
+  baseUrl: 'https://api.imaginecreator.com/storage/v1',
 });
 
 // Upload file
@@ -1279,8 +1347,8 @@ const uploadResult = await client.uploadFile({
   fileName: 'image.jpg',
   options: {
     generateThumbnails: true,
-    optimizeImages: true
-  }
+    optimizeImages: true,
+  },
 });
 
 // Get file metadata
@@ -1290,19 +1358,19 @@ const fileInfo = await client.getFile(uploadResult.fileId);
 const searchResults = await client.searchFiles({
   query: 'landscape',
   tags: ['nature'],
-  pagination: { limit: 20 }
+  pagination: { limit: 20 },
 });
 
 // Upload with progress tracking
 await client.uploadFile({
   file: fileBlob,
-  onProgress: (progress) => {
+  onProgress: progress => {
     console.log(`Upload progress: ${progress.percentage}%`);
-  }
+  },
 });
 
 // Subscribe to processing updates
-client.subscribeToProcessing(fileId, (update) => {
+client.subscribeToProcessing(fileId, update => {
   console.log(`Processing: ${update.status} - ${update.progress}%`);
 });
 ```
@@ -1310,11 +1378,13 @@ client.subscribeToProcessing(fileId, (update) => {
 ### Python SDK
 
 #### Installation
+
 ```bash
 pip install imaginecreator-storage
 ```
 
 #### Usage Example
+
 ```python
 from imaginecreator_storage import StorageClient
 
@@ -1354,6 +1424,7 @@ batch_result = client.batch_upload([
 ### cURL Examples
 
 #### Upload File
+
 ```bash
 curl -X POST https://api.imaginecreator.com/storage/v1/api/v1/storage/files/upload \
   -H "Authorization: Bearer $JWT_TOKEN" \
@@ -1364,12 +1435,14 @@ curl -X POST https://api.imaginecreator.com/storage/v1/api/v1/storage/files/uplo
 ```
 
 #### Search Files
+
 ```bash
 curl -X GET "https://api.imaginecreator.com/storage/v1/api/v1/storage/files/search?query=landscape&tags[]=nature&limit=20" \
   -H "Authorization: Bearer $JWT_TOKEN"
 ```
 
 #### Get File Metadata
+
 ```bash
 curl -X GET "https://api.imaginecreator.com/storage/v1/api/v1/storage/files/$FILE_ID?format=metadata" \
   -H "Authorization: Bearer $JWT_TOKEN"
@@ -1379,13 +1452,13 @@ curl -X GET "https://api.imaginecreator.com/storage/v1/api/v1/storage/files/$FIL
 
 ### Default Rate Limits
 
-| Endpoint Category | Requests per Minute | Burst Limit |
-|------------------|-------------------|-------------|
-| File Upload | 60 | 10 |
-| File Download | 1000 | 50 |
-| Metadata Operations | 300 | 30 |
-| Search Operations | 120 | 20 |
-| Admin Operations | 30 | 5 |
+| Endpoint Category   | Requests per Minute | Burst Limit |
+| ------------------- | ------------------- | ----------- |
+| File Upload         | 60                  | 10          |
+| File Download       | 1000                | 50          |
+| Metadata Operations | 300                 | 30          |
+| Search Operations   | 120                 | 20          |
+| Admin Operations    | 30                  | 5           |
 
 ### Rate Limit Headers
 
@@ -1400,21 +1473,26 @@ X-RateLimit-Burst-Remaining: 9
 ## Security Considerations
 
 ### Content Security
+
 - Malware scanning on all uploads
 - Content type validation
 - File size restrictions
 - EXIF data sanitization
 
 ### Access Control
+
 - JWT-based authentication
 - Role-based permissions
 - File-level access control
 - Temporary access tokens
 
 ### Data Protection
+
 - Encryption at rest (AES-256)
 - Encryption in transit (TLS 1.3)
 - Secure file deletion
 - Privacy compliance (GDPR/CCPA)
 
-This comprehensive API specification provides all the necessary information for integrating with the Storage Service, including RESTful endpoints, GraphQL schema, WebSocket events, and client SDK usage examples.
+This comprehensive API specification provides all the necessary information for
+integrating with the Storage Service, including RESTful endpoints, GraphQL
+schema, WebSocket events, and client SDK usage examples.

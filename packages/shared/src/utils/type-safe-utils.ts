@@ -251,9 +251,16 @@ export const GenerationUtils = {
   getProgressPercentage: (status: GenerationStatus): number => {
     const progress: Record<GenerationStatus, number> = {
       [GenerationStatus.PENDING]: 0,
+      [GenerationStatus.QUEUED]: 5,
+      [GenerationStatus.INITIALIZING]: 10,
       [GenerationStatus.PROCESSING]: 50,
+      [GenerationStatus.ENHANCING]: 70,
+      [GenerationStatus.FINALIZING]: 90,
       [GenerationStatus.COMPLETED]: 100,
       [GenerationStatus.FAILED]: 0,
+      [GenerationStatus.CANCELLED]: 0,
+      [GenerationStatus.TIMEOUT]: 0,
+      [GenerationStatus.RETRY_PENDING]: 5,
     };
     return progress[status] ?? 0;
   },
@@ -427,6 +434,11 @@ export const MessageUtils = {
    */
   getMessageColor: (type: MessageType): string => {
     const colors: Record<MessageType, string> = {
+      [MessageType.TEXT]: 'gray',
+      [MessageType.BINARY]: 'gray',
+      [MessageType.JSON]: 'blue',
+      [MessageType.HTML]: 'orange',
+      [MessageType.MARKDOWN]: 'purple',
       [MessageType.SUCCESS]: 'green',
       [MessageType.INFO]: 'blue',
       [MessageType.WARNING]: 'yellow',
@@ -441,6 +453,11 @@ export const MessageUtils = {
    */
   getMessageIcon: (type: MessageType): string => {
     const icons: Record<MessageType, string> = {
+      [MessageType.TEXT]: '📄',
+      [MessageType.BINARY]: '📦',
+      [MessageType.JSON]: '📋',
+      [MessageType.HTML]: '🌐',
+      [MessageType.MARKDOWN]: '📝',
       [MessageType.SUCCESS]: '✓',
       [MessageType.INFO]: 'ℹ',
       [MessageType.WARNING]: '⚠',

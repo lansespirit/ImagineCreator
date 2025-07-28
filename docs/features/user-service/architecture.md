@@ -2,9 +2,15 @@
 
 ## System Architecture Overview
 
-The User Service is the foundational microservice for the ImagineCreator platform, providing comprehensive user lifecycle management, authentication, authorization, and subscription services. Operating on port 8091, it serves as the critical dependency for all other microservices, ensuring secure user context propagation and centralized identity management across the entire ecosystem.
+The User Service is the foundational microservice for the ImagineCreator
+platform, providing comprehensive user lifecycle management, authentication,
+authorization, and subscription services. Operating on port 8091, it serves as
+the critical dependency for all other microservices, ensuring secure user
+context propagation and centralized identity management across the entire
+ecosystem.
 
-**Service Port**: 8091 (Reserved to avoid conflicts with other projects on shared servers)
+**Service Port**: 8091 (Reserved to avoid conflicts with other projects on
+shared servers)
 
 ## Core Architecture Pattern
 
@@ -134,17 +140,17 @@ The User Service is the foundational microservice for the ImagineCreator platfor
   imports: [
     JwtModule.register({
       secret: configService.get<string>('JWT_SECRET'),
-      signOptions: { 
+      signOptions: {
         expiresIn: configService.get<string>('JWT_EXPIRES_IN'),
-        algorithm: 'RS256'
-      }
+        algorithm: 'RS256',
+      },
     }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    TypeOrmModule.forFeature([User, UserSession])
+    TypeOrmModule.forFeature([User, UserSession]),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, LocalStrategy, JwtAuthGuard],
-  exports: [AuthService, JwtAuthGuard]
+  exports: [AuthService, JwtAuthGuard],
 })
 export class AuthModule {
   // JWT-based authentication with multi-session support
@@ -157,9 +163,9 @@ interface AuthenticationFlow {
   registration: {
     steps: [
       'email_validation',
-      'password_hashing', 
+      'password_hashing',
       'email_verification_sent',
-      'account_activation'
+      'account_activation',
     ];
     security: {
       passwordRequirements: 'bcrypt + strength validation';
@@ -167,14 +173,14 @@ interface AuthenticationFlow {
       rateLimiting: '3 attempts per email per hour';
     };
   };
-  
+
   login: {
     steps: [
       'credentials_validation',
       'account_status_check',
       'session_limit_validation',
       'jwt_token_generation',
-      'session_creation'
+      'session_creation',
     ];
     security: {
       failedAttempts: 'max 5, then 15min lockout';
@@ -191,15 +197,15 @@ interface AuthenticationFlow {
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      User, 
-      UserMembership, 
-      UserPreferences, 
-      UsageMetrics
-    ])
+      User,
+      UserMembership,
+      UserPreferences,
+      UsageMetrics,
+    ]),
   ],
   controllers: [UserController, ProfileController],
   providers: [UserService, ProfileService, PreferencesService],
-  exports: [UserService, ProfileService]
+  exports: [UserService, ProfileService],
 })
 export class UserProfileModule {
   // Comprehensive user data management
@@ -215,14 +221,14 @@ interface UserProfileArchitecture {
     verification: 'email_verified_at, verification_token';
     audit: 'created_at, updated_at, last_login_at';
   };
-  
+
   preferences: {
     ui: 'theme, language, timezone, layout';
     notifications: 'email, push, in_app settings';
     privacy: 'profile_visibility, data_sharing';
     content: 'favorite_categories, default_settings';
   };
-  
+
   relationships: {
     membership: 'one-to-one with subscription data';
     sessions: 'one-to-many with session tracking';
@@ -236,21 +242,17 @@ interface UserProfileArchitecture {
 ```typescript
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      UserMembership, 
-      UserSubscription, 
-      UsageMetrics
-    ]),
-    HttpModule
+    TypeOrmModule.forFeature([UserMembership, UserSubscription, UsageMetrics]),
+    HttpModule,
   ],
   controllers: [SubscriptionController, BillingController],
   providers: [
-    SubscriptionService, 
-    StripeService, 
+    SubscriptionService,
+    StripeService,
     PayPalService,
-    UsageTrackingService
+    UsageTrackingService,
   ],
-  exports: [SubscriptionService, UsageTrackingService]
+  exports: [SubscriptionService, UsageTrackingService],
 })
 export class SubscriptionModule {
   // Multi-tier membership management
@@ -282,7 +284,7 @@ interface SubscriptionArchitecture {
       features: 'custom integrations, priority support';
     };
   };
-  
+
   usageTracking: {
     realTime: 'concurrent_generations, api_calls_today';
     periodic: 'monthly_images, storage_used';
@@ -300,12 +302,12 @@ interface SubscriptionArchitecture {
     CacheModule.register({
       store: redisStore,
       host: configService.get('REDIS_HOST'),
-      port: configService.get('REDIS_PORT')
-    })
+      port: configService.get('REDIS_PORT'),
+    }),
   ],
   controllers: [SessionController],
   providers: [SessionService, SessionCleanupService],
-  exports: [SessionService]
+  exports: [SessionService],
 })
 export class SessionModule {
   // Multi-session support with tier limits
@@ -316,20 +318,20 @@ export class SessionModule {
 
 interface SessionArchitecture {
   sessionLimits: {
-    Free: 1;           // Single session only
-    Starter: 2;        // Up to 2 concurrent sessions
-    Professional: 5;   // Up to 5 concurrent sessions
-    Business: 10;      // Up to 10 concurrent sessions
-    Enterprise: -1;    // Unlimited sessions
+    Free: 1; // Single session only
+    Starter: 2; // Up to 2 concurrent sessions
+    Professional: 5; // Up to 5 concurrent sessions
+    Business: 10; // Up to 10 concurrent sessions
+    Enterprise: -1; // Unlimited sessions
   };
-  
+
   sessionData: {
     core: 'id, user_id, refresh_token, expires_at';
     device: 'device_id, user_agent, ip_address';
     activity: 'last_activity_at, is_active';
     metadata: 'login_method, client_version';
   };
-  
+
   security: {
     tokenRotation: 'refresh tokens rotated on use';
     deviceTracking: 'device fingerprinting enabled';
@@ -343,18 +345,15 @@ interface SessionArchitecture {
 
 ```typescript
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([User, UserMembership]),
-    CacheModule
-  ],
+  imports: [TypeOrmModule.forFeature([User, UserMembership]), CacheModule],
   controllers: [PermissionsController],
   providers: [
-    PermissionsService, 
-    RoleService, 
+    PermissionsService,
+    RoleService,
     AccessControlService,
-    PermissionsCacheService
+    PermissionsCacheService,
   ],
-  exports: [PermissionsService, AccessControlService]
+  exports: [PermissionsService, AccessControlService],
 })
 export class PermissionsModule {
   // Role-based access control (RBAC)
@@ -370,7 +369,7 @@ interface PermissionsArchitecture {
     Moderator: 'content moderation, user support';
     User: 'standard user operations';
   };
-  
+
   permissionTypes: {
     system: 'MANAGE_SYSTEM, VIEW_SYSTEM_LOGS, CONFIG_SYSTEM';
     user: 'CREATE_USER, UPDATE_USER, DELETE_USER, MANAGE_ROLES';
@@ -378,7 +377,7 @@ interface PermissionsArchitecture {
     generation: 'GENERATE_IMAGE, BULK_GENERATE, PRIORITY_QUEUE';
     analytics: 'VIEW_OWN_ANALYTICS, VIEW_ALL_ANALYTICS, EXPORT_DATA';
   };
-  
+
   tierPermissions: {
     resourceAccess: 'based on subscription tier';
     featureFlags: 'premium features per tier';
@@ -396,17 +395,17 @@ interface PermissionsArchitecture {
     HttpModule,
     KafkaModule.register({
       clientId: 'user-service',
-      brokers: [configService.get('KAFKA_BROKERS')]
-    })
+      brokers: [configService.get('KAFKA_BROKERS')],
+    }),
   ],
   controllers: [IntegrationController],
   providers: [
-    KafkaService, 
-    EventPublisher, 
+    KafkaService,
+    EventPublisher,
     ServiceDiscoveryService,
-    HealthCheckService
+    HealthCheckService,
   ],
-  exports: [KafkaService, EventPublisher]
+  exports: [KafkaService, EventPublisher],
 })
 export class IntegrationModule {
   // Service-to-service communication
@@ -419,23 +418,23 @@ interface IntegrationArchitecture {
   eventPublishing: {
     userEvents: [
       'user.created',
-      'user.updated', 
+      'user.updated',
       'user.status_changed',
-      'user.deleted'
+      'user.deleted',
     ];
     sessionEvents: [
       'session.created',
       'session.expired',
-      'session.invalidated'
+      'session.invalidated',
     ];
     membershipEvents: [
       'membership.upgraded',
       'membership.downgraded',
       'membership.renewed',
-      'membership.cancelled'
+      'membership.cancelled',
     ];
   };
-  
+
   serviceIntegration: {
     apiGateway: 'authentication and user context';
     aiAgent: 'user permissions and subscription limits';
@@ -471,7 +470,7 @@ CREATE TABLE users (
     email_verified_at TIMESTAMP,
     email_verification_token VARCHAR(255),
     email_verification_expires TIMESTAMP,
-    password_reset_token VARCHAR(255), 
+    password_reset_token VARCHAR(255),
     password_reset_expires TIMESTAMP,
     failed_login_attempts INTEGER DEFAULT 0,
     locked_until TIMESTAMP
@@ -533,21 +532,21 @@ interface CachingArchitecture {
     ttl: '15 minutes (matches JWT expiry)';
     invalidation: 'on user status change';
   };
-  
+
   sessionValidation: {
     key: 'session:{sessionId}';
     data: 'session validity, user context';
     ttl: '5 minutes';
     invalidation: 'on session update/logout';
   };
-  
+
   permissionCache: {
     key: 'perms:user:{userId}';
     data: 'effective permissions, role data';
     ttl: '30 minutes';
     invalidation: 'on role/membership change';
   };
-  
+
   usageLimits: {
     key: 'limits:user:{userId}';
     data: 'current usage, tier limits';
@@ -580,7 +579,7 @@ interface EventArchitecture {
       consumers: 'api-gateway for immediate logout';
     };
   };
-  
+
   consumedEvents: {
     // Events from other services that affect user data
     'billing.subscription.updated': {
@@ -608,14 +607,14 @@ interface AuthenticationSecurity {
     tokenRotation: 'refresh tokens rotated on use';
     keyManagement: 'external secret management';
   };
-  
+
   passwordSecurity: {
     hashing: 'bcrypt with adaptive cost (12 rounds minimum)';
     requirements: 'min 8 chars, mixed case, numbers, symbols';
     breachProtection: 'integration with HaveIBeenPwned API';
     historyPrevention: 'last 12 passwords stored';
   };
-  
+
   accountProtection: {
     rateLimiting: '5 failed attempts = 15min lockout';
     progressiveLockout: 'exponential backoff for repeat offenders';
@@ -635,14 +634,14 @@ interface DataProtectionSecurity {
     keyManagement: 'external HSM integration';
     fieldLevel: 'PII fields encrypted individually';
   };
-  
+
   accessControl: {
     principleOfLeastPrivilege: 'minimum required permissions only';
     resourceLevelSecurity: 'user can only access own data';
     adminAccess: 'separate admin interface with enhanced security';
     auditLogging: 'all data access logged with user attribution';
   };
-  
+
   privacyCompliance: {
     gdprCompliance: 'right to access, rectify, erase, portability';
     dataRetention: 'automated cleanup of expired data';
@@ -664,14 +663,14 @@ interface ScalabilityArchitecture {
     autoScaling: 'CPU and memory-based scaling rules';
     maxInstances: '20 instances for high availability';
   };
-  
+
   databaseOptimization: {
     readReplicas: 'separate read replicas for analytics';
     connectionPooling: 'optimized connection pool sizes';
     queryOptimization: 'comprehensive indexing strategy';
     partitioning: 'user data partitioned by creation date';
   };
-  
+
   cacheStrategy: {
     distributedCache: 'Redis cluster for session data';
     applicationCache: 'in-memory caching for frequently accessed data';
@@ -691,14 +690,14 @@ interface PerformanceTargets {
     permissions: '<25ms for permission checks';
     sessionValidation: '<10ms with caching';
   };
-  
+
   throughput: {
     authentication: '1000+ login requests/second';
     tokenValidation: '10000+ validations/second';
     profileQueries: '5000+ queries/second';
     concurrentSessions: '100000+ active sessions';
   };
-  
+
   availability: {
     uptime: '99.9% availability (8.77 hours/year downtime)';
     failover: 'automatic failover within 30 seconds';
@@ -720,14 +719,14 @@ interface MonitoringArchitecture {
     subscriptions: 'tier distribution, upgrade/downgrade rates';
     usage: 'feature utilization, API usage patterns';
   };
-  
+
   technicalMetrics: {
     performance: 'response times, throughput, error rates';
     infrastructure: 'CPU, memory, disk, network utilization';
     database: 'query performance, connection pool health';
     cache: 'hit/miss ratios, memory utilization';
   };
-  
+
   securityMetrics: {
     authentication: 'failed login attempts, locked accounts';
     access: 'permission denials, suspicious activity';
@@ -747,14 +746,14 @@ interface HealthMonitoring {
     readiness: '/health/ready - ready to accept traffic';
     liveness: '/health/live - service is running correctly';
   };
-  
+
   dependencies: {
     database: 'PostgreSQL connection and query performance';
     cache: 'Redis connectivity and response time';
     external: 'payment providers, email service availability';
     messaging: 'Kafka broker connectivity and lag';
   };
-  
+
   alerting: {
     critical: 'service down, database unreachable';
     warning: 'high error rates, slow response times';
@@ -764,4 +763,8 @@ interface HealthMonitoring {
 }
 ```
 
-This comprehensive architecture provides the foundation for a robust, scalable, and secure User Service that can effectively support all microservice dependencies while maintaining high performance and availability standards. The modular design ensures maintainability and allows for future enhancements and integrations.
+This comprehensive architecture provides the foundation for a robust, scalable,
+and secure User Service that can effectively support all microservice
+dependencies while maintaining high performance and availability standards. The
+modular design ensures maintainability and allows for future enhancements and
+integrations.

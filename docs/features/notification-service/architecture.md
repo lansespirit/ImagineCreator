@@ -2,7 +2,11 @@
 
 ## System Architecture Overview
 
-The Notification Service implements a distributed, cloud-native architecture designed to provide reliable multi-channel communication, intelligent delivery optimization, and comprehensive user engagement features for the ImagineCreator ecosystem. The service follows an event-driven microservices pattern with advanced templating, preference management, and analytics capabilities.
+The Notification Service implements a distributed, cloud-native architecture
+designed to provide reliable multi-channel communication, intelligent delivery
+optimization, and comprehensive user engagement features for the ImagineCreator
+ecosystem. The service follows an event-driven microservices pattern with
+advanced templating, preference management, and analytics capabilities.
 
 ## Core Architecture Pattern
 
@@ -143,14 +147,14 @@ export class NotificationController {
     @User() user: UserContext
   ): Promise<NotificationResponseDto> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Validate notification request
       await this.validateNotificationRequest(notificationDto, user);
-      
+
       // 2. Generate unique notification ID
       const notificationId = this.generateNotificationId();
-      
+
       // 3. Create notification record
       const notification = await this.notificationService.createNotification({
         id: notificationId,
@@ -162,37 +166,43 @@ export class NotificationController {
         channels: notificationDto.channels,
         priority: notificationDto.priority || 'normal',
         scheduledFor: notificationDto.scheduledFor,
-        metadata: notificationDto.metadata
+        metadata: notificationDto.metadata,
       });
 
       // 4. Process notification based on type
-      if (notificationDto.scheduledFor && 
-          new Date(notificationDto.scheduledFor) > new Date()) {
+      if (
+        notificationDto.scheduledFor &&
+        new Date(notificationDto.scheduledFor) > new Date()
+      ) {
         // Schedule for later delivery
         await this.scheduleNotification(notification);
-        
+
         return {
           notificationId,
           status: 'scheduled',
           scheduledFor: notificationDto.scheduledFor,
-          processingTime: Date.now() - startTime
+          processingTime: Date.now() - startTime,
         };
       } else {
         // Process immediately
         const result = await this.processImmediateNotification(notification);
-        
+
         return {
           notificationId,
           status: 'processing',
           channels: result.channels,
           estimatedDelivery: result.estimatedDelivery,
-          processingTime: Date.now() - startTime
+          processingTime: Date.now() - startTime,
         };
       }
-
     } catch (error) {
-      this.logger.error(`Notification creation failed for user ${user.id}`, error);
-      throw new BadRequestException(`Failed to create notification: ${error.message}`);
+      this.logger.error(
+        `Notification creation failed for user ${user.id}`,
+        error
+      );
+      throw new BadRequestException(
+        `Failed to create notification: ${error.message}`
+      );
     }
   }
 
@@ -215,7 +225,7 @@ export class NotificationController {
         audienceSegments: bulkDto.audienceSegments,
         channels: bulkDto.channels,
         scheduledFor: bulkDto.scheduledFor,
-        abTestConfig: bulkDto.abTestConfig
+        abTestConfig: bulkDto.abTestConfig,
       });
 
       // 3. Queue batch processing
@@ -226,12 +236,13 @@ export class NotificationController {
         status: 'queued',
         estimatedRecipients: batch.estimatedRecipients,
         estimatedProcessingTime: batch.estimatedProcessingTime,
-        trackingUrl: this.generateTrackingUrl(batchId)
+        trackingUrl: this.generateTrackingUrl(batchId),
       };
-
     } catch (error) {
       this.logger.error(`Bulk notification failed for user ${user.id}`, error);
-      throw new BadRequestException(`Bulk notification failed: ${error.message}`);
+      throw new BadRequestException(
+        `Bulk notification failed: ${error.message}`
+      );
     }
   }
 
@@ -243,8 +254,9 @@ export class NotificationController {
   ): Promise<NotificationStatusDto> {
     try {
       // 1. Get notification metadata
-      const notification = await this.notificationService.getNotification(notificationId);
-      
+      const notification =
+        await this.notificationService.getNotification(notificationId);
+
       if (!notification) {
         throw new NotFoundException('Notification not found');
       }
@@ -254,15 +266,18 @@ export class NotificationController {
 
       // 3. Get current status from all channels
       const channelStatuses = await Promise.all(
-        notification.channels.map(async (channel) => {
-          const status = await this.getChannelDeliveryStatus(notificationId, channel);
+        notification.channels.map(async channel => {
+          const status = await this.getChannelDeliveryStatus(
+            notificationId,
+            channel
+          );
           return {
             channel,
             status: status.status,
             deliveredAt: status.deliveredAt,
             openedAt: status.openedAt,
             clickedAt: status.clickedAt,
-            error: status.error
+            error: status.error,
           };
         })
       );
@@ -276,15 +291,19 @@ export class NotificationController {
         channels: channelStatuses,
         createdAt: notification.createdAt,
         sentAt: notification.sentAt,
-        analytics: await this.getNotificationAnalytics(notificationId)
+        analytics: await this.getNotificationAnalytics(notificationId),
       };
-
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
-      this.logger.error(`Failed to get notification status for ${notificationId}`, error);
-      throw new InternalServerErrorException('Failed to get notification status');
+      this.logger.error(
+        `Failed to get notification status for ${notificationId}`,
+        error
+      );
+      throw new InternalServerErrorException(
+        'Failed to get notification status'
+      );
     }
   }
 
@@ -296,8 +315,9 @@ export class NotificationController {
   ): Promise<CancelNotificationResponseDto> {
     try {
       // 1. Get notification
-      const notification = await this.notificationService.getNotification(notificationId);
-      
+      const notification =
+        await this.notificationService.getNotification(notificationId);
+
       if (!notification) {
         throw new NotFoundException('Notification not found');
       }
@@ -307,24 +327,29 @@ export class NotificationController {
 
       // 3. Validate cancellation eligibility
       if (!this.canCancelNotification(notification)) {
-        throw new BadRequestException('Notification cannot be cancelled at this stage');
+        throw new BadRequestException(
+          'Notification cannot be cancelled at this stage'
+        );
       }
 
       // 4. Cancel scheduled or in-progress notification
-      const cancelResult = await this.notificationService.cancelNotification(notificationId);
+      const cancelResult =
+        await this.notificationService.cancelNotification(notificationId);
 
       return {
         notificationId,
         cancelled: cancelResult.cancelled,
         affectedChannels: cancelResult.affectedChannels,
-        refundAmount: cancelResult.refundAmount
+        refundAmount: cancelResult.refundAmount,
       };
-
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
       }
-      this.logger.error(`Failed to cancel notification ${notificationId}`, error);
+      this.logger.error(
+        `Failed to cancel notification ${notificationId}`,
+        error
+      );
       throw new InternalServerErrorException('Failed to cancel notification');
     }
   }
@@ -334,7 +359,7 @@ export class NotificationController {
   ): Promise<ProcessingResult> {
     // 1. Get user preferences for all recipients
     const recipientPreferences = await Promise.all(
-      notification.recipients.map(async (recipientId) => {
+      notification.recipients.map(async recipientId => {
         return this.preferenceService.getUserPreferences(
           recipientId,
           notification.type
@@ -351,7 +376,7 @@ export class NotificationController {
 
     // 3. Get and render templates for each channel
     const renderedTemplates = await Promise.all(
-      notification.channels.map(async (channel) => {
+      notification.channels.map(async channel => {
         const template = await this.templateService.getTemplate(
           notification.templateId,
           channel,
@@ -363,16 +388,16 @@ export class NotificationController {
           template: await this.templateService.renderTemplate(
             template,
             notification.variables
-          )
+          ),
         };
       })
     );
 
     // 4. Queue delivery for each channel
     const deliveryJobs = await Promise.all(
-      notification.channels.map(async (channel) => {
-        const channelRecipients = eligibleRecipients.filter(
-          recipient => recipient.channels.includes(channel)
+      notification.channels.map(async channel => {
+        const channelRecipients = eligibleRecipients.filter(recipient =>
+          recipient.channels.includes(channel)
         );
 
         if (channelRecipients.length === 0) return null;
@@ -381,8 +406,9 @@ export class NotificationController {
           notificationId: notification.id,
           channel,
           recipients: channelRecipients,
-          template: renderedTemplates.find(t => t.channel === channel)?.template,
-          priority: notification.priority
+          template: renderedTemplates.find(t => t.channel === channel)
+            ?.template,
+          priority: notification.priority,
         });
       })
     );
@@ -390,7 +416,7 @@ export class NotificationController {
     return {
       channels: notification.channels,
       estimatedDelivery: this.calculateEstimatedDelivery(notification.priority),
-      queuedJobs: deliveryJobs.filter(Boolean)
+      queuedJobs: deliveryJobs.filter(Boolean),
     };
   }
 
@@ -413,9 +439,11 @@ export class NotificationController {
     const invalidChannels = dto.channels.filter(
       channel => !this.isValidChannel(channel)
     );
-    
+
     if (invalidChannels.length > 0) {
-      throw new BadRequestException(`Invalid channels: ${invalidChannels.join(', ')}`);
+      throw new BadRequestException(
+        `Invalid channels: ${invalidChannels.join(', ')}`
+      );
     }
 
     // 5. Check compliance requirements
@@ -456,11 +484,14 @@ export class DeliveryEngine {
   async processNotificationDelivery(
     job: Job<DeliveryJobData>
   ): Promise<DeliveryResult> {
-    const { notificationId, channel, recipients, template, priority } = job.data;
-    
+    const { notificationId, channel, recipients, template, priority } =
+      job.data;
+
     try {
-      this.logger.log(`Processing ${channel} delivery for notification ${notificationId}`);
-      
+      this.logger.log(
+        `Processing ${channel} delivery for notification ${notificationId}`
+      );
+
       // 1. Get channel processor
       const processor = this.channelProcessors.get(channel);
       if (!processor) {
@@ -474,13 +505,13 @@ export class DeliveryEngine {
         template,
         priority,
         timestamp: new Date(),
-        metadata: job.data.metadata || {}
+        metadata: job.data.metadata || {},
       };
 
       // 3. Process recipients in batches
       const batchSize = this.getBatchSize(channel, priority);
       const recipientBatches = this.chunkArray(recipients, batchSize);
-      
+
       const deliveryResults: ChannelDeliveryResult[] = [];
 
       for (const batch of recipientBatches) {
@@ -506,7 +537,7 @@ export class DeliveryEngine {
         failed: deliveryResults.filter(r => !r.success).length,
         results: deliveryResults,
         processingTime: Date.now() - job.timestamp,
-        cost: this.calculateDeliveryCost(channel, deliveryResults)
+        cost: this.calculateDeliveryCost(channel, deliveryResults),
       };
 
       // 5. Record analytics
@@ -523,13 +554,15 @@ export class DeliveryEngine {
       );
 
       return result;
-
     } catch (error) {
-      this.logger.error(`Delivery processing failed for ${notificationId}`, error);
-      
+      this.logger.error(
+        `Delivery processing failed for ${notificationId}`,
+        error
+      );
+
       // Record failure
       await this.recordDeliveryFailure(job.data, error);
-      
+
       throw error;
     }
   }
@@ -545,7 +578,7 @@ export class DeliveryEngine {
     const concurrencyLimit = this.getConcurrencyLimit(context.channel);
     const semaphore = new Semaphore(concurrencyLimit);
 
-    const promises = recipients.map(async (recipient) => {
+    const promises = recipients.map(async recipient => {
       return semaphore.acquire(async () => {
         try {
           const result = await processor.deliver({
@@ -555,8 +588,8 @@ export class DeliveryEngine {
             metadata: {
               ...context.metadata,
               notificationId: context.notificationId,
-              channel: context.channel
-            }
+              channel: context.channel,
+            },
           });
 
           results.push({
@@ -564,9 +597,8 @@ export class DeliveryEngine {
             success: true,
             deliveredAt: new Date(),
             messageId: result.messageId,
-            providerResponse: result.providerResponse
+            providerResponse: result.providerResponse,
           });
-
         } catch (error) {
           this.logger.error(
             `Delivery failed for recipient ${recipient.id} on ${context.channel}`,
@@ -578,7 +610,7 @@ export class DeliveryEngine {
             success: false,
             error: error.message,
             failureReason: this.categorizeFailure(error),
-            retryable: this.isRetryableError(error)
+            retryable: this.isRetryableError(error),
           });
         }
       });
@@ -594,17 +626,17 @@ export class DeliveryEngine {
       ['sms', new SmsChannelProcessor(this.smsService)],
       ['push', new PushChannelProcessor(this.pushService)],
       ['in_app', new InAppChannelProcessor(this.inAppService)],
-      ['webhook', new WebhookChannelProcessor(this.webhookService)]
+      ['webhook', new WebhookChannelProcessor(this.webhookService)],
     ]);
   }
 
   private getBatchSize(channel: string, priority: string): number {
     const baseSizes = {
-      'email': 100,
-      'sms': 50,
-      'push': 1000,
-      'in_app': 500,
-      'webhook': 20
+      email: 100,
+      sms: 50,
+      push: 1000,
+      in_app: 500,
+      webhook: 20,
     };
 
     const priorityMultiplier = priority === 'high' ? 1.5 : 1;
@@ -613,11 +645,11 @@ export class DeliveryEngine {
 
   private getBatchDelay(channel: string): number {
     const baseDelays = {
-      'email': 1000,   // 1 second
-      'sms': 2000,     // 2 seconds
-      'push': 100,     // 100ms
-      'in_app': 50,    // 50ms
-      'webhook': 500   // 500ms
+      email: 1000, // 1 second
+      sms: 2000, // 2 seconds
+      push: 100, // 100ms
+      in_app: 50, // 50ms
+      webhook: 500, // 500ms
     };
 
     return baseDelays[channel] || 1000;
@@ -625,27 +657,27 @@ export class DeliveryEngine {
 
   private getConcurrencyLimit(channel: string): number {
     const limits = {
-      'email': 10,
-      'sms': 5,
-      'push': 50,
-      'in_app': 100,
-      'webhook': 3
+      email: 10,
+      sms: 5,
+      push: 50,
+      in_app: 100,
+      webhook: 3,
     };
 
     return limits[channel] || 10;
   }
 
   private calculateDeliveryCost(
-    channel: string, 
+    channel: string,
     results: ChannelDeliveryResult[]
   ): number {
     const successfulDeliveries = results.filter(r => r.success).length;
     const costs = {
-      'email': 0.0001,    // $0.0001 per email
-      'sms': 0.02,        // $0.02 per SMS
-      'push': 0.00005,    // $0.00005 per push
-      'in_app': 0.000001, // $0.000001 per in-app
-      'webhook': 0.001    // $0.001 per webhook
+      email: 0.0001, // $0.0001 per email
+      sms: 0.02, // $0.02 per SMS
+      push: 0.00005, // $0.00005 per push
+      in_app: 0.000001, // $0.000001 per in-app
+      webhook: 0.001, // $0.001 per webhook
     };
 
     return (costs[channel] || 0) * successfulDeliveries;
@@ -676,7 +708,7 @@ export class DeliveryEngine {
       'RATE_LIMITED',
       'PROVIDER_TIMEOUT',
       'NETWORK_ERROR',
-      'TEMPORARY_FAILURE'
+      'TEMPORARY_FAILURE',
     ];
     return retryableCodes.includes(error.code);
   }
@@ -700,8 +732,8 @@ class EmailChannelProcessor implements ChannelProcessor {
       headers: {
         'X-Notification-ID': metadata.notificationId,
         'X-Channel': metadata.channel,
-        'X-Recipient-ID': recipient.id
-      }
+        'X-Recipient-ID': recipient.id,
+      },
     };
 
     // 2. Add tracking pixels and links
@@ -716,11 +748,11 @@ class EmailChannelProcessor implements ChannelProcessor {
     // 3. Send via email service with provider failover
     try {
       const result = await this.emailService.sendWithFailover(emailContent);
-      
+
       return {
         messageId: result.messageId,
         providerResponse: result.providerResponse,
-        trackingId: result.trackingId
+        trackingId: result.trackingId,
       };
     } catch (error) {
       throw new DeliveryError('Email delivery failed', error);
@@ -730,19 +762,16 @@ class EmailChannelProcessor implements ChannelProcessor {
   private addTrackingPixel(html: string, metadata: any): string {
     const trackingUrl = `https://api.imaginecreator.com/notifications/track/open/${metadata.notificationId}/${metadata.recipient.id}`;
     const trackingPixel = `<img src="${trackingUrl}" width="1" height="1" style="display:none;">`;
-    
+
     return html.replace('</body>', `${trackingPixel}</body>`);
   }
 
   private addClickTracking(html: string, metadata: any): string {
     // Replace all links with tracking URLs
-    return html.replace(
-      /<a\s+href="([^"]+)"/g,
-      (match, url) => {
-        const trackingUrl = this.generateClickTrackingUrl(url, metadata);
-        return `<a href="${trackingUrl}"`;
-      }
-    );
+    return html.replace(/<a\s+href="([^"]+)"/g, (match, url) => {
+      const trackingUrl = this.generateClickTrackingUrl(url, metadata);
+      return `<a href="${trackingUrl}"`;
+    });
   }
 
   private generateClickTrackingUrl(originalUrl: string, metadata: any): string {
@@ -768,8 +797,8 @@ class SmsChannelProcessor implements ChannelProcessor {
       from: template.from || this.getDefaultSender(),
       metadata: {
         notificationId: metadata.notificationId,
-        recipientId: recipient.id
-      }
+        recipientId: recipient.id,
+      },
     };
 
     // 2. Add unsubscribe link if required
@@ -781,11 +810,11 @@ class SmsChannelProcessor implements ChannelProcessor {
     // 3. Send via SMS service with provider failover
     try {
       const result = await this.smsService.sendWithFailover(smsContent);
-      
+
       return {
         messageId: result.messageId,
         providerResponse: result.providerResponse,
-        cost: result.cost
+        cost: result.cost,
       };
     } catch (error) {
       throw new DeliveryError('SMS delivery failed', error);
@@ -815,15 +844,15 @@ class PushChannelProcessor implements ChannelProcessor {
       data: {
         ...template.data,
         notificationId: metadata.notificationId,
-        recipientId: recipient.id
+        recipientId: recipient.id,
       },
       options: {
         badge: template.badge,
         sound: template.sound || 'default',
         clickAction: template.clickAction,
         image: template.image,
-        priority: template.priority || 'normal'
-      }
+        priority: template.priority || 'normal',
+      },
     };
 
     // 2. Platform-specific customization
@@ -831,22 +860,22 @@ class PushChannelProcessor implements ChannelProcessor {
       pushContent.options.aps = {
         alert: {
           title: pushContent.title,
-          body: pushContent.body
+          body: pushContent.body,
         },
         badge: pushContent.options.badge,
-        sound: pushContent.options.sound
+        sound: pushContent.options.sound,
       };
     }
 
     // 3. Send via push service
     try {
       const result = await this.pushService.sendToTokens(pushContent);
-      
+
       return {
         messageId: result.messageId,
         providerResponse: result.providerResponse,
         delivered: result.successCount,
-        failed: result.failureCount
+        failed: result.failureCount,
       };
     } catch (error) {
       throw new DeliveryError('Push notification delivery failed', error);
@@ -872,7 +901,7 @@ class Semaphore {
         this.release();
       }
     } else {
-      return new Promise<T>((resolve) => {
+      return new Promise<T>(resolve => {
         this.waiting.push(async () => {
           this.permits--;
           try {
@@ -928,7 +957,7 @@ export class TemplateService {
         Object.entries(createDto.channels).map(async ([channel, content]) => {
           return {
             channel,
-            content: await this.processTemplateContent(content, channel)
+            content: await this.processTemplateContent(content, channel),
           };
         })
       );
@@ -949,10 +978,10 @@ export class TemplateService {
           createdBy: user.id,
           version,
           createdAt: new Date(),
-          tags: createDto.tags || []
+          tags: createDto.tags || [],
         },
         isActive: true,
-        isPublic: createDto.isPublic || false
+        isPublic: createDto.isPublic || false,
       });
 
       // 5. Create version record
@@ -961,19 +990,20 @@ export class TemplateService {
         version,
         changes: 'Initial template creation',
         createdBy: user.id,
-        content: template.channels
+        content: template.channels,
       });
 
       // 6. Clear cache for template queries
       await this.cacheService.del(`templates:user:${user.id}:*`);
-      
-      this.logger.log(`Template created: ${templateId} by user ${user.id}`);
-      
-      return template;
 
+      this.logger.log(`Template created: ${templateId} by user ${user.id}`);
+
+      return template;
     } catch (error) {
       this.logger.error('Template creation failed', error);
-      throw new BadRequestException(`Template creation failed: ${error.message}`);
+      throw new BadRequestException(
+        `Template creation failed: ${error.message}`
+      );
     }
   }
 
@@ -986,14 +1016,14 @@ export class TemplateService {
       // 1. Check cache first
       const cacheKey = `template:${templateId}:${channel}:${language || 'default'}`;
       const cached = await this.cacheService.get<TemplateContent>(cacheKey);
-      
+
       if (cached) {
         return cached;
       }
 
       // 2. Get template from database
       const template = await this.templateRepository.findById(templateId);
-      
+
       if (!template || !template.isActive) {
         throw new NotFoundException('Template not found');
       }
@@ -1003,7 +1033,9 @@ export class TemplateService {
       if (channel) {
         channelContent = template.channels[channel];
         if (!channelContent) {
-          throw new BadRequestException(`Template does not support channel: ${channel}`);
+          throw new BadRequestException(
+            `Template does not support channel: ${channel}`
+          );
         }
       } else {
         channelContent = template.channels;
@@ -1021,14 +1053,13 @@ export class TemplateService {
         type: template.type,
         content: channelContent,
         variables: template.variables,
-        metadata: template.metadata
+        metadata: template.metadata,
       };
 
       // 6. Cache the result
       await this.cacheService.set(cacheKey, templateContent, 3600); // 1 hour
-      
-      return templateContent;
 
+      return templateContent;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
@@ -1054,40 +1085,52 @@ export class TemplateService {
         year: new Date().getFullYear(),
         // Add helper functions
         helpers: {
-          formatDate: (date: string, format?: string) => this.formatDate(date, format),
-          formatCurrency: (amount: number, currency?: string) => this.formatCurrency(amount, currency),
-          pluralize: (count: number, singular: string, plural?: string) => this.pluralize(count, singular, plural)
-        }
+          formatDate: (date: string, format?: string) =>
+            this.formatDate(date, format),
+          formatCurrency: (amount: number, currency?: string) =>
+            this.formatCurrency(amount, currency),
+          pluralize: (count: number, singular: string, plural?: string) =>
+            this.pluralize(count, singular, plural),
+        },
       };
 
       // 3. Render content based on channel type
       if (typeof template.content === 'string') {
         // Single channel template
-        const rendered = await this.templateEngine.render(template.content, context);
-        
+        const rendered = await this.templateEngine.render(
+          template.content,
+          context
+        );
+
         return {
           content: rendered,
           variables: context,
-          renderedAt: new Date()
+          renderedAt: new Date(),
         };
       } else {
         // Multi-channel template
         const renderedChannels: Record<string, any> = {};
-        
+
         for (const [channel, content] of Object.entries(template.content)) {
           if (typeof content === 'object') {
             // Render each property of the channel content
             const renderedContent: any = {};
             for (const [prop, propContent] of Object.entries(content)) {
               if (typeof propContent === 'string') {
-                renderedContent[prop] = await this.templateEngine.render(propContent, context);
+                renderedContent[prop] = await this.templateEngine.render(
+                  propContent,
+                  context
+                );
               } else {
                 renderedContent[prop] = propContent;
               }
             }
             renderedChannels[channel] = renderedContent;
           } else if (typeof content === 'string') {
-            renderedChannels[channel] = await this.templateEngine.render(content, context);
+            renderedChannels[channel] = await this.templateEngine.render(
+              content,
+              context
+            );
           } else {
             renderedChannels[channel] = content;
           }
@@ -1096,13 +1139,14 @@ export class TemplateService {
         return {
           content: renderedChannels,
           variables: context,
-          renderedAt: new Date()
+          renderedAt: new Date(),
         };
       }
-
     } catch (error) {
       this.logger.error('Template rendering failed', error);
-      throw new BadRequestException(`Template rendering failed: ${error.message}`);
+      throw new BadRequestException(
+        `Template rendering failed: ${error.message}`
+      );
     }
   }
 
@@ -1113,8 +1157,9 @@ export class TemplateService {
   ): Promise<TemplateEntity> {
     try {
       // 1. Get existing template
-      const existingTemplate = await this.templateRepository.findById(templateId);
-      
+      const existingTemplate =
+        await this.templateRepository.findById(templateId);
+
       if (!existingTemplate) {
         throw new NotFoundException('Template not found');
       }
@@ -1128,8 +1173,10 @@ export class TemplateService {
       }
 
       // 4. Create new version
-      const newVersion = this.versionService.incrementVersion(existingTemplate.metadata.version);
-      
+      const newVersion = this.versionService.incrementVersion(
+        existingTemplate.metadata.version
+      );
+
       // 5. Update template
       const updatedTemplate = await this.templateRepository.update(templateId, {
         ...updateDto,
@@ -1137,8 +1184,8 @@ export class TemplateService {
           ...existingTemplate.metadata,
           version: newVersion,
           updatedAt: new Date(),
-          updatedBy: user.id
-        }
+          updatedBy: user.id,
+        },
       });
 
       // 6. Create version record
@@ -1147,14 +1194,13 @@ export class TemplateService {
         version: newVersion,
         changes: updateDto.changeDescription || 'Template update',
         createdBy: user.id,
-        content: updatedTemplate.channels
+        content: updatedTemplate.channels,
       });
 
       // 7. Clear related caches
       await this.cacheService.del(`template:${templateId}:*`);
-      
-      return updatedTemplate;
 
+      return updatedTemplate;
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
@@ -1183,7 +1229,10 @@ export class TemplateService {
       );
 
       // 4. Generate preview URLs if applicable
-      const previewUrls = await this.generatePreviewUrls(rendered, testData.channel);
+      const previewUrls = await this.generatePreviewUrls(
+        rendered,
+        testData.channel
+      );
 
       return {
         templateId,
@@ -1192,9 +1241,8 @@ export class TemplateService {
         validation: validationResults,
         previewUrls,
         testedAt: new Date(),
-        testedBy: user.id
+        testedBy: user.id,
       };
-
     } catch (error) {
       this.logger.error(`Template test failed for ${templateId}`, error);
       throw new BadRequestException(`Template test failed: ${error.message}`);
@@ -1221,7 +1269,9 @@ export class TemplateService {
     }
   }
 
-  private processEmailContent(content: EmailTemplateContent): EmailTemplateContent {
+  private processEmailContent(
+    content: EmailTemplateContent
+  ): EmailTemplateContent {
     return {
       subject: content.subject,
       html: this.optimizeHtmlContent(content.html),
@@ -1231,24 +1281,28 @@ export class TemplateService {
       attachments: content.attachments,
       headers: content.headers,
       trackOpens: content.trackOpens !== false,
-      trackClicks: content.trackClicks !== false
+      trackClicks: content.trackClicks !== false,
     };
   }
 
   private processSmsContent(content: SmsTemplateContent): SmsTemplateContent {
     // Validate SMS length limits
     if (content.text.length > 1600) {
-      throw new BadRequestException('SMS content exceeds maximum length of 1600 characters');
+      throw new BadRequestException(
+        'SMS content exceeds maximum length of 1600 characters'
+      );
     }
 
     return {
       text: content.text.trim(),
       from: content.from,
-      includeUnsubscribe: content.includeUnsubscribe !== false
+      includeUnsubscribe: content.includeUnsubscribe !== false,
     };
   }
 
-  private processPushContent(content: PushTemplateContent): PushTemplateContent {
+  private processPushContent(
+    content: PushTemplateContent
+  ): PushTemplateContent {
     return {
       title: content.title,
       body: content.body,
@@ -1257,16 +1311,13 @@ export class TemplateService {
       sound: content.sound || 'default',
       image: content.image,
       clickAction: content.clickAction,
-      priority: content.priority || 'normal'
+      priority: content.priority || 'normal',
     };
   }
 
   private optimizeHtmlContent(html: string): string {
     // Basic HTML optimization
-    return html
-      .replace(/\s+/g, ' ')
-      .replace(/>\s+</g, '><')
-      .trim();
+    return html.replace(/\s+/g, ' ').replace(/>\s+</g, '><').trim();
   }
 
   private htmlToText(html: string): string {
@@ -1314,7 +1365,7 @@ CREATE TABLE notifications (
     created_at TIMESTAMP DEFAULT NOW(),
     sent_at TIMESTAMP,
     completed_at TIMESTAMP,
-    
+
     INDEX idx_notifications_status (status),
     INDEX idx_notifications_created_by (created_by),
     INDEX idx_notifications_type (type),
@@ -1336,7 +1387,7 @@ CREATE TABLE templates (
     is_public BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
-    
+
     INDEX idx_templates_type (type),
     INDEX idx_templates_category (category),
     INDEX idx_templates_active (is_active),
@@ -1355,7 +1406,7 @@ CREATE TABLE user_preferences (
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
-    
+
     UNIQUE KEY unique_user_type_channel (user_id, notification_type, channel),
     INDEX idx_preferences_user_id (user_id),
     INDEX idx_preferences_type (notification_type)
@@ -1378,7 +1429,7 @@ CREATE TABLE delivery_tracking (
     cost DECIMAL(10,6),
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMP DEFAULT NOW(),
-    
+
     INDEX idx_delivery_notification (notification_id),
     INDEX idx_delivery_recipient (recipient_id),
     INDEX idx_delivery_status (status),
@@ -1403,7 +1454,7 @@ CREATE TABLE campaigns (
     created_at TIMESTAMP DEFAULT NOW(),
     launched_at TIMESTAMP,
     completed_at TIMESTAMP,
-    
+
     INDEX idx_campaigns_status (status),
     INDEX idx_campaigns_type (type),
     INDEX idx_campaigns_created_by (created_by),
@@ -1421,7 +1472,7 @@ CREATE TABLE unsubscribes (
     reason VARCHAR(100),
     unsubscribed_at TIMESTAMP DEFAULT NOW(),
     metadata JSONB DEFAULT '{}',
-    
+
     INDEX idx_unsubscribes_user_id (user_id),
     INDEX idx_unsubscribes_email (email),
     INDEX idx_unsubscribes_phone (phone),
@@ -1436,45 +1487,51 @@ CREATE TABLE unsubscribes (
 interface NotificationCacheSchema {
   // Template cache
   'template:{templateId}:{channel}:{language}': TemplateContent;
-  
+
   // User preferences cache
   'preferences:{userId}:{type}': UserPreferences[];
-  
+
   // Delivery rate limits
   'rate_limit:{userId}:{type}': {
     count: number;
     resetTime: number;
   };
-  
+
   // Real-time notification status
   'notification_status:{notificationId}': NotificationStatus;
-  
+
   // Campaign progress tracking
   'campaign:{campaignId}:progress': CampaignProgress;
-  
+
   // Provider health status
   'provider_health:{provider}:{channel}': {
     healthy: boolean;
     lastCheck: number;
     errorRate: number;
   };
-  
+
   // Unsubscribe cache for fast lookups
   'unsubscribed:{userId}:{type}:{channel}': boolean;
-  
+
   // Template compilation cache
   'compiled_template:{templateId}:{hash}': CompiledTemplate;
 }
 ```
 
-This comprehensive architecture document provides the technical foundation for building a production-ready Notification Service that can handle enterprise-level multi-channel communication, intelligent delivery optimization, and comprehensive user engagement features while maintaining high performance, security, and compliance with communication regulations.
+This comprehensive architecture document provides the technical foundation for
+building a production-ready Notification Service that can handle
+enterprise-level multi-channel communication, intelligent delivery optimization,
+and comprehensive user engagement features while maintaining high performance,
+security, and compliance with communication regulations.
 
 The architecture follows cloud-native principles with:
+
 - **Event-driven processing** for scalability
-- **Multi-provider failover** for reliability  
+- **Multi-provider failover** for reliability
 - **Intelligent delivery optimization** for engagement
 - **Comprehensive template management** for flexibility
 - **Advanced analytics and tracking** for insights
 - **Full compliance support** for regulations
 
-The next step would be to create the API specification document to complete the Notification Service documentation.
+The next step would be to create the API specification document to complete the
+Notification Service documentation.

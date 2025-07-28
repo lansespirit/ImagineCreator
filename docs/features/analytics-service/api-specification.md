@@ -2,7 +2,11 @@
 
 ## Overview
 
-This document provides comprehensive API specification for the Analytics Service, covering all endpoints for data ingestion, querying, dashboard management, real-time analytics, and reporting. The API supports both REST and GraphQL interfaces, along with WebSocket connections for real-time data streaming.
+This document provides comprehensive API specification for the Analytics
+Service, covering all endpoints for data ingestion, querying, dashboard
+management, real-time analytics, and reporting. The API supports both REST and
+GraphQL interfaces, along with WebSocket connections for real-time data
+streaming.
 
 ## Base Configuration
 
@@ -56,6 +60,7 @@ components:
 ### 1. Event Ingestion
 
 #### Ingest Analytics Events
+
 ```yaml
 /api/v1/analytics/ingest/events:
   post:
@@ -72,27 +77,27 @@ components:
             $ref: '#/components/schemas/EventBatchRequest'
           example:
             events:
-              - type: "user_action"
-                timestamp: "2024-01-15T10:30:00Z"
+              - type: 'user_action'
+                timestamp: '2024-01-15T10:30:00Z'
                 data:
-                  userId: "user-123"
-                  action: "image_generated"
-                  generationId: "gen-456"
-                  model: "gpt-image-1"
+                  userId: 'user-123'
+                  action: 'image_generated'
+                  generationId: 'gen-456'
+                  model: 'gpt-image-1'
                   responseTime: 25.5
                   success: true
                 metadata:
-                  source: "web-app"
-                  version: "1.0.0"
-              - type: "system_metric"
-                timestamp: "2024-01-15T10:30:00Z"
+                  source: 'web-app'
+                  version: '1.0.0'
+              - type: 'system_metric'
+                timestamp: '2024-01-15T10:30:00Z'
                 data:
-                  service: "image-generation"
-                  metric: "queue_length"
+                  service: 'image-generation'
+                  metric: 'queue_length'
                   value: 15
                   tags:
-                    priority: "normal"
-                    region: "us-east-1"
+                    priority: 'normal'
+                    region: 'us-east-1'
     responses:
       200:
         description: Events accepted successfully
@@ -104,7 +109,7 @@ components:
               accepted: 2
               rejected: 0
               processingTime: 45
-              batchId: "batch-789"
+              batchId: 'batch-789'
       400:
         $ref: '#/components/responses/BadRequest'
       401:
@@ -115,6 +120,7 @@ components:
 ```
 
 #### Ingest Metrics (Prometheus Format)
+
 ```yaml
 /api/v1/analytics/ingest/metrics:
   post:
@@ -134,7 +140,7 @@ components:
             # TYPE http_requests_total counter
             http_requests_total{method="GET",endpoint="/api/v1/generate"} 1234
             http_requests_total{method="POST",endpoint="/api/v1/generate"} 5678
-            
+
             # HELP generation_time_seconds Time taken for image generation
             # TYPE generation_time_seconds histogram
             generation_time_seconds_bucket{model="gpt-image-1",le="10"} 45
@@ -150,7 +156,7 @@ components:
               properties:
                 status:
                   type: string
-                  example: "success"
+                  example: 'success'
                 metricsProcessed:
                   type: integer
                   example: 15
@@ -162,6 +168,7 @@ components:
 ### 2. Log Ingestion
 
 #### Ingest Application Logs
+
 ```yaml
 /api/v1/analytics/ingest/logs:
   post:
@@ -178,24 +185,24 @@ components:
             $ref: '#/components/schemas/LogBatchRequest'
           example:
             logs:
-              - timestamp: "2024-01-15T10:30:00.123Z"
-                level: "INFO"
-                message: "Image generation completed successfully"
-                service: "image-generation"
-                traceId: "trace-123"
-                spanId: "span-456"
-                userId: "user-789"
+              - timestamp: '2024-01-15T10:30:00.123Z'
+                level: 'INFO'
+                message: 'Image generation completed successfully'
+                service: 'image-generation'
+                traceId: 'trace-123'
+                spanId: 'span-456'
+                userId: 'user-789'
                 metadata:
-                  generationId: "gen-abc"
-                  model: "gpt-image-1"
+                  generationId: 'gen-abc'
+                  model: 'gpt-image-1'
                   processingTime: 23.5
-              - timestamp: "2024-01-15T10:30:01.456Z"
-                level: "ERROR"
-                message: "AI model timeout"
-                service: "image-generation"
+              - timestamp: '2024-01-15T10:30:01.456Z'
+                level: 'ERROR'
+                message: 'AI model timeout'
+                service: 'image-generation'
                 error:
-                  type: "TimeoutException"
-                  stack: "..."
+                  type: 'TimeoutException'
+                  stack: '...'
     responses:
       200:
         description: Logs ingested successfully
@@ -209,6 +216,7 @@ components:
 ### 1. Metrics Querying
 
 #### Query Metrics
+
 ```yaml
 /api/v1/analytics/metrics:
   get:
@@ -226,7 +234,7 @@ components:
           items:
             type: string
         description: List of metrics to retrieve
-        example: ["generation_count", "avg_response_time", "error_rate"]
+        example: ['generation_count', 'avg_response_time', 'error_rate']
       - name: start
         in: query
         required: true
@@ -234,7 +242,7 @@ components:
           type: string
           format: date-time
         description: Start time for the query range
-        example: "2024-01-15T00:00:00Z"
+        example: '2024-01-15T00:00:00Z'
       - name: end
         in: query
         required: true
@@ -242,7 +250,7 @@ components:
           type: string
           format: date-time
         description: End time for the query range
-        example: "2024-01-15T23:59:59Z"
+        example: '2024-01-15T23:59:59Z'
       - name: groupBy
         in: query
         schema:
@@ -250,7 +258,7 @@ components:
           items:
             type: string
         description: Dimensions to group results by
-        example: ["service", "model", "user_tier"]
+        example: ['service', 'model', 'user_tier']
       - name: filters
         in: query
         schema:
@@ -268,7 +276,7 @@ components:
         in: query
         schema:
           type: string
-          enum: ["1m", "5m", "1h", "1d", "1w"]
+          enum: ['1m', '5m', '1h', '1d', '1w']
         description: Time interval for data points
       - name: limit
         in: query
@@ -287,27 +295,27 @@ components:
               $ref: '#/components/schemas/MetricsResponse'
             example:
               timeRange:
-                start: "2024-01-15T00:00:00Z"
-                end: "2024-01-15T23:59:59Z"
-              interval: "1h"
+                start: '2024-01-15T00:00:00Z'
+                end: '2024-01-15T23:59:59Z'
+              interval: '1h'
               metrics:
-                - name: "generation_count"
+                - name: 'generation_count'
                   data:
-                    - timestamp: "2024-01-15T00:00:00Z"
+                    - timestamp: '2024-01-15T00:00:00Z'
                       value: 145
                       groups:
-                        service: "image-generation"
-                        model: "gpt-image-1"
-                    - timestamp: "2024-01-15T01:00:00Z"
+                        service: 'image-generation'
+                        model: 'gpt-image-1'
+                    - timestamp: '2024-01-15T01:00:00Z'
                       value: 167
                       groups:
-                        service: "image-generation"
-                        model: "gpt-image-1"
-                - name: "avg_response_time"
+                        service: 'image-generation'
+                        model: 'gpt-image-1'
+                - name: 'avg_response_time'
                   data:
-                    - timestamp: "2024-01-15T00:00:00Z"
+                    - timestamp: '2024-01-15T00:00:00Z'
                       value: 23.4
-                    - timestamp: "2024-01-15T01:00:00Z"
+                    - timestamp: '2024-01-15T01:00:00Z'
                       value: 24.1
       400:
         $ref: '#/components/responses/BadRequest'
@@ -317,6 +325,7 @@ components:
 ```
 
 #### Query Single Metric Value
+
 ```yaml
 /api/v1/analytics/metrics/single:
   get:
@@ -332,7 +341,7 @@ components:
         schema:
           type: string
         description: Metric name to retrieve
-        example: "total_generations_today"
+        example: 'total_generations_today'
       - name: aggregation
         in: query
         schema:
@@ -359,16 +368,16 @@ components:
             schema:
               $ref: '#/components/schemas/SingleMetricResponse'
             example:
-              metric: "total_generations_today"
+              metric: 'total_generations_today'
               value: 1247
-              unit: "count"
+              unit: 'count'
               change: 156
               percentChange: 14.3
-              trend: "up"
+              trend: 'up'
               comparison:
-                period: "previous_day"
+                period: 'previous_day'
                 value: 1091
-              lastUpdated: "2024-01-15T15:30:00Z"
+              lastUpdated: '2024-01-15T15:30:00Z'
       400:
         $ref: '#/components/responses/BadRequest'
     tags: [Metrics]
@@ -377,6 +386,7 @@ components:
 ### 2. Advanced Analytics
 
 #### Run Custom Query
+
 ```yaml
 /api/v1/analytics/query:
   post:
@@ -405,7 +415,7 @@ components:
               GROUP BY hour, service_id
               ORDER BY hour DESC
             parameters: {}
-            format: "json"
+            format: 'json'
             maxRows: 10000
     responses:
       200:
@@ -416,26 +426,27 @@ components:
               $ref: '#/components/schemas/QueryResponse'
             example:
               columns:
-                - name: "hour"
-                  type: "timestamp"
-                - name: "service_id" 
-                  type: "string"
-                - name: "request_count"
-                  type: "number"
-                - name: "avg_response_time"
-                  type: "number"
+                - name: 'hour'
+                  type: 'timestamp'
+                - name: 'service_id'
+                  type: 'string'
+                - name: 'request_count'
+                  type: 'number'
+                - name: 'avg_response_time'
+                  type: 'number'
               rows:
-                - ["2024-01-15T15:00:00Z", "image-generation", 156, 23.4]
-                - ["2024-01-15T14:00:00Z", "image-generation", 142, 24.1]
+                - ['2024-01-15T15:00:00Z', 'image-generation', 156, 23.4]
+                - ['2024-01-15T14:00:00Z', 'image-generation', 142, 24.1]
               totalRows: 24
               executionTime: 234
-              queryId: "query-abc123"
+              queryId: 'query-abc123'
       400:
         $ref: '#/components/responses/BadRequest'
     tags: [Analytics]
 ```
 
 #### Get Query Results
+
 ```yaml
 /api/v1/analytics/query/{queryId}/results:
   get:
@@ -492,6 +503,7 @@ components:
 ### 1. Dashboard Operations
 
 #### Get User Dashboards
+
 ```yaml
 /api/v1/analytics/dashboards:
   get:
@@ -534,20 +546,20 @@ components:
               $ref: '#/components/schemas/DashboardListResponse'
             example:
               dashboards:
-                - id: "dash-executive-001"
-                  name: "Executive Summary"
-                  description: "Key business metrics and KPIs"
-                  category: "executive"
+                - id: 'dash-executive-001'
+                  name: 'Executive Summary'
+                  description: 'Key business metrics and KPIs'
+                  category: 'executive'
                   isPublic: false
-                  createdBy: "admin"
-                  createdAt: "2024-01-01T00:00:00Z"
-                  lastModified: "2024-01-15T10:30:00Z"
+                  createdBy: 'admin'
+                  createdAt: '2024-01-01T00:00:00Z'
+                  lastModified: '2024-01-15T10:30:00Z'
                   widgetCount: 8
-                  tags: ["kpis", "business", "summary"]
-                - id: "dash-ops-001"
-                  name: "System Monitoring"
-                  description: "Real-time system health and performance"
-                  category: "operational"
+                  tags: ['kpis', 'business', 'summary']
+                - id: 'dash-ops-001'
+                  name: 'System Monitoring'
+                  description: 'Real-time system health and performance'
+                  category: 'operational'
                   isPublic: true
                   refreshInterval: 30000
                   widgetCount: 12
@@ -560,6 +572,7 @@ components:
 ```
 
 #### Get Dashboard
+
 ```yaml
 /api/v1/analytics/dashboards/{dashboardId}:
   get:
@@ -608,34 +621,34 @@ components:
             schema:
               $ref: '#/components/schemas/DashboardResponse'
             example:
-              id: "dash-executive-001"
-              name: "Executive Summary"
-              description: "Key business metrics and KPIs"
+              id: 'dash-executive-001'
+              name: 'Executive Summary'
+              description: 'Key business metrics and KPIs'
               timeRange:
-                start: "2024-01-14T15:30:00Z"
-                end: "2024-01-15T15:30:00Z"
+                start: '2024-01-14T15:30:00Z'
+                end: '2024-01-15T15:30:00Z'
               widgets:
-                - id: "widget-001"
-                  type: "single_stat"
-                  title: "Total Generations Today"
+                - id: 'widget-001'
+                  type: 'single_stat'
+                  title: 'Total Generations Today'
                   position: { x: 0, y: 0, w: 6, h: 3 }
                   data:
                     value: 1247
-                    unit: "count"
+                    unit: 'count'
                     change: 156
                     percentChange: 14.3
-                    trend: "up"
-                - id: "widget-002"
-                  type: "line_chart"
-                  title: "Generation Trend"
+                    trend: 'up'
+                - id: 'widget-002'
+                  type: 'line_chart'
+                  title: 'Generation Trend'
                   position: { x: 6, y: 0, w: 12, h: 6 }
                   data:
                     series:
-                      - name: "Generations"
+                      - name: 'Generations'
                         data:
-                          - { timestamp: "2024-01-15T00:00:00Z", value: 145 }
-                          - { timestamp: "2024-01-15T01:00:00Z", value: 167 }
-              lastUpdated: "2024-01-15T15:30:00Z"
+                          - { timestamp: '2024-01-15T00:00:00Z', value: 145 }
+                          - { timestamp: '2024-01-15T01:00:00Z', value: 167 }
+              lastUpdated: '2024-01-15T15:30:00Z'
               refreshInterval: 60000
       404:
         description: Dashboard not found
@@ -645,56 +658,58 @@ components:
 ```
 
 #### Create Dashboard
+
 ```yaml
-  post:
-    summary: Create new dashboard
-    description: Create a custom dashboard with widgets
-    operationId: createDashboard
-    security:
-      - bearerAuth: []
-    requestBody:
-      required: true
+post:
+  summary: Create new dashboard
+  description: Create a custom dashboard with widgets
+  operationId: createDashboard
+  security:
+    - bearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/CreateDashboardRequest'
+        example:
+          name: 'My Custom Dashboard'
+          description: 'Custom analytics dashboard'
+          category: 'custom'
+          isPublic: false
+          refreshInterval: 30000
+          widgets:
+            - type: 'single_stat'
+              title: 'Active Users'
+              position: { x: 0, y: 0, w: 6, h: 3 }
+              config:
+                metric: 'active_users'
+                aggregation: 'count'
+                timeRange: '24h'
+                compareWith: 'previous_day'
+            - type: 'bar_chart'
+              title: 'Generations by Model'
+              position: { x: 6, y: 0, w: 12, h: 6 }
+              config:
+                metrics: ['generation_count']
+                groupBy: ['model']
+                timeRange: '7d'
+  responses:
+    201:
+      description: Dashboard created successfully
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/CreateDashboardRequest'
-          example:
-            name: "My Custom Dashboard"
-            description: "Custom analytics dashboard"
-            category: "custom"
-            isPublic: false
-            refreshInterval: 30000
-            widgets:
-              - type: "single_stat"
-                title: "Active Users"
-                position: { x: 0, y: 0, w: 6, h: 3 }
-                config:
-                  metric: "active_users"
-                  aggregation: "count"
-                  timeRange: "24h"
-                  compareWith: "previous_day"
-              - type: "bar_chart"
-                title: "Generations by Model"
-                position: { x: 6, y: 0, w: 12, h: 6 }
-                config:
-                  metrics: ["generation_count"]
-                  groupBy: ["model"]
-                  timeRange: "7d"
-    responses:
-      201:
-        description: Dashboard created successfully
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Dashboard'
-      400:
-        $ref: '#/components/responses/BadRequest'
-    tags: [Dashboards]
+            $ref: '#/components/schemas/Dashboard'
+    400:
+      $ref: '#/components/responses/BadRequest'
+  tags: [Dashboards]
 ```
 
 ### 2. Widget Operations
 
 #### Add Widget to Dashboard
+
 ```yaml
 /api/v1/analytics/dashboards/{dashboardId}/widgets:
   post:
@@ -716,20 +731,20 @@ components:
           schema:
             $ref: '#/components/schemas/WidgetConfig'
           example:
-            type: "pie_chart"
-            title: "User Distribution by Tier"
+            type: 'pie_chart'
+            title: 'User Distribution by Tier'
             position: { x: 0, y: 6, w: 8, h: 6 }
             config:
-              metric: "user_count"
-              groupBy: ["user_tier"]
-              aggregation: "count"
-              timeRange: "30d"
+              metric: 'user_count'
+              groupBy: ['user_tier']
+              aggregation: 'count'
+              timeRange: '30d'
               colors:
-                free: "#e3f2fd"
-                basic: "#2196f3"
-                professional: "#1976d2"
-                business: "#0d47a1"
-                enterprise: "#01579b"
+                free: '#e3f2fd'
+                basic: '#2196f3'
+                professional: '#1976d2'
+                business: '#0d47a1'
+                enterprise: '#01579b'
     responses:
       201:
         description: Widget added successfully
@@ -743,6 +758,7 @@ components:
 ```
 
 #### Update Widget
+
 ```yaml
 /api/v1/analytics/dashboards/{dashboardId}/widgets/{widgetId}:
   put:
@@ -809,6 +825,7 @@ components:
 ### 1. WebSocket Subscriptions
 
 #### Real-Time Metrics Subscription
+
 ```typescript
 // WebSocket connection for real-time metrics
 WebSocket: /ws/analytics/metrics
@@ -875,6 +892,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/metrics'
 ```
 
 #### Dashboard Real-Time Updates
+
 ```typescript
 // WebSocket connection for dashboard updates
 WebSocket: /ws/analytics/dashboards/{dashboardId}
@@ -914,7 +932,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
       "data": { /* updated widget data */ }
     },
     {
-      "id": "widget-002", 
+      "id": "widget-002",
       "data": { /* updated widget data */ }
     }
   ],
@@ -927,6 +945,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
 ### 1. Report Generation
 
 #### Generate Report
+
 ```yaml
 /api/v1/analytics/reports:
   post:
@@ -942,31 +961,31 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
           schema:
             $ref: '#/components/schemas/ReportRequest'
           example:
-            title: "Monthly Business Report"
-            description: "Comprehensive monthly analytics report"
-            template: "business_summary"
+            title: 'Monthly Business Report'
+            description: 'Comprehensive monthly analytics report'
+            template: 'business_summary'
             timeRange:
-              start: "2024-01-01T00:00:00Z"
-              end: "2024-01-31T23:59:59Z"
-            format: "pdf"
+              start: '2024-01-01T00:00:00Z'
+              end: '2024-01-31T23:59:59Z'
+            format: 'pdf'
             sections:
-              - type: "executive_summary"
+              - type: 'executive_summary'
                 config:
                   includeKpis: true
                   includeGrowthMetrics: true
-              - type: "user_analytics"
+              - type: 'user_analytics'
                 config:
-                  segmentation: ["tier", "region"]
+                  segmentation: ['tier', 'region']
                   includeEngagement: true
-              - type: "service_performance"
+              - type: 'service_performance'
                 config:
-                  services: ["image-generation", "user-service"]
+                  services: ['image-generation', 'user-service']
                   includeErrorAnalysis: true
             recipients:
-              - email: "executive@company.com"
-                role: "executive"
-              - email: "product@company.com"
-                role: "product_manager"
+              - email: 'executive@company.com'
+                role: 'executive'
+              - email: 'product@company.com'
+                role: 'product_manager'
     responses:
       202:
         description: Report generation started
@@ -977,22 +996,23 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
               properties:
                 reportId:
                   type: string
-                  example: "report-abc123"
+                  example: 'report-abc123'
                 status:
                   type: string
-                  example: "generating"
+                  example: 'generating'
                 estimatedTime:
                   type: integer
                   example: 120
                 statusUrl:
                   type: string
-                  example: "/api/v1/analytics/reports/report-abc123/status"
+                  example: '/api/v1/analytics/reports/report-abc123/status'
       400:
         $ref: '#/components/responses/BadRequest'
     tags: [Reports]
 ```
 
 #### Get Report Status
+
 ```yaml
 /api/v1/analytics/reports/{reportId}/status:
   get:
@@ -1015,19 +1035,20 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
             schema:
               $ref: '#/components/schemas/ReportStatus'
             example:
-              reportId: "report-abc123"
-              status: "completed"
+              reportId: 'report-abc123'
+              status: 'completed'
               progress: 100
-              generatedAt: "2024-01-15T15:35:00Z"
+              generatedAt: '2024-01-15T15:35:00Z'
               fileSize: 2048576
-              downloadUrl: "/api/v1/analytics/reports/report-abc123/download"
-              expiresAt: "2024-01-22T15:35:00Z"
+              downloadUrl: '/api/v1/analytics/reports/report-abc123/download'
+              expiresAt: '2024-01-22T15:35:00Z'
       404:
         description: Report not found
     tags: [Reports]
 ```
 
 #### Download Report
+
 ```yaml
 /api/v1/analytics/reports/{reportId}/download:
   get:
@@ -1065,6 +1086,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
 ### 2. Scheduled Reports
 
 #### Create Scheduled Report
+
 ```yaml
 /api/v1/analytics/reports/scheduled:
   post:
@@ -1080,25 +1102,25 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
           schema:
             $ref: '#/components/schemas/ScheduledReportRequest'
           example:
-            name: "Weekly Performance Report"
-            description: "Automated weekly performance metrics"
-            template: "performance_summary"
+            name: 'Weekly Performance Report'
+            description: 'Automated weekly performance metrics'
+            template: 'performance_summary'
             schedule:
-              type: "cron"
-              expression: "0 9 * * 1"
-              timezone: "America/New_York"
-            format: "pdf"
+              type: 'cron'
+              expression: '0 9 * * 1'
+              timezone: 'America/New_York'
+            format: 'pdf'
             sections:
-              - type: "service_metrics"
+              - type: 'service_metrics'
                 config:
-                  timeRange: "7d"
+                  timeRange: '7d'
                   includeComparisons: true
             delivery:
               email:
-                recipients: ["team@company.com"]
-                subject: "Weekly Performance Report - {{date}}"
+                recipients: ['team@company.com']
+                subject: 'Weekly Performance Report - {{date}}'
               webhook:
-                url: "https://company.com/webhooks/reports"
+                url: 'https://company.com/webhooks/reports'
             active: true
     responses:
       201:
@@ -1117,6 +1139,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
 ### 1. System Management
 
 #### Get System Health
+
 ```yaml
 /api/v1/analytics/admin/health:
   get:
@@ -1133,26 +1156,26 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
             schema:
               $ref: '#/components/schemas/SystemHealthResponse'
             example:
-              status: "healthy"
-              timestamp: "2024-01-15T15:30:00Z"
+              status: 'healthy'
+              timestamp: '2024-01-15T15:30:00Z'
               components:
                 ingestion:
-                  status: "healthy"
+                  status: 'healthy'
                   throughput: 1234
                   queueDepth: 45
                   errorRate: 0.001
                 processing:
-                  status: "healthy"
+                  status: 'healthy'
                   activeStreams: 8
                   processingLatency: 234
                   backpressure: false
                 storage:
-                  status: "healthy"
+                  status: 'healthy'
                   diskUsage: 0.67
                   queryPerformance: 145
                   connectionPool: 85
                 query_engine:
-                  status: "healthy"
+                  status: 'healthy'
                   activeQueries: 12
                   avgResponseTime: 234
                   cacheHitRate: 0.89
@@ -1167,6 +1190,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
 ```
 
 #### Get System Metrics
+
 ```yaml
 /api/v1/analytics/admin/metrics:
   get:
@@ -1190,15 +1214,15 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
             schema:
               $ref: '#/components/schemas/SystemMetricsResponse'
             example:
-              timeRange: "24h"
+              timeRange: '24h'
               ingestion:
                 totalEvents: 2456789
                 eventsPerSecond: 1234
                 errorRate: 0.001
                 topEventTypes:
-                  - type: "user_action"
+                  - type: 'user_action'
                     count: 1234567
-                  - type: "system_metric"
+                  - type: 'system_metric'
                     count: 987654
               processing:
                 streamsProcessed: 2456789
@@ -1214,7 +1238,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
                 cpuUsage: 0.65
                 memoryUsage: 0.72
                 diskUsage: 0.45
-                networkIO: 
+                networkIO:
                   inbound: 1234567
                   outbound: 987654
       401:
@@ -1225,6 +1249,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
 ### 2. Configuration Management
 
 #### Update System Configuration
+
 ```yaml
 /api/v1/analytics/admin/config:
   put:
@@ -1250,9 +1275,9 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
               windowSize: 300000
             storage:
               retentionPolicy:
-                raw_events: "90d"
-                aggregated_metrics: "2y"
-                user_sessions: "1y"
+                raw_events: '90d'
+                aggregated_metrics: '2y'
+                user_sessions: '1y'
               compressionEnabled: true
             alerts:
               errorRateThreshold: 0.05
@@ -1268,7 +1293,7 @@ const socket = new WebSocket('wss://api.imaginecreator.com/ws/analytics/dashboar
               properties:
                 status:
                   type: string
-                  example: "updated"
+                  example: 'updated'
                 restartRequired:
                   type: boolean
                   example: false
@@ -1299,7 +1324,7 @@ type Query {
     interval: String
     limit: Int = 1000
   ): [MetricResult!]!
-  
+
   # Dashboard operations
   dashboard(id: ID!): Dashboard
   dashboards(
@@ -1308,7 +1333,7 @@ type Query {
     limit: Int = 20
     offset: Int = 0
   ): DashboardConnection!
-  
+
   # Report operations
   report(id: ID!): Report
   reports(
@@ -1316,14 +1341,14 @@ type Query {
     limit: Int = 20
     offset: Int = 0
   ): ReportConnection!
-  
+
   # User analytics
   userAnalytics(
     userId: ID
     timeRange: TimeRangeInput!
     includeSegmentation: Boolean = false
   ): UserAnalytics!
-  
+
   # System health
   systemHealth: SystemHealth!
 }
@@ -1333,16 +1358,16 @@ type Mutation {
   createDashboard(input: CreateDashboardInput!): Dashboard!
   updateDashboard(id: ID!, input: UpdateDashboardInput!): Dashboard!
   deleteDashboard(id: ID!): Boolean!
-  
+
   # Widget management
   addWidget(dashboardId: ID!, input: WidgetInput!): Widget!
   updateWidget(id: ID!, input: WidgetInput!): Widget!
   deleteWidget(id: ID!): Boolean!
-  
+
   # Report generation
   generateReport(input: ReportInput!): ReportGeneration!
   createScheduledReport(input: ScheduledReportInput!): ScheduledReport!
-  
+
   # Alert management
   createAlert(input: AlertInput!): Alert!
   updateAlert(id: ID!, input: AlertInput!): Alert!
@@ -1356,13 +1381,13 @@ type Subscription {
     filters: JSON
     interval: Int = 5000
   ): MetricsUpdate!
-  
+
   # Dashboard updates
   dashboardUpdate(dashboardId: ID!): DashboardUpdate!
-  
+
   # Alert notifications
   alerts(severity: [AlertSeverity!]): Alert!
-  
+
   # System health updates
   systemHealthUpdate: SystemHealthUpdate!
 }
@@ -1540,7 +1565,7 @@ components:
               description: Schema version
             tags:
               type: object
-              additionalProperties: 
+              additionalProperties:
                 type: string
               description: Additional event tags
         userId:
@@ -1627,194 +1652,194 @@ components:
 ### 2. Response Schemas
 
 ```yaml
-    IngestionResponse:
-      type: object
-      required: [accepted, rejected, processingTime]
-      properties:
-        accepted:
-          type: integer
-          description: Number of events accepted for processing
-        rejected:
-          type: integer
-          description: Number of events rejected due to validation errors
-        processingTime:
-          type: integer
-          description: Processing time in milliseconds
-        batchId:
-          type: string
-          description: Unique batch identifier
-        errors:
-          type: array
-          items:
-            type: object
-            properties:
-              eventIndex:
-                type: integer
-              error:
-                type: string
-              details:
-                type: string
-          description: Validation errors for rejected events
+IngestionResponse:
+  type: object
+  required: [accepted, rejected, processingTime]
+  properties:
+    accepted:
+      type: integer
+      description: Number of events accepted for processing
+    rejected:
+      type: integer
+      description: Number of events rejected due to validation errors
+    processingTime:
+      type: integer
+      description: Processing time in milliseconds
+    batchId:
+      type: string
+      description: Unique batch identifier
+    errors:
+      type: array
+      items:
+        type: object
+        properties:
+          eventIndex:
+            type: integer
+          error:
+            type: string
+          details:
+            type: string
+      description: Validation errors for rejected events
 
-    MetricsResponse:
-      type: object
-      required: [timeRange, metrics]
-      properties:
-        timeRange:
-          $ref: '#/components/schemas/TimeRange'
-        interval:
-          type: string
-          description: Data point interval
-        metrics:
-          type: array
-          items:
-            type: object
-            properties:
-              name:
-                type: string
-              data:
-                type: array
-                items:
+MetricsResponse:
+  type: object
+  required: [timeRange, metrics]
+  properties:
+    timeRange:
+      $ref: '#/components/schemas/TimeRange'
+    interval:
+      type: string
+      description: Data point interval
+    metrics:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          data:
+            type: array
+            items:
+              type: object
+              properties:
+                timestamp:
+                  type: string
+                  format: date-time
+                value:
+                  type: number
+                groups:
                   type: object
-                  properties:
-                    timestamp:
-                      type: string
-                      format: date-time
-                    value:
-                      type: number
-                    groups:
-                      type: object
-                      additionalProperties: 
-                        type: string
-        totalDataPoints:
-          type: integer
-          description: Total number of data points returned
+                  additionalProperties:
+                    type: string
+    totalDataPoints:
+      type: integer
+      description: Total number of data points returned
 
-    SingleMetricResponse:
+SingleMetricResponse:
+  type: object
+  required: [metric, value]
+  properties:
+    metric:
+      type: string
+      description: Metric name
+    value:
+      type: number
+      description: Current metric value
+    unit:
+      type: string
+      description: Value unit (count, seconds, bytes, etc.)
+    change:
+      type: number
+      description: Absolute change from comparison period
+    percentChange:
+      type: number
+      description: Percentage change from comparison period
+    trend:
+      type: string
+      enum: [up, down, stable]
+      description: Trend direction
+    comparison:
       type: object
-      required: [metric, value]
       properties:
-        metric:
+        period:
           type: string
-          description: Metric name
         value:
           type: number
-          description: Current metric value
-        unit:
-          type: string
-          description: Value unit (count, seconds, bytes, etc.)
-        change:
+      description: Comparison period data
+    lastUpdated:
+      type: string
+      format: date-time
+
+DashboardResponse:
+  type: object
+  required: [id, name, widgets]
+  properties:
+    id:
+      type: string
+    name:
+      type: string
+    description:
+      type: string
+    category:
+      type: string
+    timeRange:
+      $ref: '#/components/schemas/TimeRange'
+    widgets:
+      type: array
+      items:
+        type: object
+        allOf:
+          - $ref: '#/components/schemas/Widget'
+          - type: object
+            properties:
+              data:
+                type: object
+                description: Widget data based on type
+    lastUpdated:
+      type: string
+      format: date-time
+    refreshInterval:
+      type: integer
+    alerts:
+      type: array
+      items:
+        $ref: '#/components/schemas/Alert'
+      description: Active alerts relevant to dashboard
+
+SystemHealthResponse:
+  type: object
+  required: [status, timestamp, components]
+  properties:
+    status:
+      type: string
+      enum: [healthy, degraded, critical]
+    timestamp:
+      type: string
+      format: date-time
+    components:
+      type: object
+      properties:
+        ingestion:
+          $ref: '#/components/schemas/ComponentHealth'
+        processing:
+          $ref: '#/components/schemas/ComponentHealth'
+        storage:
+          $ref: '#/components/schemas/ComponentHealth'
+        query_engine:
+          $ref: '#/components/schemas/ComponentHealth'
+    metrics:
+      type: object
+      properties:
+        eventsPerSecond:
           type: number
-          description: Absolute change from comparison period
-        percentChange:
+        queriesPerMinute:
           type: number
-          description: Percentage change from comparison period
-        trend:
-          type: string
-          enum: [up, down, stable]
-          description: Trend direction
-        comparison:
-          type: object
-          properties:
-            period:
-              type: string
-            value:
-              type: number
-          description: Comparison period data
-        lastUpdated:
-          type: string
-          format: date-time
-
-    DashboardResponse:
-      type: object
-      required: [id, name, widgets]
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        description:
-          type: string
-        category:
-          type: string
-        timeRange:
-          $ref: '#/components/schemas/TimeRange'
-        widgets:
-          type: array
-          items:
-            type: object
-            allOf:
-              - $ref: '#/components/schemas/Widget'
-              - type: object
-                properties:
-                  data:
-                    type: object
-                    description: Widget data based on type
-        lastUpdated:
-          type: string
-          format: date-time
-        refreshInterval:
+        dataStorageGB:
+          type: number
+        activeConnections:
           type: integer
-        alerts:
-          type: array
-          items:
-            $ref: '#/components/schemas/Alert'
-          description: Active alerts relevant to dashboard
+    uptime:
+      type: integer
+      description: Service uptime in seconds
 
-    SystemHealthResponse:
+ComponentHealth:
+  type: object
+  required: [status]
+  properties:
+    status:
+      type: string
+      enum: [healthy, warning, critical]
+    message:
+      type: string
+      description: Health status message
+    metrics:
       type: object
-      required: [status, timestamp, components]
-      properties:
-        status:
-          type: string
-          enum: [healthy, degraded, critical]
-        timestamp:
-          type: string
-          format: date-time
-        components:
-          type: object
-          properties:
-            ingestion:
-              $ref: '#/components/schemas/ComponentHealth'
-            processing:
-              $ref: '#/components/schemas/ComponentHealth'
-            storage:
-              $ref: '#/components/schemas/ComponentHealth'
-            query_engine:
-              $ref: '#/components/schemas/ComponentHealth'
-        metrics:
-          type: object
-          properties:
-            eventsPerSecond:
-              type: number
-            queriesPerMinute:
-              type: number
-            dataStorageGB:
-              type: number
-            activeConnections:
-              type: integer
-        uptime:
-          type: integer
-          description: Service uptime in seconds
-
-    ComponentHealth:
-      type: object
-      required: [status]
-      properties:
-        status:
-          type: string
-          enum: [healthy, warning, critical]
-        message:
-          type: string
-          description: Health status message
-        metrics:
-          type: object
-          additionalProperties: 
-            type: number
-          description: Component-specific metrics
-        lastCheck:
-          type: string
-          format: date-time
+      additionalProperties:
+        type: number
+      description: Component-specific metrics
+    lastCheck:
+      type: string
+      format: date-time
 ```
 
 ## Error Responses
@@ -1830,11 +1855,11 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "INVALID_QUERY"
-              message: "Invalid time range specified"
+              code: 'INVALID_QUERY'
+              message: 'Invalid time range specified'
               details:
-                field: "timeRange.start"
-                constraint: "must be before end time"
+                field: 'timeRange.start'
+                constraint: 'must be before end time'
 
     Unauthorized:
       description: Authentication required
@@ -1844,8 +1869,8 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "UNAUTHORIZED"
-              message: "Valid authentication token required"
+              code: 'UNAUTHORIZED'
+              message: 'Valid authentication token required'
 
     RateLimited:
       description: Rate limit exceeded
@@ -1868,8 +1893,8 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "RATE_LIMIT_EXCEEDED"
-              message: "Query rate limit exceeded"
+              code: 'RATE_LIMIT_EXCEEDED'
+              message: 'Query rate limit exceeded'
               details:
                 limit: 100
                 window: 3600
@@ -1921,12 +1946,12 @@ export class AnalyticsClient {
       timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
-        ...(apiKey && { 'X-API-Key': apiKey })
-      }
+        ...(apiKey && { 'X-API-Key': apiKey }),
+      },
     });
 
     // Request interceptor for auth
-    this.client.interceptors.request.use((config) => {
+    this.client.interceptors.request.use(config => {
       const token = this.getAuthToken();
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -1938,7 +1963,7 @@ export class AnalyticsClient {
   // Event ingestion
   async ingestEvents(events: AnalyticsEvent[]): Promise<IngestionResponse> {
     const response = await this.client.post('/api/v1/analytics/ingest/events', {
-      events
+      events,
     });
     return response.data;
   }
@@ -1953,45 +1978,53 @@ export class AnalyticsClient {
     interval?: string;
   }): Promise<MetricsResponse> {
     const queryParams = new URLSearchParams();
-    
+
     params.metrics.forEach(metric => queryParams.append('metrics', metric));
     queryParams.set('start', params.timeRange.start.toISOString());
     queryParams.set('end', params.timeRange.end.toISOString());
-    
+
     if (params.filters) {
       queryParams.set('filters', JSON.stringify(params.filters));
     }
-    
+
     if (params.groupBy) {
       params.groupBy.forEach(group => queryParams.append('groupBy', group));
     }
-    
+
     if (params.aggregation) {
       queryParams.set('aggregation', params.aggregation);
     }
-    
+
     if (params.interval) {
       queryParams.set('interval', params.interval);
     }
 
-    const response = await this.client.get(`/api/v1/analytics/metrics?${queryParams}`);
+    const response = await this.client.get(
+      `/api/v1/analytics/metrics?${queryParams}`
+    );
     return response.data;
   }
 
   // Dashboard operations
   async getDashboard(
-    dashboardId: string, 
+    dashboardId: string,
     timeRange?: string
   ): Promise<DashboardResponse> {
     const params = timeRange ? { timeRange } : {};
-    const response = await this.client.get(`/api/v1/analytics/dashboards/${dashboardId}`, {
-      params
-    });
+    const response = await this.client.get(
+      `/api/v1/analytics/dashboards/${dashboardId}`,
+      {
+        params,
+      }
+    );
     return response.data;
   }
 
   async createDashboard(dashboard: CreateDashboardRequest): Promise<Dashboard> {
-    const response = await this.client.post('/api/v1/analytics/dashboards', dashboard);
+    const response = await this.client.post(
+      '/api/v1/analytics/dashboards',
+      dashboard
+    );
     return response.data;
   }
 
@@ -2008,21 +2041,21 @@ export class AnalyticsClient {
     if (!this.wsClient) {
       this.wsClient = io(`${this.baseURL}/analytics/metrics`, {
         auth: {
-          token: this.getAuthToken()
-        }
+          token: this.getAuthToken(),
+        },
       });
     }
 
     const subscriptionId = `sub-${Date.now()}-${Math.random()}`;
-    
+
     this.wsClient.emit('subscribe', {
       subscriptionId,
       metrics: params.metrics,
       filters: params.filters,
-      interval: params.interval || 5000
+      interval: params.interval || 5000,
     });
 
-    this.wsClient.on('metrics_update', (data) => {
+    this.wsClient.on('metrics_update', data => {
       if (data.subscriptionId === subscriptionId) {
         onUpdate(data);
       }
@@ -2047,13 +2080,15 @@ export class AnalyticsClient {
     const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => {
-      ws.send(JSON.stringify({
-        type: 'subscribe_dashboard',
-        dashboardId
-      }));
+      ws.send(
+        JSON.stringify({
+          type: 'subscribe_dashboard',
+          dashboardId,
+        })
+      );
     };
 
-    ws.onmessage = (event) => {
+    ws.onmessage = event => {
       const data = JSON.parse(event.data);
       onUpdate(data);
     };
@@ -2063,37 +2098,52 @@ export class AnalyticsClient {
     }
 
     return () => {
-      ws.send(JSON.stringify({
-        type: 'unsubscribe_dashboard',
-        dashboardId
-      }));
+      ws.send(
+        JSON.stringify({
+          type: 'unsubscribe_dashboard',
+          dashboardId,
+        })
+      );
       ws.close();
     };
   }
 
   // Report generation
-  async generateReport(reportRequest: ReportRequest): Promise<ReportGeneration> {
-    const response = await this.client.post('/api/v1/analytics/reports', reportRequest);
+  async generateReport(
+    reportRequest: ReportRequest
+  ): Promise<ReportGeneration> {
+    const response = await this.client.post(
+      '/api/v1/analytics/reports',
+      reportRequest
+    );
     return response.data;
   }
 
   async getReportStatus(reportId: string): Promise<ReportStatus> {
-    const response = await this.client.get(`/api/v1/analytics/reports/${reportId}/status`);
+    const response = await this.client.get(
+      `/api/v1/analytics/reports/${reportId}/status`
+    );
     return response.data;
   }
 
   async downloadReport(reportId: string): Promise<Blob> {
-    const response = await this.client.get(`/api/v1/analytics/reports/${reportId}/download`, {
-      responseType: 'blob'
-    });
+    const response = await this.client.get(
+      `/api/v1/analytics/reports/${reportId}/download`,
+      {
+        responseType: 'blob',
+      }
+    );
     return response.data;
   }
 
   // GraphQL queries
-  async graphqlQuery(query: string, variables?: Record<string, any>): Promise<any> {
+  async graphqlQuery(
+    query: string,
+    variables?: Record<string, any>
+  ): Promise<any> {
     const response = await this.client.post('/api/v1/analytics/graphql', {
       query,
-      variables
+      variables,
     });
     return response.data;
   }
@@ -2114,9 +2164,9 @@ await client.ingestEvents([
     data: {
       userId: 'user-123',
       action: 'dashboard_viewed',
-      dashboardId: 'dash-456'
-    }
-  }
+      dashboardId: 'dash-456',
+    },
+  },
 ]);
 
 // Query metrics
@@ -2124,20 +2174,20 @@ const metrics = await client.getMetrics({
   metrics: ['generation_count', 'error_rate'],
   timeRange: {
     start: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    end: new Date()
+    end: new Date(),
   },
   groupBy: ['service'],
   aggregation: 'avg',
-  interval: '1h'
+  interval: '1h',
 });
 
 // Subscribe to real-time updates
 const unsubscribe = client.subscribeToMetrics(
   {
     metrics: ['generation_count'],
-    interval: 5000
+    interval: 5000,
   },
-  (data) => {
+  data => {
     console.log('Metrics update:', data);
   }
 );
@@ -2148,9 +2198,9 @@ const report = await client.generateReport({
   template: 'daily_summary',
   timeRange: {
     start: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    end: new Date()
+    end: new Date(),
   },
-  format: 'pdf'
+  format: 'pdf',
 });
 ```
 
@@ -2169,10 +2219,10 @@ class AnalyticsClient:
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()
         self.session.timeout = 30
-        
+
         if api_key:
             self.session.headers.update({'X-API-Key': api_key})
-            
+
         self.access_token = None
 
     def set_auth_token(self, token: str):
@@ -2190,7 +2240,7 @@ class AnalyticsClient:
         return response.json()
 
     def get_metrics(
-        self, 
+        self,
         metrics: List[str],
         start_time: datetime,
         end_time: datetime,
@@ -2205,20 +2255,20 @@ class AnalyticsClient:
             'end': end_time.isoformat(),
             'aggregation': aggregation
         }
-        
+
         for metric in metrics:
             params.setdefault('metrics', []).append(metric)
-            
+
         if filters:
             params['filters'] = json.dumps(filters)
-            
+
         if group_by:
             for group in group_by:
                 params.setdefault('groupBy', []).append(group)
-                
+
         if interval:
             params['interval'] = interval
-            
+
         response = self.session.get(
             f'{self.base_url}/api/v1/analytics/metrics',
             params=params
@@ -2227,15 +2277,15 @@ class AnalyticsClient:
         return response.json()
 
     def get_dashboard(
-        self, 
-        dashboard_id: str, 
+        self,
+        dashboard_id: str,
         time_range: Optional[str] = None
     ) -> Dict[str, Any]:
         """Get dashboard with data"""
         params = {}
         if time_range:
             params['timeRange'] = time_range
-            
+
         response = self.session.get(
             f'{self.base_url}/api/v1/analytics/dashboards/{dashboard_id}',
             params=params
@@ -2263,10 +2313,10 @@ class AnalyticsClient:
         """Subscribe to real-time metrics updates"""
         ws_url = self.base_url.replace('http', 'ws')
         ws_url = f"{ws_url}/ws/analytics/metrics"
-        
+
         ws = None
         subscription_id = f"sub-{int(datetime.now().timestamp())}"
-        
+
         def on_message(ws, message):
             try:
                 data = json.loads(message)
@@ -2275,7 +2325,7 @@ class AnalyticsClient:
             except Exception as e:
                 if on_error:
                     on_error(e)
-        
+
         def on_open(ws):
             subscription = {
                 'type': 'subscribe',
@@ -2285,13 +2335,13 @@ class AnalyticsClient:
             }
             if filters:
                 subscription['filters'] = filters
-                
+
             ws.send(json.dumps(subscription))
-        
+
         def on_ws_error(ws, error):
             if on_error:
                 on_error(Exception(f"WebSocket error: {error}"))
-        
+
         ws = websocket.WebSocketApp(
             ws_url,
             on_message=on_message,
@@ -2299,12 +2349,12 @@ class AnalyticsClient:
             on_error=on_ws_error,
             header={'Authorization': f'Bearer {self.access_token}'} if self.access_token else None
         )
-        
+
         # Run in background thread
         thread = threading.Thread(target=ws.run_forever)
         thread.daemon = True
         thread.start()
-        
+
         # Return unsubscribe function
         def unsubscribe():
             if ws:
@@ -2313,7 +2363,7 @@ class AnalyticsClient:
                     'subscriptionId': subscription_id
                 }))
                 ws.close()
-        
+
         return unsubscribe
 
     def generate_report(self, report_request: Dict[str, Any]) -> Dict[str, Any]:
@@ -2340,7 +2390,7 @@ class AnalyticsClient:
             stream=True
         )
         response.raise_for_status()
-        
+
         with open(file_path, 'wb') as f:
             for chunk in response.iter_content(chunk_size=8192):
                 if chunk:
@@ -2351,7 +2401,7 @@ class AnalyticsClient:
         request_data = {'query': sql}
         if parameters:
             request_data['parameters'] = parameters
-            
+
         response = self.session.post(
             f'{self.base_url}/api/v1/analytics/query',
             json=request_data
@@ -2363,7 +2413,7 @@ class AnalyticsClient:
 if __name__ == '__main__':
     client = AnalyticsClient('https://api.imaginecreator.com')
     client.set_auth_token('your-jwt-token')
-    
+
     # Ingest events
     events = [
         {
@@ -2377,7 +2427,7 @@ if __name__ == '__main__':
         }
     ]
     client.ingest_events(events)
-    
+
     # Query metrics
     metrics = client.get_metrics(
         metrics=['generation_count', 'error_rate'],
@@ -2387,17 +2437,17 @@ if __name__ == '__main__':
         interval='1h'
     )
     print(f"Retrieved {len(metrics['metrics'])} metrics")
-    
+
     # Subscribe to real-time updates
     def handle_update(data):
         print(f"Metrics update: {data}")
-    
+
     unsubscribe = client.subscribe_to_metrics(
         metrics=['generation_count'],
         on_update=handle_update,
         interval=5000
     )
-    
+
     # Generate report
     report = client.generate_report({
         'title': 'Daily Analytics Report',
@@ -2411,4 +2461,7 @@ if __name__ == '__main__':
     print(f"Report generation started: {report['reportId']}")
 ```
 
-This comprehensive API specification provides complete documentation for the Analytics Service, including REST APIs, GraphQL schema, WebSocket real-time connections, and practical client integration examples in both TypeScript and Python.
+This comprehensive API specification provides complete documentation for the
+Analytics Service, including REST APIs, GraphQL schema, WebSocket real-time
+connections, and practical client integration examples in both TypeScript and
+Python.

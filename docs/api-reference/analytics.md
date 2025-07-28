@@ -2,7 +2,10 @@
 
 ## Overview
 
-The Analytics API provides comprehensive analytics and usage tracking capabilities for the ImagineCreator platform. This independent service collects, processes, and exposes user activity metrics, system performance data, and business intelligence insights.
+The Analytics API provides comprehensive analytics and usage tracking
+capabilities for the ImagineCreator platform. This independent service collects,
+processes, and exposes user activity metrics, system performance data, and
+business intelligence insights.
 
 ## Service Information
 
@@ -16,6 +19,7 @@ The Analytics API provides comprehensive analytics and usage tracking capabiliti
 ## Data Models
 
 ### User Metrics
+
 ```typescript
 interface UserMetrics {
   userId: string;
@@ -49,11 +53,12 @@ enum MetricPeriod {
   DAY = 'day',
   WEEK = 'week',
   MONTH = 'month',
-  YEAR = 'year'
+  YEAR = 'year',
 }
 ```
 
 ### System Metrics
+
 ```typescript
 interface SystemMetrics {
   timestamp: Date;
@@ -82,6 +87,7 @@ interface SystemMetrics {
 ## User Analytics Endpoints
 
 ### Get User Analytics
+
 ```http
 GET /api/v1/analytics/users/{userId}
 Authorization: Bearer <access-token>
@@ -93,11 +99,13 @@ Query Parameters:
 ```
 
 **Example Request**:
+
 ```http
 GET /api/v1/analytics/users/user_123456?period=week&granularity=day
 ```
 
 **Response Example**:
+
 ```json
 {
   "success": true,
@@ -135,12 +143,14 @@ GET /api/v1/analytics/users/user_123456?period=week&granularity=day
 ```
 
 ### Get Current User Analytics
+
 ```http
 GET /api/v1/analytics/profile
 Authorization: Bearer <access-token>
 ```
 
 ### Export User Analytics
+
 ```http
 GET /api/v1/analytics/users/{userId}/export
 Authorization: Bearer <access-token>
@@ -152,6 +162,7 @@ Query Parameters:
 ```
 
 **Example Request**:
+
 ```http
 GET /api/v1/analytics/users/user_123456/export?format=csv&period=month
 ```
@@ -159,12 +170,14 @@ GET /api/v1/analytics/users/user_123456/export?format=csv&period=month
 ## System Analytics Endpoints (Admin)
 
 ### Get System Overview
+
 ```http
 GET /api/v1/analytics/system/overview
 Authorization: Bearer <admin-token>
 ```
 
 **Response Example**:
+
 ```json
 {
   "success": true,
@@ -201,6 +214,7 @@ Authorization: Bearer <admin-token>
 ```
 
 ### Get Service Analytics
+
 ```http
 GET /api/v1/analytics/system/services/{serviceName}
 Authorization: Bearer <admin-token>
@@ -210,6 +224,7 @@ Query Parameters:
 ```
 
 ### Get Platform Analytics
+
 ```http
 GET /api/v1/analytics/platform/analytics
 Authorization: Bearer <admin-token>
@@ -219,6 +234,7 @@ Query Parameters:
 ```
 
 **Response Example**:
+
 ```json
 {
   "success": true,
@@ -250,24 +266,30 @@ Query Parameters:
 ## Real-time Analytics
 
 ### WebSocket Connection
+
 ```javascript
 const ws = new WebSocket('wss://api.imagecreator.com/ws/analytics');
 
 // Subscribe to user analytics
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'user-analytics',
-  userId: 'user_123456'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'user-analytics',
+    userId: 'user_123456',
+  })
+);
 
 // Subscribe to system analytics (admin only)
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'system-analytics'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'system-analytics',
+  })
+);
 ```
 
 ### Real-time Updates
+
 ```json
 {
   "type": "analytics-update",
@@ -288,6 +310,7 @@ ws.send(JSON.stringify({
 ## Analytics Collection
 
 ### Record Custom Event
+
 ```http
 POST /api/v1/analytics/events
 Authorization: Bearer <access-token>
@@ -308,6 +331,7 @@ Content-Type: application/json
 ```
 
 ### Batch Record Events
+
 ```http
 POST /api/v1/analytics/events/batch
 Authorization: Bearer <access-token>
@@ -331,61 +355,63 @@ Content-Type: application/json
 
 ## Error Codes
 
-| Error Code | HTTP Status | Description | Solution |
-|------------|-------------|-------------|----------|
-| `ANALYTICS_NOT_FOUND` | 404 | Analytics data not found | Check user ID and date range |
-| `ANALYTICS_ACCESS_DENIED` | 403 | Insufficient permissions | Ensure proper authorization |
-| `ANALYTICS_INVALID_PERIOD` | 400 | Invalid time period | Use valid period values |
-| `ANALYTICS_INVALID_FORMAT` | 400 | Invalid export format | Use json, csv, or xlsx |
-| `ANALYTICS_RATE_LIMIT` | 429 | Too many requests | Reduce request frequency |
-| `ANALYTICS_PROCESSING_ERROR` | 500 | Internal processing error | Try again later |
+| Error Code                   | HTTP Status | Description               | Solution                     |
+| ---------------------------- | ----------- | ------------------------- | ---------------------------- |
+| `ANALYTICS_NOT_FOUND`        | 404         | Analytics data not found  | Check user ID and date range |
+| `ANALYTICS_ACCESS_DENIED`    | 403         | Insufficient permissions  | Ensure proper authorization  |
+| `ANALYTICS_INVALID_PERIOD`   | 400         | Invalid time period       | Use valid period values      |
+| `ANALYTICS_INVALID_FORMAT`   | 400         | Invalid export format     | Use json, csv, or xlsx       |
+| `ANALYTICS_RATE_LIMIT`       | 429         | Too many requests         | Reduce request frequency     |
+| `ANALYTICS_PROCESSING_ERROR` | 500         | Internal processing error | Try again later              |
 
 ## Rate Limits
 
-| Endpoint Category | Limit | Time Window | Description |
-|------------------|-------|-------------|-------------|
-| User Analytics | 100 requests | 1 hour | Get user analytics |
-| Export | 10 requests | 1 hour | Export operations |
-| Real-time | 1000 messages | 1 hour | WebSocket messages |
-| System Analytics | 500 requests | 1 hour | Admin system analytics |
-| Event Recording | 1000 events | 1 hour | Custom event recording |
+| Endpoint Category | Limit         | Time Window | Description            |
+| ----------------- | ------------- | ----------- | ---------------------- |
+| User Analytics    | 100 requests  | 1 hour      | Get user analytics     |
+| Export            | 10 requests   | 1 hour      | Export operations      |
+| Real-time         | 1000 messages | 1 hour      | WebSocket messages     |
+| System Analytics  | 500 requests  | 1 hour      | Admin system analytics |
+| Event Recording   | 1000 events   | 1 hour      | Custom event recording |
 
 ## Example Usage
 
 ### JavaScript/TypeScript Client
+
 ```typescript
 import { AnalyticsAPI } from '@imagine-creator/api-sdk';
 
 const analyticsAPI = new AnalyticsAPI({
   baseURL: 'https://api.imagecreator.com',
-  apiKey: 'your-api-key'
+  apiKey: 'your-api-key',
 });
 
 // Get user analytics
 const userAnalytics = await analyticsAPI.getUserAnalytics('user_123456', {
   period: 'week',
-  granularity: 'day'
+  granularity: 'day',
 });
 
 // Export analytics
 const exportUrl = await analyticsAPI.exportAnalytics('user_123456', {
   format: 'csv',
-  period: 'month'
+  period: 'month',
 });
 
 // Record custom event
 await analyticsAPI.recordEvent({
   eventType: 'feature_used',
-  eventData: { feature: 'ai_enhancement' }
+  eventData: { feature: 'ai_enhancement' },
 });
 
 // Real-time analytics
-const ws = analyticsAPI.subscribeToRealTime((update) => {
+const ws = analyticsAPI.subscribeToRealTime(update => {
   console.log('Analytics update:', update);
 });
 ```
 
 ### cURL Examples
+
 ```bash
 # Get user analytics
 curl -X GET "https://api.imagecreator.com/api/v1/analytics/users/user_123456?period=week" \

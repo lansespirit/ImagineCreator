@@ -2,7 +2,11 @@
 
 ## System Architecture Overview
 
-The Storage Service implements a distributed, cloud-native architecture designed to provide scalable file storage, intelligent content processing, and global content delivery for the ImagineCreator ecosystem. The service follows a microservices pattern with event-driven architecture to handle high-throughput storage operations while maintaining optimal performance and cost efficiency.
+The Storage Service implements a distributed, cloud-native architecture designed
+to provide scalable file storage, intelligent content processing, and global
+content delivery for the ImagineCreator ecosystem. The service follows a
+microservices pattern with event-driven architecture to handle high-throughput
+storage operations while maintaining optimal performance and cost efficiency.
 
 ## Core Architecture Pattern
 
@@ -137,41 +141,46 @@ export class FileController {
 
   @Post('/upload')
   @UseGuards(JwtAuthGuard, RateLimitGuard)
-  @UseInterceptors(FileInterceptor('file', {
-    storage: memoryStorage(),
-    limits: {
-      fileSize: 100 * 1024 * 1024, // 100MB max file size
-      files: 1
-    },
-    fileFilter: (req, file, cb) => {
-      const allowedMimes = [
-        'image/jpeg', 'image/png', 'image/webp', 
-        'image/avif', 'image/svg+xml'
-      ];
-      cb(null, allowedMimes.includes(file.mimetype));
-    }
-  }))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: {
+        fileSize: 100 * 1024 * 1024, // 100MB max file size
+        files: 1,
+      },
+      fileFilter: (req, file, cb) => {
+        const allowedMimes = [
+          'image/jpeg',
+          'image/png',
+          'image/webp',
+          'image/avif',
+          'image/svg+xml',
+        ];
+        cb(null, allowedMimes.includes(file.mimetype));
+      },
+    })
+  )
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
     @Body() uploadDto: FileUploadDto,
     @User() user: UserContext
   ): Promise<FileUploadResponseDto> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Security validation
       await this.securityService.validateFileContent(file);
-      
+
       // 2. Check for duplicates
       const fileHash = await this.calculateFileHash(file.buffer);
       const existingFile = await this.fileService.findByHash(fileHash, user.id);
-      
+
       if (existingFile && uploadDto.allowDuplicates !== true) {
         return {
           fileId: existingFile.id,
           url: existingFile.url,
           duplicate: true,
-          processingTime: Date.now() - startTime
+          processingTime: Date.now() - startTime,
         };
       }
 
@@ -191,7 +200,7 @@ export class FileController {
         hash: fileHash,
         tags: uploadDto.tags,
         description: uploadDto.description,
-        isPublic: uploadDto.isPublic || false
+        isPublic: uploadDto.isPublic || false,
       });
 
       // 5. Upload to object storage
@@ -202,8 +211,8 @@ export class FileController {
         metadata: {
           userId: user.id,
           originalName: file.originalname,
-          uploadTime: new Date().toISOString()
-        }
+          uploadTime: new Date().toISOString(),
+        },
       });
 
       // 6. Queue background processing
@@ -212,14 +221,14 @@ export class FileController {
         userId: user.id,
         originalBuffer: file.buffer,
         mimeType: file.mimetype,
-        processingOptions: uploadDto.processingOptions
+        processingOptions: uploadDto.processingOptions,
       });
 
       // 7. Update metadata with storage URLs
       await this.metadataService.updateFileUrls(fileId, {
         originalUrl: uploadResult.url,
         cdnUrl: this.generateCdnUrl(fileId),
-        status: 'processing'
+        status: 'processing',
       });
 
       return {
@@ -230,12 +239,11 @@ export class FileController {
         metadata: {
           size: file.size,
           mimeType: file.mimetype,
-          hash: fileHash
+          hash: fileHash,
         },
         processingTime: Date.now() - startTime,
-        status: 'uploaded'
+        status: 'uploaded',
       };
-
     } catch (error) {
       this.logger.error(`File upload failed for user ${user.id}`, error);
       throw new BadRequestException(`Upload failed: ${error.message}`);
@@ -262,16 +270,16 @@ export class FileController {
         fileName: initiateDto.fileName,
         totalSize: initiateDto.totalSize,
         mimeType: initiateDto.mimeType,
-        userId: user.id
+        userId: user.id,
       });
 
       // 4. Generate presigned URLs for each part
       const presignedUrls = await Promise.all(
-        Array.from({ length: totalParts }, (_, i) => 
+        Array.from({ length: totalParts }, (_, i) =>
           this.uploadService.generatePresignedUploadUrl({
             uploadId: uploadSession.uploadId,
             partNumber: i + 1,
-            expiresIn: 3600 // 1 hour
+            expiresIn: 3600, // 1 hour
           })
         )
       );
@@ -282,12 +290,13 @@ export class FileController {
         partSize,
         totalParts,
         presignedUrls,
-        expiresAt: new Date(Date.now() + 3600000).toISOString()
+        expiresAt: new Date(Date.now() + 3600000).toISOString(),
       };
-
     } catch (error) {
       this.logger.error(`Multipart upload initiation failed`, error);
-      throw new BadRequestException(`Failed to initiate upload: ${error.message}`);
+      throw new BadRequestException(
+        `Failed to initiate upload: ${error.message}`
+      );
     }
   }
 
@@ -299,8 +308,10 @@ export class FileController {
   ): Promise<FileUploadResponseDto> {
     try {
       // 1. Validate all parts were uploaded
-      const uploadSession = await this.uploadService.getUploadSession(completeDto.uploadId);
-      
+      const uploadSession = await this.uploadService.getUploadSession(
+        completeDto.uploadId
+      );
+
       if (uploadSession.userId !== user.id) {
         throw new ForbiddenException('Unauthorized access to upload session');
       }
@@ -308,7 +319,7 @@ export class FileController {
       // 2. Complete multipart upload
       const completeResult = await this.uploadService.completeMultipartUpload({
         uploadId: completeDto.uploadId,
-        parts: completeDto.parts
+        parts: completeDto.parts,
       });
 
       // 3. Create metadata record
@@ -320,7 +331,7 @@ export class FileController {
         mimeType: uploadSession.mimeType,
         size: uploadSession.totalSize,
         hash: completeResult.fileHash,
-        isPublic: false
+        isPublic: false,
       });
 
       // 4. Queue background processing
@@ -328,19 +339,20 @@ export class FileController {
         fileId: uploadSession.fileId,
         userId: user.id,
         storageKey: completeResult.storageKey,
-        mimeType: uploadSession.mimeType
+        mimeType: uploadSession.mimeType,
       });
 
       return {
         fileId: uploadSession.fileId,
         url: completeResult.url,
         cdnUrl: this.generateCdnUrl(uploadSession.fileId),
-        status: 'uploaded'
+        status: 'uploaded',
       };
-
     } catch (error) {
       this.logger.error(`Multipart upload completion failed`, error);
-      throw new BadRequestException(`Failed to complete upload: ${error.message}`);
+      throw new BadRequestException(
+        `Failed to complete upload: ${error.message}`
+      );
     }
   }
 
@@ -355,7 +367,7 @@ export class FileController {
     try {
       // 1. Get file metadata
       const fileMetadata = await this.metadataService.getFileMetadata(fileId);
-      
+
       if (!fileMetadata) {
         throw new NotFoundException('File not found');
       }
@@ -377,8 +389,10 @@ export class FileController {
       if (query.download === 'true') {
         // Direct download
         const fileStream = await this.fileService.getFileStream(fileId);
-        response.setHeader('Content-Disposition', 
-          `attachment; filename="${fileMetadata.fileName}"`);
+        response.setHeader(
+          'Content-Disposition',
+          `attachment; filename="${fileMetadata.fileName}"`
+        );
         response.setHeader('Content-Type', fileMetadata.mimeType);
         fileStream.pipe(response);
       } else if (query.format === 'metadata') {
@@ -393,14 +407,17 @@ export class FileController {
           urls: {
             original: fileMetadata.originalUrl,
             cdn: fileMetadata.cdnUrl,
-            thumbnails: fileMetadata.thumbnailUrls
+            thumbnails: fileMetadata.thumbnailUrls,
           },
           tags: fileMetadata.tags,
-          description: fileMetadata.description
+          description: fileMetadata.description,
         };
       } else {
         // Redirect to CDN or optimized version
-        const redirectUrl = this.selectOptimalUrl(fileMetadata, deliveryOptions);
+        const redirectUrl = this.selectOptimalUrl(
+          fileMetadata,
+          deliveryOptions
+        );
         response.redirect(302, redirectUrl);
       }
 
@@ -409,9 +426,8 @@ export class FileController {
         userAgent: request.headers['user-agent'],
         ip: this.getClientIp(request),
         format: query.format,
-        download: query.download === 'true'
+        download: query.download === 'true',
       });
-
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
@@ -431,7 +447,7 @@ export class FileController {
     try {
       // 1. Get file metadata and verify ownership
       const fileMetadata = await this.metadataService.getFileMetadata(fileId);
-      
+
       if (!fileMetadata) {
         throw new NotFoundException('File not found');
       }
@@ -448,7 +464,7 @@ export class FileController {
           deleted: true,
           permanent: false,
           recoverable: true,
-          recoveryDeadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days
+          recoveryDeadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
         };
       }
 
@@ -459,9 +475,8 @@ export class FileController {
         fileId,
         deleted: true,
         permanent: true,
-        recoverable: false
+        recoverable: false,
       };
-
     } catch (error) {
       if (error instanceof HttpException) {
         throw error;
@@ -491,12 +506,14 @@ export class FileController {
     return `https://${cdnDomain}/files/${fileId}`;
   }
 
-  private async queueBackgroundProcessing(options: BackgroundProcessingOptions): Promise<void> {
+  private async queueBackgroundProcessing(
+    options: BackgroundProcessingOptions
+  ): Promise<void> {
     await this.queueService.add('file-processing', options, {
       priority: options.priority || 10,
       delay: 1000, // 1 second delay to ensure upload is committed
       attempts: 3,
-      backoff: 'exponential'
+      backoff: 'exponential',
     });
   }
 }
@@ -519,37 +536,44 @@ export class ImageProcessingService {
   @Process('file-processing')
   async processImage(job: Job<BackgroundProcessingOptions>): Promise<void> {
     const { fileId, userId, processingOptions } = job.data;
-    
+
     try {
       this.logger.log(`Starting image processing for file ${fileId}`);
-      
+
       // 1. Download original image from storage
-      const originalImage = await this.objectStorageService.downloadFile(fileId);
-      
+      const originalImage =
+        await this.objectStorageService.downloadFile(fileId);
+
       // 2. Load image and extract metadata
-      const imageMetadata = await this.extractImageMetadata(originalImage.buffer);
-      
+      const imageMetadata = await this.extractImageMetadata(
+        originalImage.buffer
+      );
+
       // 3. Generate multiple thumbnail sizes
       const thumbnails = await this.generateThumbnails(originalImage.buffer, {
         sizes: [150, 300, 600, 1200],
         formats: ['webp', 'jpeg'],
-        quality: 85
+        quality: 85,
       });
 
       // 4. Optimize original image
       const optimizedVersions = await this.optimizeImage(originalImage.buffer, {
         formats: ['webp', 'avif', 'jpeg'],
         quality: processingOptions?.quality || 90,
-        progressive: true
+        progressive: true,
       });
 
       // 5. AI-powered quality assessment
-      const qualityAssessment = await this.qualityService.assessImage(originalImage.buffer);
+      const qualityAssessment = await this.qualityService.assessImage(
+        originalImage.buffer
+      );
 
       // 6. Generate enhanced version if quality is below threshold
       let enhancedVersion: Buffer | null = null;
       if (qualityAssessment.score < 7.0 && processingOptions?.enhanceQuality) {
-        enhancedVersion = await this.qualityService.enhanceImage(originalImage.buffer);
+        enhancedVersion = await this.qualityService.enhanceImage(
+          originalImage.buffer
+        );
       }
 
       // 7. Upload all versions to storage
@@ -558,12 +582,14 @@ export class ImageProcessingService {
         thumbnails,
         optimizedVersions,
         enhancedVersion,
-        userId
+        userId,
       });
 
       // 8. Extract and store visual embeddings for similarity search
-      const visualEmbedding = await this.extractVisualEmbedding(originalImage.buffer);
-      
+      const visualEmbedding = await this.extractVisualEmbedding(
+        originalImage.buffer
+      );
+
       // 9. Update metadata with processing results
       await this.metadataService.updateFileProcessingResults(fileId, {
         thumbnailUrls: uploadResults.thumbnailUrls,
@@ -573,29 +599,34 @@ export class ImageProcessingService {
         qualityAssessment,
         visualEmbedding,
         processingCompletedAt: new Date(),
-        status: 'completed'
+        status: 'completed',
       });
 
       // 10. Publish processing completion event
       await this.publishProcessingEvent(fileId, 'completed', uploadResults);
 
       this.logger.log(`Image processing completed for file ${fileId}`);
-
     } catch (error) {
       this.logger.error(`Image processing failed for file ${fileId}`, error);
-      
+
       // Update status to failed
-      await this.metadataService.updateProcessingStatus(fileId, 'failed', error.message);
-      
+      await this.metadataService.updateProcessingStatus(
+        fileId,
+        'failed',
+        error.message
+      );
+
       // Publish failure event
-      await this.publishProcessingEvent(fileId, 'failed', { error: error.message });
-      
+      await this.publishProcessingEvent(fileId, 'failed', {
+        error: error.message,
+      });
+
       throw error;
     }
   }
 
   private async generateThumbnails(
-    imageBuffer: Buffer, 
+    imageBuffer: Buffer,
     options: ThumbnailOptions
   ): Promise<ThumbnailResult[]> {
     const sharp = require('sharp');
@@ -607,12 +638,12 @@ export class ImageProcessingService {
           const thumbnail = await sharp(imageBuffer)
             .resize(size, size, {
               fit: 'inside',
-              withoutEnlargement: true
+              withoutEnlargement: true,
             })
             .toFormat(format, {
               quality: options.quality,
               progressive: format === 'jpeg',
-              effort: format === 'webp' ? 6 : undefined
+              effort: format === 'webp' ? 6 : undefined,
             })
             .toBuffer();
 
@@ -621,11 +652,13 @@ export class ImageProcessingService {
             format,
             buffer: thumbnail,
             width: size,
-            height: size
+            height: size,
           });
-
         } catch (error) {
-          this.logger.error(`Thumbnail generation failed for size ${size}, format ${format}`, error);
+          this.logger.error(
+            `Thumbnail generation failed for size ${size}, format ${format}`,
+            error
+          );
         }
       }
     }
@@ -634,7 +667,7 @@ export class ImageProcessingService {
   }
 
   private async optimizeImage(
-    imageBuffer: Buffer, 
+    imageBuffer: Buffer,
     options: OptimizationOptions
   ): Promise<OptimizedResult[]> {
     const sharp = require('sharp');
@@ -653,7 +686,7 @@ export class ImageProcessingService {
             pipeline = pipeline.webp({
               quality: options.quality,
               effort: 6,
-              lossless: options.quality >= 95
+              lossless: options.quality >= 95,
             });
             break;
 
@@ -661,7 +694,7 @@ export class ImageProcessingService {
             pipeline = pipeline.avif({
               quality: options.quality,
               effort: 8,
-              lossless: options.quality >= 95
+              lossless: options.quality >= 95,
             });
             break;
 
@@ -669,14 +702,14 @@ export class ImageProcessingService {
             pipeline = pipeline.jpeg({
               quality: options.quality,
               progressive: options.progressive,
-              mozjpeg: true
+              mozjpeg: true,
             });
             break;
 
           case 'png':
             pipeline = pipeline.png({
               compressionLevel: 9,
-              adaptiveFiltering: true
+              adaptiveFiltering: true,
             });
             break;
         }
@@ -688,26 +721,30 @@ export class ImageProcessingService {
           buffer: optimizedBuffer,
           originalSize: imageBuffer.length,
           optimizedSize: optimizedBuffer.length,
-          compressionRatio: 1 - (optimizedBuffer.length / imageBuffer.length),
+          compressionRatio: 1 - optimizedBuffer.length / imageBuffer.length,
           width: metadata.width!,
-          height: metadata.height!
+          height: metadata.height!,
         });
-
       } catch (error) {
-        this.logger.error(`Image optimization failed for format ${format}`, error);
+        this.logger.error(
+          `Image optimization failed for format ${format}`,
+          error
+        );
       }
     }
 
     return results;
   }
 
-  private async extractImageMetadata(imageBuffer: Buffer): Promise<ImageMetadata> {
+  private async extractImageMetadata(
+    imageBuffer: Buffer
+  ): Promise<ImageMetadata> {
     const sharp = require('sharp');
     const exifReader = require('exif-reader');
 
     try {
       const metadata = await sharp(imageBuffer).metadata();
-      
+
       // Extract EXIF data if available
       let exifData = {};
       if (metadata.exif) {
@@ -730,9 +767,8 @@ export class ImageProcessingService {
         isAnimated: metadata.pages ? metadata.pages > 1 : false,
         orientation: metadata.orientation,
         exif: exifData,
-        icc: metadata.icc ? metadata.icc.toString('base64') : undefined
+        icc: metadata.icc ? metadata.icc.toString('base64') : undefined,
       };
-
     } catch (error) {
       this.logger.error('Failed to extract image metadata', error);
       throw new Error('Invalid image format or corrupted file');
@@ -743,7 +779,7 @@ export class ImageProcessingService {
     try {
       // This would integrate with a computer vision service like OpenAI CLIP
       // or a custom CNN model for generating visual embeddings
-      
+
       // Placeholder implementation using perceptual hash
       const sharp = require('sharp');
       const imageHash = require('image-hash');
@@ -766,7 +802,6 @@ export class ImageProcessingService {
           }
         });
       });
-
     } catch (error) {
       this.logger.error('Failed to extract visual embedding', error);
       return [];
@@ -783,12 +818,12 @@ export class ImageProcessingService {
     const results: UploadResults = {
       thumbnailUrls: {},
       optimizedUrls: {},
-      enhancedUrl: null
+      enhancedUrl: null,
     };
 
     try {
       // Upload thumbnails
-      const thumbnailPromises = options.thumbnails.map(async (thumbnail) => {
+      const thumbnailPromises = options.thumbnails.map(async thumbnail => {
         const key = `${options.fileId}/thumbnails/${thumbnail.size}x${thumbnail.size}.${thumbnail.format}`;
         const url = await this.objectStorageService.uploadBuffer({
           key,
@@ -798,30 +833,32 @@ export class ImageProcessingService {
             userId: options.userId,
             type: 'thumbnail',
             size: `${thumbnail.size}x${thumbnail.size}`,
-            format: thumbnail.format
-          }
+            format: thumbnail.format,
+          },
         });
-        
+
         results.thumbnailUrls[`${thumbnail.size}_${thumbnail.format}`] = url;
       });
 
       // Upload optimized versions
-      const optimizedPromises = options.optimizedVersions.map(async (optimized) => {
-        const key = `${options.fileId}/optimized/${optimized.format}`;
-        const url = await this.objectStorageService.uploadBuffer({
-          key,
-          buffer: optimized.buffer,
-          contentType: `image/${optimized.format}`,
-          metadata: {
-            userId: options.userId,
-            type: 'optimized',
-            format: optimized.format,
-            compressionRatio: optimized.compressionRatio.toString()
-          }
-        });
-        
-        results.optimizedUrls[optimized.format] = url;
-      });
+      const optimizedPromises = options.optimizedVersions.map(
+        async optimized => {
+          const key = `${options.fileId}/optimized/${optimized.format}`;
+          const url = await this.objectStorageService.uploadBuffer({
+            key,
+            buffer: optimized.buffer,
+            contentType: `image/${optimized.format}`,
+            metadata: {
+              userId: options.userId,
+              type: 'optimized',
+              format: optimized.format,
+              compressionRatio: optimized.compressionRatio.toString(),
+            },
+          });
+
+          results.optimizedUrls[optimized.format] = url;
+        }
+      );
 
       // Upload enhanced version if available
       let enhancedPromise: Promise<void> = Promise.resolve();
@@ -834,8 +871,8 @@ export class ImageProcessingService {
             contentType: 'image/png', // Enhanced images are typically PNG
             metadata: {
               userId: options.userId,
-              type: 'enhanced'
-            }
+              type: 'enhanced',
+            },
           });
         })();
       }
@@ -844,11 +881,10 @@ export class ImageProcessingService {
       await Promise.all([
         ...thumbnailPromises,
         ...optimizedPromises,
-        enhancedPromise
+        enhancedPromise,
       ]);
 
       return results;
-
     } catch (error) {
       this.logger.error('Failed to upload processed versions', error);
       throw error;
@@ -856,15 +892,15 @@ export class ImageProcessingService {
   }
 
   private async publishProcessingEvent(
-    fileId: string, 
-    status: string, 
+    fileId: string,
+    status: string,
     data: any
   ): Promise<void> {
     await this.eventService.publish('file.processing.completed', {
       fileId,
       status,
       timestamp: new Date().toISOString(),
-      data
+      data,
     });
   }
 }
@@ -905,14 +941,14 @@ export class SearchService {
         createdAt: fileMetadata.createdAt,
         isPublic: fileMetadata.isPublic,
         qualityScore: fileMetadata.qualityAssessment?.score,
-        searchText: this.buildSearchText(fileMetadata)
+        searchText: this.buildSearchText(fileMetadata),
       };
 
       // 2. Index in Elasticsearch
       await this.elasticsearchClient.index({
         index: 'files',
         id: fileMetadata.fileId,
-        body: document
+        body: document,
       });
 
       // 3. Index visual embedding in vector database
@@ -923,32 +959,34 @@ export class SearchService {
           metadata: {
             userId: fileMetadata.userId,
             fileName: fileMetadata.fileName,
-            tags: fileMetadata.tags
-          }
+            tags: fileMetadata.tags,
+          },
         });
       }
 
       this.logger.log(`File ${fileMetadata.fileId} indexed successfully`);
-
     } catch (error) {
       this.logger.error(`Failed to index file ${fileMetadata.fileId}`, error);
       throw error;
     }
   }
 
-  async searchFiles(query: SearchQueryDto, user: UserContext): Promise<SearchResultsDto> {
+  async searchFiles(
+    query: SearchQueryDto,
+    user: UserContext
+  ): Promise<SearchResultsDto> {
     try {
       const startTime = Date.now();
-      
+
       // 1. Build Elasticsearch query
       const searchQuery = this.buildElasticsearchQuery(query, user);
-      
+
       // 2. Execute search
       const searchResult = await this.elasticsearchClient.search({
         index: 'files',
         body: searchQuery,
         size: query.limit || 20,
-        from: query.offset || 0
+        from: query.offset || 0,
       });
 
       // 3. Process results
@@ -959,7 +997,7 @@ export class SearchService {
         tags: hit._source.tags,
         thumbnailUrl: this.generateThumbnailUrl(hit._source.fileId, '300_webp'),
         score: hit._score,
-        highlights: hit.highlight
+        highlights: hit.highlight,
       }));
 
       // 4. Get aggregations for faceted search
@@ -970,9 +1008,8 @@ export class SearchService {
         facets,
         total: searchResult.body.hits.total.value,
         searchTime: Date.now() - startTime,
-        query: query.query
+        query: query.query,
       };
-
     } catch (error) {
       this.logger.error('File search failed', error);
       throw new BadRequestException(`Search failed: ${error.message}`);
@@ -980,16 +1017,18 @@ export class SearchService {
   }
 
   async searchSimilarImages(
-    fileId: string, 
+    fileId: string,
     options: SimilaritySearchOptions,
     user: UserContext
   ): Promise<SimilarImagesDto> {
     try {
       // 1. Get the target file's embedding
       const targetFile = await this.metadataService.getFileMetadata(fileId);
-      
+
       if (!targetFile || !targetFile.visualEmbedding) {
-        throw new BadRequestException('File not found or no visual embedding available');
+        throw new BadRequestException(
+          'File not found or no visual embedding available'
+        );
       }
 
       // 2. Perform vector similarity search
@@ -998,17 +1037,17 @@ export class SearchService {
         topK: options.limit || 20,
         threshold: options.threshold || 0.7,
         filter: {
-          userId: user.id // Only search user's files unless public search enabled
-        }
+          userId: user.id, // Only search user's files unless public search enabled
+        },
       });
 
       // 3. Get metadata for similar files
       const fileMetadata = await Promise.all(
-        similarFiles.matches.map(async (match) => {
+        similarFiles.matches.map(async match => {
           const metadata = await this.metadataService.getFileMetadata(match.id);
           return {
             ...metadata,
-            similarity: match.score
+            similarity: match.score,
           };
         })
       );
@@ -1020,19 +1059,20 @@ export class SearchService {
           fileName: file.fileName,
           thumbnailUrl: this.generateThumbnailUrl(file.fileId, '300_webp'),
           similarity: file.similarity,
-          tags: file.tags
+          tags: file.tags,
         })),
-        searchTime: Date.now() - Date.now() // Placeholder timing
+        searchTime: Date.now() - Date.now(), // Placeholder timing
       };
-
     } catch (error) {
       this.logger.error(`Similar image search failed for ${fileId}`, error);
-      throw new BadRequestException(`Similar image search failed: ${error.message}`);
+      throw new BadRequestException(
+        `Similar image search failed: ${error.message}`
+      );
     }
   }
 
   async getSearchSuggestions(
-    partial: string, 
+    partial: string,
     user: UserContext
   ): Promise<SearchSuggestionsDto> {
     try {
@@ -1047,24 +1087,24 @@ export class SearchService {
                   bool: {
                     should: [
                       { term: { userId: user.id } },
-                      { term: { isPublic: true } }
-                    ]
-                  }
-                }
-              ]
-            }
+                      { term: { isPublic: true } },
+                    ],
+                  },
+                },
+              ],
+            },
           },
           aggs: {
             tag_suggestions: {
               terms: {
                 field: 'tags.keyword',
                 include: `.*${partial}.*`,
-                size: 10
-              }
-            }
+                size: 10,
+              },
+            },
           },
-          size: 0
-        }
+          size: 0,
+        },
       });
 
       // 2. Get filename suggestions
@@ -1076,35 +1116,42 @@ export class SearchService {
               prefix: partial,
               completion: {
                 field: 'fileName.suggest',
-                size: 10
-              }
-            }
+                size: 10,
+              },
+            },
           },
           query: {
             bool: {
               should: [
                 { term: { userId: user.id } },
-                { term: { isPublic: true } }
-              ]
-            }
+                { term: { isPublic: true } },
+              ],
+            },
           },
-          size: 0
-        }
+          size: 0,
+        },
       });
 
       return {
-        tags: tagSuggestions.body.aggregations.tag_suggestions.buckets.map((bucket: any) => bucket.key),
-        filenames: filenameSuggestions.body.suggest.filename_suggest[0].options.map((option: any) => option.text),
-        partial
+        tags: tagSuggestions.body.aggregations.tag_suggestions.buckets.map(
+          (bucket: any) => bucket.key
+        ),
+        filenames:
+          filenameSuggestions.body.suggest.filename_suggest[0].options.map(
+            (option: any) => option.text
+          ),
+        partial,
       };
-
     } catch (error) {
       this.logger.error('Search suggestions failed', error);
       return { tags: [], filenames: [], partial };
     }
   }
 
-  private buildElasticsearchQuery(query: SearchQueryDto, user: UserContext): any {
+  private buildElasticsearchQuery(
+    query: SearchQueryDto,
+    user: UserContext
+  ): any {
     const must: any[] = [];
     const should: any[] = [];
     const filter: any[] = [];
@@ -1114,39 +1161,31 @@ export class SearchService {
       should.push({
         multi_match: {
           query: query.query,
-          fields: [
-            'fileName^2',
-            'description^1.5',
-            'tags^2',
-            'searchText'
-          ],
-          fuzziness: 'AUTO'
-        }
+          fields: ['fileName^2', 'description^1.5', 'tags^2', 'searchText'],
+          fuzziness: 'AUTO',
+        },
       });
 
       should.push({
         wildcard: {
-          'fileName.keyword': `*${query.query}*`
-        }
+          'fileName.keyword': `*${query.query}*`,
+        },
       });
     }
 
     // 2. Access control
     filter.push({
       bool: {
-        should: [
-          { term: { userId: user.id } },
-          { term: { isPublic: true } }
-        ]
-      }
+        should: [{ term: { userId: user.id } }, { term: { isPublic: true } }],
+      },
     });
 
     // 3. File type filter
     if (query.mimeTypes && query.mimeTypes.length > 0) {
       filter.push({
         terms: {
-          mimeType: query.mimeTypes
-        }
+          mimeType: query.mimeTypes,
+        },
       });
     }
 
@@ -1155,11 +1194,11 @@ export class SearchService {
       const sizeFilter: any = {};
       if (query.minSize) sizeFilter.gte = query.minSize;
       if (query.maxSize) sizeFilter.lte = query.maxSize;
-      
+
       filter.push({
         range: {
-          size: sizeFilter
-        }
+          size: sizeFilter,
+        },
       });
     }
 
@@ -1168,11 +1207,11 @@ export class SearchService {
       const dateFilter: any = {};
       if (query.startDate) dateFilter.gte = query.startDate;
       if (query.endDate) dateFilter.lte = query.endDate;
-      
+
       filter.push({
         range: {
-          createdAt: dateFilter
-        }
+          createdAt: dateFilter,
+        },
       });
     }
 
@@ -1180,8 +1219,8 @@ export class SearchService {
     if (query.tags && query.tags.length > 0) {
       filter.push({
         terms: {
-          'tags.keyword': query.tags
-        }
+          'tags.keyword': query.tags,
+        },
       });
     }
 
@@ -1189,17 +1228,17 @@ export class SearchService {
     const searchQuery: any = {
       query: {
         bool: {
-          filter
-        }
+          filter,
+        },
       },
       sort: this.buildSortOptions(query.sortBy, query.sortOrder),
       highlight: {
         fields: {
           fileName: {},
           description: {},
-          'tags': {}
-        }
-      }
+          tags: {},
+        },
+      },
     };
 
     if (should.length > 0) {
@@ -1214,10 +1253,10 @@ export class SearchService {
     // Add aggregations for faceted search
     searchQuery.aggs = {
       mimeTypes: {
-        terms: { field: 'mimeType.keyword' }
+        terms: { field: 'mimeType.keyword' },
       },
       tags: {
-        terms: { field: 'tags.keyword', size: 20 }
+        terms: { field: 'tags.keyword', size: 20 },
       },
       sizeBuckets: {
         range: {
@@ -1225,10 +1264,10 @@ export class SearchService {
           ranges: [
             { key: 'small', to: 1000000 }, // < 1MB
             { key: 'medium', from: 1000000, to: 10000000 }, // 1-10MB
-            { key: 'large', from: 10000000 } // > 10MB
-          ]
-        }
-      }
+            { key: 'large', from: 10000000 }, // > 10MB
+          ],
+        },
+      },
     };
 
     return searchQuery;
@@ -1236,7 +1275,7 @@ export class SearchService {
 
   private buildSortOptions(sortBy?: string, sortOrder?: string): any[] {
     const order = sortOrder === 'asc' ? 'asc' : 'desc';
-    
+
     switch (sortBy) {
       case 'name':
         return [{ 'fileName.keyword': { order } }];
@@ -1247,7 +1286,10 @@ export class SearchService {
       case 'quality':
         return [{ qualityScore: { order } }];
       default:
-        return [{ _score: { order: 'desc' } }, { createdAt: { order: 'desc' } }];
+        return [
+          { _score: { order: 'desc' } },
+          { createdAt: { order: 'desc' } },
+        ];
     }
   }
 
@@ -1255,18 +1297,21 @@ export class SearchService {
     if (!aggregations) return {};
 
     return {
-      mimeTypes: aggregations.mimeTypes?.buckets?.map((bucket: any) => ({
-        value: bucket.key,
-        count: bucket.doc_count
-      })) || [],
-      tags: aggregations.tags?.buckets?.map((bucket: any) => ({
-        value: bucket.key,
-        count: bucket.doc_count
-      })) || [],
-      sizes: aggregations.sizeBuckets?.buckets?.map((bucket: any) => ({
-        value: bucket.key,
-        count: bucket.doc_count
-      })) || []
+      mimeTypes:
+        aggregations.mimeTypes?.buckets?.map((bucket: any) => ({
+          value: bucket.key,
+          count: bucket.doc_count,
+        })) || [],
+      tags:
+        aggregations.tags?.buckets?.map((bucket: any) => ({
+          value: bucket.key,
+          count: bucket.doc_count,
+        })) || [],
+      sizes:
+        aggregations.sizeBuckets?.buckets?.map((bucket: any) => ({
+          value: bucket.key,
+          count: bucket.doc_count,
+        })) || [],
     };
   }
 
@@ -1274,7 +1319,7 @@ export class SearchService {
     const parts = [
       metadata.fileName,
       metadata.description,
-      ...(metadata.tags || [])
+      ...(metadata.tags || []),
     ].filter(Boolean);
 
     return parts.join(' ').toLowerCase();
@@ -1289,9 +1334,13 @@ export class SearchService {
     // Initialize vector database client (Pinecone, Weaviate, or similar)
     // This is a placeholder implementation
     this.vectorClient = {
-      upsert: async (data) => { /* Implementation */ },
-      query: async (query) => ({ matches: [] }),
-      delete: async (id) => { /* Implementation */ }
+      upsert: async data => {
+        /* Implementation */
+      },
+      query: async query => ({ matches: [] }),
+      delete: async id => {
+        /* Implementation */
+      },
     } as any;
   }
 }
@@ -1316,15 +1365,18 @@ export class ObjectStorageService {
     try {
       // 1. Determine storage tier based on file characteristics
       const storageTier = this.determineStorageTier(options);
-      
+
       // 2. Generate storage key with partitioning
-      const storageKey = this.generateStorageKey(options.fileId, options.userId);
-      
+      const storageKey = this.generateStorageKey(
+        options.fileId,
+        options.userId
+      );
+
       // 3. Upload to primary storage
       const primaryResult = await this.uploadToPrimaryStorage({
         ...options,
         storageKey,
-        tier: storageTier
+        tier: storageTier,
       });
 
       // 4. Replicate to secondary regions asynchronously
@@ -1338,9 +1390,8 @@ export class ObjectStorageService {
         cdnUrl: this.generateCdnUrl(storageKey),
         storageKey,
         tier: storageTier,
-        size: options.buffer.length
+        size: options.buffer.length,
       };
-
     } catch (error) {
       this.logger.error('File upload failed', error);
       throw new Error(`Upload failed: ${error.message}`);
@@ -1350,17 +1401,19 @@ export class ObjectStorageService {
   private determineStorageTier(options: UploadOptions): StorageTier {
     const size = options.buffer.length;
     const isImage = options.mimeType?.startsWith('image/');
-    
+
     // Hot tier: Recent uploads, frequently accessed
-    if (size < 10 * 1024 * 1024 && isImage) { // < 10MB images
+    if (size < 10 * 1024 * 1024 && isImage) {
+      // < 10MB images
       return StorageTier.HOT;
     }
-    
+
     // Standard tier: Regular files
-    if (size < 100 * 1024 * 1024) { // < 100MB
+    if (size < 100 * 1024 * 1024) {
+      // < 100MB
       return StorageTier.STANDARD;
     }
-    
+
     // Cold tier: Large files, archive candidates
     return StorageTier.COLD;
   }
@@ -1369,11 +1422,13 @@ export class ObjectStorageService {
     // Partition by user ID prefix for even distribution
     const partition = userId.substring(0, 2);
     const date = new Date().toISOString().substring(0, 7); // YYYY-MM
-    
+
     return `files/${partition}/${date}/${fileId}`;
   }
 
-  private async uploadToPrimaryStorage(options: EnhancedUploadOptions): Promise<UploadResult> {
+  private async uploadToPrimaryStorage(
+    options: EnhancedUploadOptions
+  ): Promise<UploadResult> {
     const params: AWS.S3.PutObjectRequest = {
       Bucket: this.getPrimaryBucket(options.tier),
       Key: options.storageKey,
@@ -1383,38 +1438,43 @@ export class ObjectStorageService {
         userId: options.userId,
         originalName: options.originalName || '',
         uploadTime: new Date().toISOString(),
-        tier: options.tier
+        tier: options.tier,
       },
       StorageClass: this.getS3StorageClass(options.tier),
-      ServerSideEncryption: 'AES256'
+      ServerSideEncryption: 'AES256',
     };
 
     const result = await this.s3Client.upload(params).promise();
-    
+
     return {
       url: result.Location,
       etag: result.ETag,
-      versionId: result.VersionId
+      versionId: result.VersionId,
     };
   }
 
   private async replicateToSecondaryRegions(
-    storageKey: string, 
-    buffer: Buffer, 
+    storageKey: string,
+    buffer: Buffer,
     tier: StorageTier
   ): Promise<void> {
-    const secondaryRegions = this.configService.get<string[]>('SECONDARY_REGIONS', []);
-    
-    const replicationPromises = secondaryRegions.map(async (region) => {
+    const secondaryRegions = this.configService.get<string[]>(
+      'SECONDARY_REGIONS',
+      []
+    );
+
+    const replicationPromises = secondaryRegions.map(async region => {
       try {
         const regionalClient = this.getRegionalClient(region);
-        await regionalClient.upload({
-          Bucket: this.getRegionalBucket(region, tier),
-          Key: storageKey,
-          Body: buffer,
-          StorageClass: this.getS3StorageClass(tier)
-        }).promise();
-        
+        await regionalClient
+          .upload({
+            Bucket: this.getRegionalBucket(region, tier),
+            Key: storageKey,
+            Body: buffer,
+            StorageClass: this.getS3StorageClass(tier),
+          })
+          .promise();
+
         this.logger.log(`File replicated to ${region}: ${storageKey}`);
       } catch (error) {
         this.logger.error(`Replication failed for ${region}`, error);
@@ -1429,10 +1489,11 @@ export class ObjectStorageService {
   private getPrimaryBucket(tier: StorageTier): string {
     const buckets = {
       [StorageTier.HOT]: this.configService.get<string>('S3_HOT_BUCKET'),
-      [StorageTier.STANDARD]: this.configService.get<string>('S3_STANDARD_BUCKET'),
-      [StorageTier.COLD]: this.configService.get<string>('S3_COLD_BUCKET')
+      [StorageTier.STANDARD]:
+        this.configService.get<string>('S3_STANDARD_BUCKET'),
+      [StorageTier.COLD]: this.configService.get<string>('S3_COLD_BUCKET'),
     };
-    
+
     return buckets[tier];
   }
 
@@ -1440,17 +1501,21 @@ export class ObjectStorageService {
     const classes = {
       [StorageTier.HOT]: 'STANDARD',
       [StorageTier.STANDARD]: 'STANDARD_IA',
-      [StorageTier.COLD]: 'GLACIER_IR'
+      [StorageTier.COLD]: 'GLACIER_IR',
     };
-    
+
     return classes[tier];
   }
 }
 ```
 
-This comprehensive architecture document provides the technical foundation for building a robust, scalable Storage Service that can handle enterprise-level file management, intelligent content processing, and global content delivery while maintaining optimal performance, security, and cost efficiency.
+This comprehensive architecture document provides the technical foundation for
+building a robust, scalable Storage Service that can handle enterprise-level
+file management, intelligent content processing, and global content delivery
+while maintaining optimal performance, security, and cost efficiency.
 
 The architecture follows cloud-native principles with:
+
 - **Multi-tier storage** for cost optimization
 - **Event-driven processing** for scalability
 - **Global CDN integration** for performance
@@ -1458,4 +1523,5 @@ The architecture follows cloud-native principles with:
 - **Vector search capabilities** for discovery
 - **Comprehensive security** throughout all layers
 
-The next step would be to create the API specification document to complete the Storage Service documentation.
+The next step would be to create the API specification document to complete the
+Storage Service documentation.

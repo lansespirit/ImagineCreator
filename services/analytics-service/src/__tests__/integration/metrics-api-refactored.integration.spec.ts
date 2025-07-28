@@ -4,11 +4,11 @@ import { JwtModule } from '@nestjs/jwt';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import * as request from 'supertest';
-import { 
+import {
   setupIntegrationTest,
   TestDataFactory,
   TestDatabaseSeeder,
-  testSetup 
+  testSetup,
 } from '@imagine-creator/shared/testing';
 import { UserMetric } from '../../entities/user-metric.entity';
 import { MetricsController } from '../../metrics.controller';
@@ -30,7 +30,7 @@ describe('Metrics API Integration Tests', () => {
 
     // Create NestJS application with test module
     const moduleFixture = testSetup.module;
-    
+
     // Add service-specific modules
     const testModule = moduleFixture
       .overrideProvider('TypeSafeConfigService')
@@ -64,7 +64,7 @@ describe('Metrics API Integration Tests', () => {
         category: 'user_action',
         action: 'login',
         value: 1,
-        metadata: { userAgent: 'test-browser' }
+        metadata: { userAgent: 'test-browser' },
       };
 
       const response = await request(app.getHttpServer())
@@ -75,12 +75,12 @@ describe('Metrics API Integration Tests', () => {
 
       expect(response.body).toMatchObject({
         success: true,
-        message: 'Metric recorded successfully'
+        message: 'Metric recorded successfully',
       });
 
       // Verify metric was saved using test assertions
       await testSetup.assert.assertRecordCount(UserMetric, 1, testSetup.dbManager);
-      
+
       const savedMetric = await testSetup.assert.assertRecordExists(
         UserMetric,
         { userId, category: 'user_action', action: 'login' },
@@ -95,7 +95,7 @@ describe('Metrics API Integration Tests', () => {
       const invalidData = {
         category: '', // Invalid: empty category
         action: 'test',
-        value: 'not-a-number' // Invalid: non-numeric value
+        value: 'not-a-number', // Invalid: non-numeric value
       };
 
       await request(app.getHttpServer())
@@ -127,7 +127,7 @@ describe('Metrics API Integration Tests', () => {
         page: 1,
         limit: 3,
         total: 5,
-        totalPages: 2
+        totalPages: 2,
       });
     });
 
@@ -140,12 +140,12 @@ describe('Metrics API Integration Tests', () => {
         .set('Authorization', `Bearer ${authToken}`)
         .query({
           startDate: yesterday.toISOString(),
-          endDate: tomorrow.toISOString()
+          endDate: tomorrow.toISOString(),
         })
         .expect(200);
 
       expect(response.body.data.length).toBeGreaterThan(0);
-      
+
       // Verify all metrics are within date range
       response.body.data.forEach(metric => {
         const metricDate = new Date(metric.timestamp);
@@ -181,7 +181,7 @@ describe('Metrics API Integration Tests', () => {
 
       expect(response.headers['content-type']).toContain('text/csv');
       expect(typeof response.text).toBe('string');
-      
+
       // Should have header row + 10 data rows
       const lines = response.text.split('\n').filter(line => line.trim());
       expect(lines.length).toBe(11);
@@ -198,9 +198,7 @@ describe('Metrics API Integration Tests', () => {
 
   describe('Authentication and Authorization', () => {
     it('should reject requests without authentication token', async () => {
-      await request(app.getHttpServer())
-        .get('/metrics')
-        .expect(401);
+      await request(app.getHttpServer()).get('/metrics').expect(401);
     });
 
     it('should reject requests with invalid token', async () => {
@@ -214,7 +212,7 @@ describe('Metrics API Integration Tests', () => {
       // Create metrics for different users
       await seeder.seedTestMetrics('user-1', 3);
       await seeder.seedTestMetrics('user-2', 5);
-      
+
       // Create token for user-1
       const user1Token = testSetup.createJwtToken('user-1');
 

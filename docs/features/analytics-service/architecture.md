@@ -2,7 +2,11 @@
 
 ## System Architecture Overview
 
-The Analytics Service implements a modern data analytics platform designed to provide real-time insights, comprehensive reporting, and business intelligence for the ImagineCreator ecosystem. The service follows a lambda architecture pattern, combining real-time streaming analytics with batch processing capabilities to deliver both immediate insights and deep historical analysis.
+The Analytics Service implements a modern data analytics platform designed to
+provide real-time insights, comprehensive reporting, and business intelligence
+for the ImagineCreator ecosystem. The service follows a lambda architecture
+pattern, combining real-time streaming analytics with batch processing
+capabilities to deliver both immediate insights and deep historical analysis.
 
 ## Core Architecture Pattern
 
@@ -135,47 +139,43 @@ export class DataIngestionController {
     @Headers('x-service-id') serviceId: string
   ): Promise<IngestionResponse> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Rate limiting and quota validation
       await this.rateLimiter.checkLimit(serviceId, events.length);
-      
+
       // 2. Schema validation
       const validationResults = await Promise.all(
         events.map(event => this.schemaRegistry.validateEvent(event))
       );
-      
-      const validEvents = events.filter((_, index) => 
-        validationResults[index].valid
+
+      const validEvents = events.filter(
+        (_, index) => validationResults[index].valid
       );
-      
+
       // 3. Event enrichment
       const enrichedEvents = await this.eventProcessor.enrichEvents(
         validEvents,
         { serviceId, timestamp: new Date() }
       );
-      
+
       // 4. Async processing via Kafka
-      const publishResults = await this.eventProcessor.publishToKafka(
-        enrichedEvents
-      );
-      
+      const publishResults =
+        await this.eventProcessor.publishToKafka(enrichedEvents);
+
       // 5. Record ingestion metrics
       this.metricsCollector.recordEventIngestion({
         serviceId,
         eventCount: validEvents.length,
         invalidCount: events.length - validEvents.length,
-        processingTime: Date.now() - startTime
+        processingTime: Date.now() - startTime,
       });
-      
+
       return {
         accepted: validEvents.length,
         rejected: events.length - validEvents.length,
-        errors: validationResults
-          .filter(r => !r.valid)
-          .map(r => r.error)
+        errors: validationResults.filter(r => !r.valid).map(r => r.error),
       };
-      
     } catch (error) {
       this.metricsCollector.recordIngestionError(error);
       throw new AnalyticsException(`Event ingestion failed: ${error.message}`);
@@ -193,12 +193,12 @@ export class DataIngestionController {
       metrics,
       serviceId
     );
-    
+
     await this.eventProcessor.publishToKafka(processedMetrics, 'metrics');
   }
 
   @Post('/traces')
-  @UseGuards(OpenTelemetryGuard) 
+  @UseGuards(OpenTelemetryGuard)
   async ingestTraces(
     @Body() traces: OpenTelemetryTrace[],
     @Headers('x-service-id') serviceId: string
@@ -208,7 +208,7 @@ export class DataIngestionController {
       traces,
       serviceId
     );
-    
+
     await this.eventProcessor.publishToKafka(processedTraces, 'traces');
   }
 }
@@ -226,7 +226,7 @@ export class EventProcessor {
     context: EventContext
   ): Promise<EnrichedEvent[]> {
     return Promise.all(
-      events.map(async (event) => {
+      events.map(async event => {
         // 1. Add standard metadata
         const enrichedEvent: EnrichedEvent = {
           ...event,
@@ -235,8 +235,10 @@ export class EventProcessor {
             ingestionTime: context.timestamp,
             serviceId: context.serviceId,
             eventId: this.generateEventId(),
-            schemaVersion: await this.schemaRegistry.getLatestVersion(event.type)
-          }
+            schemaVersion: await this.schemaRegistry.getLatestVersion(
+              event.type
+            ),
+          },
         };
 
         // 2. Geographic enrichment for user events
@@ -248,16 +250,14 @@ export class EventProcessor {
 
         // 3. User segment enrichment
         if (event.data.userId) {
-          enrichedEvent.userSegment = await this.enrichmentService.getUserSegment(
-            event.data.userId
-          );
+          enrichedEvent.userSegment =
+            await this.enrichmentService.getUserSegment(event.data.userId);
         }
 
         // 4. Cost attribution for generation events
         if (event.type === 'generation_completed') {
-          enrichedEvent.cost = await this.enrichmentService.calculateEventCost(
-            event
-          );
+          enrichedEvent.cost =
+            await this.enrichmentService.calculateEventCost(event);
         }
 
         return enrichedEvent;
@@ -271,8 +271,8 @@ export class EventProcessor {
   ): Promise<PublishResult[]> {
     // Partition events by type for optimal processing
     const partitionedEvents = this.partitionEventsByType(events);
-    
-    const publishPromises = partitionedEvents.map(async (partition) => {
+
+    const publishPromises = partitionedEvents.map(async partition => {
       return this.kafkaProducer.send({
         topic,
         messages: partition.events.map(event => ({
@@ -283,9 +283,9 @@ export class EventProcessor {
           headers: {
             'schema-version': event.metadata.schemaVersion,
             'event-type': event.type,
-            'service-id': event.metadata.serviceId
-          }
-        }))
+            'service-id': event.metadata.serviceId,
+          },
+        })),
       });
     });
 
@@ -294,7 +294,7 @@ export class EventProcessor {
 
   private partitionEventsByType(events: EnrichedEvent[]): EventPartition[] {
     const partitions = new Map<string, EnrichedEvent[]>();
-    
+
     events.forEach(event => {
       const partitionKey = `${event.type}-${event.metadata.serviceId}`;
       if (!partitions.has(partitionKey)) {
@@ -305,7 +305,7 @@ export class EventProcessor {
 
     return Array.from(partitions.entries()).map(([partitionKey, events]) => ({
       partitionKey,
-      events
+      events,
     }));
   }
 }
@@ -318,7 +318,7 @@ export class EventProcessor {
 export class StreamProcessingEngine {
   private flinkEnvironment: StreamExecutionEnvironment;
   private alertingService: AlertingService;
-  
+
   constructor(
     private readonly alertingService: AlertingService,
     private readonly aggregationService: AggregationService,
@@ -344,10 +344,10 @@ export class StreamProcessingEngine {
 
     // 3. Real-time aggregations
     await this.setupRealTimeAggregations(eventStream);
-    
+
     // 4. Anomaly detection
     await this.setupAnomalyDetection(eventStream);
-    
+
     // 5. Complex Event Processing
     await this.setupComplexEventProcessing(eventStream);
 
@@ -444,8 +444,10 @@ export class StreamProcessingEngine {
       .where(event => event.type === 'generation_completed')
       .within(Time.minutes(10));
 
-    const userJourneyStream = CEP
-      .pattern(eventStream.keyBy(event => event.data.userId), userJourneyPattern)
+    const userJourneyStream = CEP.pattern(
+      eventStream.keyBy(event => event.data.userId),
+      userJourneyPattern
+    )
       .select(new UserJourneySelector())
       .name('user-journey-cep');
 
@@ -461,8 +463,10 @@ export class StreamProcessingEngine {
       .optional()
       .within(Time.minutes(15));
 
-    const healthStream = CEP
-      .pattern(eventStream.keyBy(event => event.metadata.serviceId), healthPattern)
+    const healthStream = CEP.pattern(
+      eventStream.keyBy(event => event.metadata.serviceId),
+      healthPattern
+    )
       .select(new SystemHealthSelector())
       .name('system-health-cep');
 
@@ -476,8 +480,10 @@ export class StreamProcessingEngine {
       .where(new DifferentIPCondition())
       .within(Time.minutes(5));
 
-    const fraudStream = CEP
-      .pattern(eventStream.keyBy(event => event.data.userId), fraudPattern)
+    const fraudStream = CEP.pattern(
+      eventStream.keyBy(event => event.data.userId),
+      fraudPattern
+    )
       .select(new FraudDetectionSelector())
       .name('fraud-detection-cep');
 
@@ -485,23 +491,18 @@ export class StreamProcessingEngine {
     userJourneyStream
       .addSink(new ClickHouseSink<UserJourney>('user_journeys'))
       .name('journey-sink');
-      
-    healthStream
-      .addSink(new AlertingSink())
-      .name('health-alerts');
-      
-    fraudStream
-      .addSink(new AlertingSink())
-      .name('fraud-alerts');
+
+    healthStream.addSink(new AlertingSink()).name('health-alerts');
+
+    fraudStream.addSink(new AlertingSink()).name('fraud-alerts');
   }
 }
 
 // Custom aggregators for different metrics
-export class EventAggregator implements AggregateFunction<
-  AnalyticsEvent, 
-  EventAccumulator, 
-  AggregatedMetrics
-> {
+export class EventAggregator
+  implements
+    AggregateFunction<AnalyticsEvent, EventAccumulator, AggregatedMetrics>
+{
   createAccumulator(): EventAccumulator {
     return {
       count: 0,
@@ -509,32 +510,35 @@ export class EventAggregator implements AggregateFunction<
       totalResponseTime: 0,
       uniqueUsers: new Set(),
       totalCost: 0,
-      eventsByType: new Map()
+      eventsByType: new Map(),
     };
   }
 
   add(event: AnalyticsEvent, accumulator: EventAccumulator): EventAccumulator {
     accumulator.count++;
-    
-    if (event.type === 'error' || (event.data.status && event.data.status >= 400)) {
+
+    if (
+      event.type === 'error' ||
+      (event.data.status && event.data.status >= 400)
+    ) {
       accumulator.errorCount++;
     }
-    
+
     if (event.data.responseTime) {
       accumulator.totalResponseTime += event.data.responseTime;
     }
-    
+
     if (event.data.userId) {
       accumulator.uniqueUsers.add(event.data.userId);
     }
-    
+
     if (event.cost) {
       accumulator.totalCost += event.cost;
     }
-    
+
     const currentCount = accumulator.eventsByType.get(event.type) || 0;
     accumulator.eventsByType.set(event.type, currentCount + 1);
-    
+
     return accumulator;
   }
 
@@ -547,7 +551,7 @@ export class EventAggregator implements AggregateFunction<
       uniqueUsers: accumulator.uniqueUsers.size,
       totalCost: accumulator.totalCost,
       eventBreakdown: Object.fromEntries(accumulator.eventsByType),
-      throughput: accumulator.count / 60 // events per second over 1 minute window
+      throughput: accumulator.count / 60, // events per second over 1 minute window
     };
   }
 
@@ -558,12 +562,12 @@ export class EventAggregator implements AggregateFunction<
       totalResponseTime: acc1.totalResponseTime + acc2.totalResponseTime,
       uniqueUsers: new Set([...acc1.uniqueUsers, ...acc2.uniqueUsers]),
       totalCost: acc1.totalCost + acc2.totalCost,
-      eventsByType: this.mergeMaps(acc1.eventsByType, acc2.eventsByType)
+      eventsByType: this.mergeMaps(acc1.eventsByType, acc2.eventsByType),
     };
   }
 
   private mergeMaps(
-    map1: Map<string, number>, 
+    map1: Map<string, number>,
     map2: Map<string, number>
   ): Map<string, number> {
     const merged = new Map(map1);
@@ -609,19 +613,20 @@ export class AnalyticsResolver {
       filters: args.filters,
       timeRange: args.timeRange,
       groupBy: args.groupBy,
-      aggregation: args.aggregation
+      aggregation: args.aggregation,
     });
 
     // 4. Check cache
     const cacheKey = this.buildCacheKey(query, user);
     const cached = await this.cacheManager.get<MetricDataPoint[]>(cacheKey);
-    
+
     if (cached) {
       return cached;
     }
 
     // 5. Execute query
-    const results = await this.queryEngine.executeQuery<MetricDataPoint[]>(query);
+    const results =
+      await this.queryEngine.executeQuery<MetricDataPoint[]>(query);
 
     // 6. Cache results with appropriate TTL
     const ttl = this.calculateCacheTTL(args.timeRange);
@@ -639,7 +644,7 @@ export class AnalyticsResolver {
   ): Promise<DashboardData> {
     // 1. Load dashboard configuration
     const dashboard = await this.queryEngine.getDashboardConfig(dashboardId);
-    
+
     if (!dashboard) {
       throw new NotFoundException(`Dashboard ${dashboardId} not found`);
     }
@@ -648,10 +653,10 @@ export class AnalyticsResolver {
     await this.authService.checkDashboardAccess(user, dashboard);
 
     // 3. Execute all widget queries in parallel
-    const widgetPromises = dashboard.widgets.map(async (widget) => {
+    const widgetPromises = dashboard.widgets.map(async widget => {
       const query = this.queryEngine.buildWidgetQuery(widget, timeRange);
       const cacheKey = this.buildWidgetCacheKey(widget, timeRange, user);
-      
+
       // Check cache first
       const cached = await this.cacheManager.get(cacheKey);
       if (cached) {
@@ -660,11 +665,11 @@ export class AnalyticsResolver {
 
       // Execute query
       const data = await this.queryEngine.executeQuery(query);
-      
+
       // Cache results
       const ttl = this.calculateWidgetCacheTTL(widget.type, timeRange);
       await this.cacheManager.set(cacheKey, data, ttl);
-      
+
       return { ...widget, data };
     });
 
@@ -675,7 +680,7 @@ export class AnalyticsResolver {
       title: dashboard.title,
       widgets,
       lastUpdated: new Date(),
-      refreshInterval: dashboard.refreshInterval
+      refreshInterval: dashboard.refreshInterval,
     };
   }
 
@@ -687,7 +692,7 @@ export class AnalyticsResolver {
   ): Promise<AlertRule> {
     // 1. Validate alert rule configuration
     const validationResult = await this.queryEngine.validateAlertRule(input);
-    
+
     if (!validationResult.valid) {
       throw new BadRequestException(validationResult.errors);
     }
@@ -696,7 +701,7 @@ export class AnalyticsResolver {
     const alertRule = await this.queryEngine.createAlertRule({
       ...input,
       createdBy: user.id,
-      createdAt: new Date()
+      createdAt: new Date(),
     });
 
     // 3. Register with alerting engine
@@ -723,7 +728,7 @@ export class AnalyticsResolver {
       userId: user.id,
       metrics: args.metrics,
       filters: args.filters,
-      interval: args.interval || 5000 // 5 seconds default
+      interval: args.interval || 5000, // 5 seconds default
     });
   }
 }
@@ -743,40 +748,42 @@ export class QueryEngine {
       where: this.buildWhereClause(request.filters, request.timeRange),
       groupBy: this.buildGroupByClause(request.groupBy, request.timeRange),
       orderBy: 'timestamp DESC',
-      limit: request.limit || 1000
+      limit: request.limit || 1000,
     };
 
     // Apply query optimizations
     return this.queryOptimizer.optimize(baseQuery, {
       availableIndexes: this.getAvailableIndexes(baseQuery.from),
-      statisticalInfo: this.getTableStatistics(baseQuery.from)
+      statisticalInfo: this.getTableStatistics(baseQuery.from),
     });
   }
 
   async executeQuery<T>(query: OptimizedQuery): Promise<T> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Execute query with timeout
       const result = await this.clickHouseClient.query({
         query: query.sql,
         parameters: query.parameters,
-        timeout: 30000 // 30 seconds
+        timeout: 30000, // 30 seconds
       });
 
       // 2. Transform results
-      const transformed = await this.transformResults<T>(result.data, query.schema);
+      const transformed = await this.transformResults<T>(
+        result.data,
+        query.schema
+      );
 
       // 3. Record query performance metrics
       this.recordQueryMetrics({
         query: query.sql,
         executionTime: Date.now() - startTime,
         rowCount: result.rows,
-        success: true
+        success: true,
       });
 
       return transformed;
-
     } catch (error) {
       // Record failure metrics
       this.recordQueryMetrics({
@@ -784,7 +791,7 @@ export class QueryEngine {
         executionTime: Date.now() - startTime,
         rowCount: 0,
         success: false,
-        error: error.message
+        error: error.message,
       });
 
       throw new QueryExecutionException(`Query failed: ${error.message}`);
@@ -801,25 +808,30 @@ export class QueryEngine {
       query: this.buildMetricsQuery({
         metrics: config.metrics,
         filters: config.filters,
-        timeRange: { 
+        timeRange: {
           start: new Date(Date.now() - 300000), // Last 5 minutes
-          end: new Date() 
-        }
+          end: new Date(),
+        },
       }),
-      interval: config.interval
+      interval: config.interval,
     });
 
     // 2. Set up periodic query execution
     const intervalHandle = setInterval(async () => {
       try {
-        const results = await this.executeQuery<MetricDataPoint[]>(subscription.query);
+        const results = await this.executeQuery<MetricDataPoint[]>(
+          subscription.query
+        );
         await this.subscriptionManager.publishUpdate(subscription.channel, {
           timestamp: new Date(),
           metrics: results,
-          subscriptionId: subscription.id
+          subscriptionId: subscription.id,
         });
       } catch (error) {
-        console.error(`Subscription query failed for user ${config.userId}:`, error);
+        console.error(
+          `Subscription query failed for user ${config.userId}:`,
+          error
+        );
       }
     }, config.interval);
 
@@ -831,7 +843,7 @@ export class QueryEngine {
   }
 
   private buildSelectClause(
-    metrics: string[], 
+    metrics: string[],
     aggregation: AggregationType
   ): string {
     const aggregationMap = {
@@ -840,21 +852,23 @@ export class QueryEngine {
       [AggregationType.COUNT]: 'count',
       [AggregationType.MAX]: 'max',
       [AggregationType.MIN]: 'min',
-      [AggregationType.PERCENTILE]: 'quantile'
+      [AggregationType.PERCENTILE]: 'quantile',
     };
 
     const selectParts = metrics.map(metric => {
       const aggFunc = aggregationMap[aggregation] || 'avg';
-      
+
       if (aggregation === AggregationType.PERCENTILE) {
         return `${aggFunc}(0.95)(${metric}) as ${metric}_p95`;
       }
-      
+
       return `${aggFunc}(${metric}) as ${metric}_${aggFunc}`;
     });
 
-    selectParts.push('toStartOfInterval(timestamp, INTERVAL 1 MINUTE) as timestamp');
-    
+    selectParts.push(
+      'toStartOfInterval(timestamp, INTERVAL 1 MINUTE) as timestamp'
+    );
+
     return selectParts.join(', ');
   }
 
@@ -898,7 +912,7 @@ export class QueryEngine {
   }
 
   private async transformResults<T>(
-    rawData: any[], 
+    rawData: any[],
     schema: QuerySchema
   ): Promise<T> {
     if (!rawData || rawData.length === 0) {
@@ -908,10 +922,10 @@ export class QueryEngine {
     // Apply schema-based transformations
     const transformed = rawData.map(row => {
       const transformedRow: any = {};
-      
+
       Object.entries(schema.columns).forEach(([column, type]) => {
         const value = row[column];
-        
+
         switch (type) {
           case 'timestamp':
             transformedRow[column] = new Date(value);
@@ -926,7 +940,7 @@ export class QueryEngine {
             transformedRow[column] = value;
         }
       });
-      
+
       return transformedRow;
     });
 
@@ -964,7 +978,7 @@ export class DashboardController {
   ): Promise<DashboardWithData> {
     // 1. Load dashboard configuration
     const dashboard = await this.dashboardService.getDashboard(dashboardId);
-    
+
     if (!dashboard) {
       throw new NotFoundException('Dashboard not found');
     }
@@ -973,9 +987,9 @@ export class DashboardController {
     await this.permissionService.checkDashboardAccess(user, dashboard);
 
     // 3. Parse time range
-    const parsedTimeRange = timeRange ? 
-      this.parseTimeRange(timeRange) : 
-      this.getDefaultTimeRange();
+    const parsedTimeRange = timeRange
+      ? this.parseTimeRange(timeRange)
+      : this.getDefaultTimeRange();
 
     // 4. Load widget data
     const dashboardData = await this.loadDashboardData(
@@ -987,7 +1001,7 @@ export class DashboardController {
     return {
       ...dashboard,
       data: dashboardData,
-      lastUpdated: new Date()
+      lastUpdated: new Date(),
     };
   }
 
@@ -999,7 +1013,7 @@ export class DashboardController {
     return this.dashboardService.createDashboard({
       ...createRequest,
       createdBy: user.id,
-      createdAt: new Date()
+      createdAt: new Date(),
     });
   }
 
@@ -1010,8 +1024,11 @@ export class DashboardController {
     @User() user: UserContext
   ): Promise<Dashboard> {
     // Check ownership or admin permissions
-    await this.permissionService.checkDashboardEditPermission(user, dashboardId);
-    
+    await this.permissionService.checkDashboardEditPermission(
+      user,
+      dashboardId
+    );
+
     return this.dashboardService.updateDashboard(dashboardId, updateRequest);
   }
 
@@ -1021,8 +1038,11 @@ export class DashboardController {
     @Body() widgetConfig: WidgetConfig,
     @User() user: UserContext
   ): Promise<Widget> {
-    await this.permissionService.checkDashboardEditPermission(user, dashboardId);
-    
+    await this.permissionService.checkDashboardEditPermission(
+      user,
+      dashboardId
+    );
+
     return this.widgetService.addWidget(dashboardId, widgetConfig);
   }
 
@@ -1031,8 +1051,11 @@ export class DashboardController {
     @Param('dashboardId') dashboardId: string,
     @User() user: UserContext
   ): Promise<void> {
-    await this.permissionService.checkDashboardDeletePermission(user, dashboardId);
-    
+    await this.permissionService.checkDashboardDeletePermission(
+      user,
+      dashboardId
+    );
+
     await this.dashboardService.deleteDashboard(dashboardId);
   }
 
@@ -1042,9 +1065,9 @@ export class DashboardController {
     user: UserContext
   ): Promise<DashboardData> {
     // Load all widgets in parallel for better performance
-    const widgetDataPromises = dashboard.widgets.map(async (widget) => {
+    const widgetDataPromises = dashboard.widgets.map(async widget => {
       const cacheKey = `widget:${widget.id}:${timeRange.start.getTime()}:${timeRange.end.getTime()}`;
-      
+
       // Check cache first
       const cached = await this.cacheManager.get(cacheKey);
       if (cached) {
@@ -1052,12 +1075,16 @@ export class DashboardController {
       }
 
       // Load widget data
-      const data = await this.widgetService.loadWidgetData(widget, timeRange, user);
-      
+      const data = await this.widgetService.loadWidgetData(
+        widget,
+        timeRange,
+        user
+      );
+
       // Cache for 5 minutes for real-time widgets, 1 hour for historical
       const ttl = widget.realTime ? 300 : 3600;
       await this.cacheManager.set(cacheKey, data, ttl);
-      
+
       return { ...widget, data };
     });
 
@@ -1067,7 +1094,7 @@ export class DashboardController {
       widgets: widgetsWithData,
       timeRange,
       summary: this.calculateDashboardSummary(widgetsWithData),
-      alerts: await this.getActiveAlerts(dashboard, user)
+      alerts: await this.getActiveAlerts(dashboard, user),
     };
   }
 }
@@ -1087,25 +1114,25 @@ export class WidgetService {
     switch (widget.type) {
       case WidgetType.LINE_CHART:
         return this.loadTimeSeriesData(widget, timeRange);
-        
+
       case WidgetType.BAR_CHART:
         return this.loadCategoricalData(widget, timeRange);
-        
+
       case WidgetType.PIE_CHART:
         return this.loadDistributionData(widget, timeRange);
-        
+
       case WidgetType.SINGLE_STAT:
         return this.loadSingleStatData(widget, timeRange);
-        
+
       case WidgetType.TABLE:
         return this.loadTableData(widget, timeRange);
-        
+
       case WidgetType.HEATMAP:
         return this.loadHeatmapData(widget, timeRange);
-        
+
       case WidgetType.GAUGE:
         return this.loadGaugeData(widget, timeRange);
-        
+
       default:
         throw new Error(`Unsupported widget type: ${widget.type}`);
     }
@@ -1119,16 +1146,17 @@ export class WidgetService {
       metrics: widget.config.metrics,
       timeRange,
       groupBy: widget.config.groupBy,
-      interval: this.calculateOptimalInterval(timeRange)
+      interval: this.calculateOptimalInterval(timeRange),
     });
 
-    const rawData = await this.queryEngine.executeQuery<TimeSeriesPoint[]>(query);
+    const rawData =
+      await this.queryEngine.executeQuery<TimeSeriesPoint[]>(query);
 
     // Transform to chart-friendly format
     return {
       series: this.groupTimeSeriesData(rawData, widget.config.metrics),
       timeRange,
-      interval: query.interval
+      interval: query.interval,
     };
   }
 
@@ -1140,10 +1168,11 @@ export class WidgetService {
       metric: widget.config.metric,
       aggregation: widget.config.aggregation,
       timeRange,
-      filters: widget.config.filters
+      filters: widget.config.filters,
     });
 
-    const result = await this.queryEngine.executeQuery<{ value: number }[]>(query);
+    const result =
+      await this.queryEngine.executeQuery<{ value: number }[]>(query);
     const currentValue = result[0]?.value || 0;
 
     // Calculate comparison value if configured
@@ -1153,23 +1182,26 @@ export class WidgetService {
         timeRange,
         widget.config.compareWith
       );
-      
+
       const comparisonQuery = this.queryEngine.buildSingleStatQuery({
         ...query,
-        timeRange: comparisonTimeRange
+        timeRange: comparisonTimeRange,
       });
-      
-      const comparisonResult = await this.queryEngine.executeQuery<{ value: number }[]>(
-        comparisonQuery
-      );
+
+      const comparisonResult =
+        await this.queryEngine.executeQuery<{ value: number }[]>(
+          comparisonQuery
+        );
       const comparisonValue = comparisonResult[0]?.value || 0;
-      
+
       comparison = {
         value: comparisonValue,
         change: currentValue - comparisonValue,
-        percentChange: comparisonValue > 0 ? 
-          ((currentValue - comparisonValue) / comparisonValue) * 100 : 0,
-        period: widget.config.compareWith
+        percentChange:
+          comparisonValue > 0
+            ? ((currentValue - comparisonValue) / comparisonValue) * 100
+            : 0,
+        period: widget.config.compareWith,
       };
     }
 
@@ -1179,7 +1211,7 @@ export class WidgetService {
       format: widget.config.format,
       comparison,
       thresholds: widget.config.thresholds,
-      trend: await this.calculateTrend(widget, timeRange)
+      trend: await this.calculateTrend(widget, timeRange),
     };
   }
 
@@ -1192,7 +1224,7 @@ export class WidgetService {
       timeRange,
       filters: widget.config.filters,
       orderBy: widget.config.orderBy,
-      limit: widget.config.limit || 100
+      limit: widget.config.limit || 100,
     });
 
     const rows = await this.queryEngine.executeQuery<TableRow[]>(query);
@@ -1203,15 +1235,15 @@ export class WidgetService {
         title: col.title,
         type: col.type,
         sortable: col.sortable !== false,
-        format: col.format
+        format: col.format,
       })),
       rows,
       totalRows: rows.length,
       pagination: {
         page: 1,
         pageSize: widget.config.limit || 100,
-        total: rows.length
-      }
+        total: rows.length,
+      },
     };
   }
 
@@ -1219,11 +1251,11 @@ export class WidgetService {
     const duration = timeRange.end.getTime() - timeRange.start.getTime();
     const hours = duration / (1000 * 60 * 60);
 
-    if (hours <= 1) return '1m';        // 1 minute intervals
-    if (hours <= 6) return '5m';        // 5 minute intervals  
-    if (hours <= 24) return '1h';       // 1 hour intervals
-    if (hours <= 168) return '1d';      // 1 day intervals
-    return '1w';                        // 1 week intervals
+    if (hours <= 1) return '1m'; // 1 minute intervals
+    if (hours <= 6) return '5m'; // 5 minute intervals
+    if (hours <= 24) return '1h'; // 1 hour intervals
+    if (hours <= 168) return '1d'; // 1 day intervals
+    return '1w'; // 1 week intervals
   }
 
   private groupTimeSeriesData(
@@ -1241,7 +1273,7 @@ export class WidgetService {
           }
           groupedData.get(key)!.push({
             timestamp: point.timestamp,
-            value: point[metric]
+            value: point[metric],
           });
         }
       });
@@ -1249,7 +1281,7 @@ export class WidgetService {
 
     return Array.from(groupedData.entries()).map(([name, data]) => ({
       name,
-      data: data.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime())
+      data: data.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime()),
     }));
   }
 }
@@ -1272,7 +1304,7 @@ export class RealTimeDashboardGateway {
     try {
       // 1. Authenticate user
       const user = await this.authService.authenticateSocket(client);
-      
+
       // 2. Check dashboard permissions
       await this.authService.checkDashboardAccess(user, data.dashboardId);
 
@@ -1280,18 +1312,18 @@ export class RealTimeDashboardGateway {
       await client.join(`dashboard:${data.dashboardId}`);
 
       // 4. Create subscription
-      const subscription = await this.subscriptionManager.createDashboardSubscription({
-        dashboardId: data.dashboardId,
-        userId: user.id,
-        timeRange: data.timeRange
-      });
+      const subscription =
+        await this.subscriptionManager.createDashboardSubscription({
+          dashboardId: data.dashboardId,
+          userId: user.id,
+          timeRange: data.timeRange,
+        });
 
       // 5. Send initial data
       client.emit('dashboard_data', subscription.initialData);
 
       // 6. Set up periodic updates
       this.setupPeriodicUpdates(data.dashboardId, subscription.widgets);
-
     } catch (error) {
       client.emit('subscription_error', { error: error.message });
     }
@@ -1303,7 +1335,10 @@ export class RealTimeDashboardGateway {
     @MessageBody() data: { dashboardId: string }
   ): Promise<void> {
     await client.leave(`dashboard:${data.dashboardId}`);
-    await this.subscriptionManager.removeSubscription(client.id, data.dashboardId);
+    await this.subscriptionManager.removeSubscription(
+      client.id,
+      data.dashboardId
+    );
   }
 
   private setupPeriodicUpdates(dashboardId: string, widgets: Widget[]): void {
@@ -1311,15 +1346,15 @@ export class RealTimeDashboardGateway {
       .filter(widget => widget.realTime)
       .forEach(widget => {
         const interval = widget.refreshInterval || 5000;
-        
+
         setInterval(async () => {
           try {
             const updatedData = await this.loadWidgetData(widget);
-            
+
             this.server.to(`dashboard:${dashboardId}`).emit('widget_update', {
               widgetId: widget.id,
               data: updatedData,
-              timestamp: new Date()
+              timestamp: new Date(),
             });
           } catch (error) {
             console.error(`Failed to update widget ${widget.id}:`, error);
@@ -1336,4 +1371,7 @@ export class RealTimeDashboardGateway {
 }
 ```
 
-This comprehensive architecture document provides the technical foundation for building a robust, scalable Analytics Service that can handle enterprise-level data processing, real-time analytics, and business intelligence requirements while maintaining high performance and cost efficiency.
+This comprehensive architecture document provides the technical foundation for
+building a robust, scalable Analytics Service that can handle enterprise-level
+data processing, real-time analytics, and business intelligence requirements
+while maintaining high performance and cost efficiency.

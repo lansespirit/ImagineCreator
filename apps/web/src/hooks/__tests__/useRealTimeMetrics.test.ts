@@ -40,7 +40,7 @@ describe('useRealTimeMetrics', () => {
     jest.clearAllMocks();
     jest.resetAllMocks();
     delete process.env.NEXT_PUBLIC_API_URL;
-    
+
     // Restore the mock setup after reset
     mockIo.mockReturnValue(mockSocket);
     mockLocalStorage.getItem.mockReturnValue('test-auth-token');

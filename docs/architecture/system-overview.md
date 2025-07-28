@@ -1,18 +1,23 @@
 # ImagineCreator System Architecture
-*Master Architecture Documentation*
+
+_Master Architecture Documentation_
 
 ## Overview
 
-ImagineCreator is an AI-driven intelligent image creation platform built with a microservices architecture using Nx monorepo management. The platform uses multiple specialized AI Agents to provide end-to-end image creation solutions.
+ImagineCreator is an AI-driven intelligent image creation platform built with a
+microservices architecture using Nx monorepo management. The platform uses
+multiple specialized AI Agents to provide end-to-end image creation solutions.
 
-This document provides the comprehensive system architecture reference for all developers, DevOps engineers, and technical stakeholders. For legacy Chinese documentation, see [archives/ARCHITECTURE_ZH.md](../archives/).
+This document provides the comprehensive system architecture reference for all
+developers, DevOps engineers, and technical stakeholders. For legacy Chinese
+documentation, see [archives/ARCHITECTURE_ZH.md](../archives/).
 
 ## Design Principles
 
 ### Core Design Philosophy
 
 - **Microservices Architecture**: Independent deployment, single responsibility
-- **Event-Driven**: Asynchronous message processing, service decoupling  
+- **Event-Driven**: Asynchronous message processing, service decoupling
 - **Domain-Driven Design**: Code organization by business domain
 - **DevOps-First**: Automated build, test, and deployment
 
@@ -133,21 +138,23 @@ ImagineCreator/
 
 #### 🏗️ **Clear Separation of Concerns** / **清晰的关注点分离**
 
-Following extensive architectural refactoring to eliminate circular dependencies and code duplication:
+Following extensive architectural refactoring to eliminate circular dependencies
+and code duplication:
 
 经过大量架构重构以消除循环依赖和代码重复：
 
 **`@packages/database` - Database Entity Layer (Authoritative Source)**
+
 ```typescript
 // ✅ TypeORM entities with decorators and business logic
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
-  
+
   @Column({ unique: true })
   email!: string;
-  
+
   // Business logic methods
   async validatePassword(plainPassword: string): Promise<boolean> {
     return bcrypt.compare(plainPassword, this.password);
@@ -156,12 +163,13 @@ export class User {
 ```
 
 **`@packages/shared` - Types, DTOs & Interfaces (Cross-Package)**
+
 ```typescript
 // ✅ Enums, interfaces, DTOs for API contracts
 export enum UserRole {
   USER = 'USER',
   ADMIN = 'ADMIN',
-  MODERATOR = 'MODERATOR'
+  MODERATOR = 'MODERATOR',
 }
 
 export interface CreateUserDto {
@@ -173,16 +181,21 @@ export interface CreateUserDto {
 
 #### 🚨 **Critical Architectural Rules** / **关键架构规则**
 
-1. **NO Entity Duplication** / **禁止实体重复**: Only `@packages/database` contains TypeORM entities
-2. **NO Circular Dependencies** / **禁止循环依赖**: `shared` package CANNOT import from `database` package
-3. **Type-Safe Boundaries** / **类型安全边界**: Use interfaces and DTOs for cross-package communication
-4. **Testing Decoupling** / **测试解耦**: Test utilities use generic shapes, not concrete entities
+1. **NO Entity Duplication** / **禁止实体重复**: Only `@packages/database`
+   contains TypeORM entities
+2. **NO Circular Dependencies** / **禁止循环依赖**: `shared` package CANNOT
+   import from `database` package
+3. **Type-Safe Boundaries** / **类型安全边界**: Use interfaces and DTOs for
+   cross-package communication
+4. **Testing Decoupling** / **测试解耦**: Test utilities use generic shapes, not
+   concrete entities
 
 ## Service Design / 服务详细设计
 
 ### API Gateway (Port 8090) / API网关
 
 **Responsibilities** / **职责**:
+
 - Unified entry point and request routing / 统一入口点，路由请求到各个微服务
 - Authentication and authorization / 身份验证和授权
 - Rate limiting and circuit breaking / 请求限流和熔断
@@ -192,6 +205,7 @@ export interface CreateUserDto {
 ### User Service (Port 8091) / 用户服务
 
 **Responsibilities** / **职责**:
+
 - User registration, login, logout / 用户注册、登录、注销
 - User profile management / 用户信息管理
 - Permission and role management / 权限和角色管理
@@ -200,6 +214,7 @@ export interface CreateUserDto {
 ### AI Agent Service (Port 8092) / AI代理服务
 
 **Responsibilities** / **职责**:
+
 - AI agent orchestration and scheduling / AI代理编排和调度
 - Image generation request processing / 图像生成请求处理
 - Model management and versioning / 模型管理和版本控制
@@ -208,6 +223,7 @@ export interface CreateUserDto {
 ### Template Service (Port 8093) / 模板服务
 
 **Responsibilities** / **职责**:
+
 - Template creation and management / 模板创建和管理
 - Intelligent tagging system / 智能标签系统
 - Template search and recommendations / 模板搜索和推荐
@@ -216,6 +232,7 @@ export interface CreateUserDto {
 ### Generation Service (Port 8094) / 生成服务
 
 **Responsibilities** / **职责**:
+
 - Image generation execution / 图像生成执行
 - Generation history tracking / 生成历史记录
 - Result storage and management / 结果存储和管理
@@ -224,6 +241,7 @@ export interface CreateUserDto {
 ### Analytics Service (Port 8095) / 分析服务
 
 **Responsibilities** / **职责**:
+
 - Usage metrics collection / 使用指标收集
 - Performance analytics / 性能分析
 - Business intelligence / 商业智能
@@ -240,11 +258,13 @@ Following comprehensive user service enhancement, the database now includes:
 #### 🔄 **Core Entities (16 Total)** / **核心实体（共16个)**
 
 **User Management Layer / 用户管理层**
+
 - `users` - Enhanced user profiles with security features / 增强的用户配置文件
 - `user_sessions` - Advanced session management / 高级会话管理
 - `user_preferences` - User personalization settings / 用户个性化设置
 
 **Subscription & Billing Layer / 订阅和计费层**
+
 - `user_memberships` - Membership tier management / 会员等级管理
 - `user_subscriptions` - Payment provider integration / 支付提供商集成
 - `payment_methods` - Secure payment storage / 安全支付存储
@@ -252,11 +272,13 @@ Following comprehensive user service enhancement, the database now includes:
 - `usage_metrics` - Resource consumption tracking / 资源消耗跟踪
 
 **Security & Compliance Layer / 安全和合规层**
+
 - `email_verification` - Secure email verification tokens / 安全邮件验证令牌
 - `audit_logs` - GDPR compliance audit trail / GDPR合规审计跟踪
 - `security_audit_events` - Security monitoring / 安全监控
 
 **Content Management Layer / 内容管理层**
+
 - `categories` - Template categorization / 模板分类
 - `prompt_templates` - AI prompt templates / AI提示模板
 - `prompt_embeddings` - Vector search embeddings / 向量搜索嵌入
@@ -274,18 +296,18 @@ CREATE TABLE users (
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
     avatar TEXT,
-    
+
     -- Role and Status
     role VARCHAR(50) DEFAULT 'USER' CHECK (role IN ('USER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN')),
     status VARCHAR(50) DEFAULT 'PENDING' CHECK (status IN ('ACTIVE', 'INACTIVE', 'SUSPENDED', 'PENDING')),
-    
+
     -- Email verification
     email_verified BOOLEAN DEFAULT FALSE,
     email_verified_at TIMESTAMPTZ,
-    
+
     -- Current membership tier (denormalized for quick access)
     membership_tier VARCHAR(50) DEFAULT 'FREE' CHECK (membership_tier IN ('FREE', 'STARTER', 'PROFESSIONAL', 'BUSINESS', 'ENTERPRISE')),
-    
+
     -- Security tracking
     last_login_at TIMESTAMPTZ,
     last_login_ip INET,
@@ -293,27 +315,27 @@ CREATE TABLE users (
     last_failed_login_at TIMESTAMPTZ,
     locked_until TIMESTAMPTZ,
     lock_reason TEXT,
-    
+
     -- Password security
     password_last_changed TIMESTAMPTZ,
     password_expires_at TIMESTAMPTZ,
-    
+
     -- Two-factor authentication
     two_factor_enabled BOOLEAN DEFAULT FALSE,
     two_factor_secret TEXT,
     backup_codes TEXT[],
     last_two_factor_used TIMESTAMPTZ,
-    
+
     -- GDPR compliance
     data_processing_consent BOOLEAN DEFAULT FALSE,
     marketing_consent BOOLEAN DEFAULT FALSE,
     terms_accepted_at TIMESTAMPTZ,
     privacy_policy_accepted_at TIMESTAMPTZ,
-    
+
     -- Recovery options
     recovery_email VARCHAR(255),
     recovery_phone VARCHAR(20),
-    
+
     -- Metadata
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -324,29 +346,29 @@ CREATE TABLE users (
 CREATE TABLE user_subscriptions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    
+
     -- Subscription details
     status VARCHAR(50) NOT NULL CHECK (status IN ('ACTIVE', 'PAST_DUE', 'CANCELED', 'UNPAID', 'TRIALING', 'INCOMPLETE', 'INCOMPLETE_EXPIRED')),
     provider VARCHAR(50) NOT NULL CHECK (provider IN ('STRIPE', 'PAYPAL')),
     provider_subscription_id VARCHAR(255) NOT NULL,
-    
+
     -- Billing
     current_period_start TIMESTAMPTZ NOT NULL,
     current_period_end TIMESTAMPTZ NOT NULL,
     billing_interval VARCHAR(20) NOT NULL CHECK (billing_interval IN ('MONTHLY', 'YEARLY', 'QUARTERLY')),
-    
+
     -- Pricing
     currency VARCHAR(3) DEFAULT 'USD',
     amount DECIMAL(10,4) NOT NULL,
-    
+
     -- Trial period
     trial_start TIMESTAMPTZ,
     trial_end TIMESTAMPTZ,
-    
+
     -- Cancellation
     canceled_at TIMESTAMPTZ,
     cancellation_reason TEXT,
-    
+
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -356,13 +378,13 @@ CREATE TABLE user_subscriptions (
 CREATE TABLE user_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    
+
     -- Token management
     token_hash VARCHAR(255) NOT NULL UNIQUE,
     refresh_token_hash VARCHAR(255) UNIQUE,
     expires_at TIMESTAMPTZ NOT NULL,
     refresh_expires_at TIMESTAMPTZ,
-    
+
     -- Security tracking
     ip_address INET,
     user_agent TEXT,
@@ -370,16 +392,16 @@ CREATE TABLE user_sessions (
     location_country VARCHAR(2),
     location_region VARCHAR(100),
     location_city VARCHAR(100),
-    
+
     -- Session status
     status VARCHAR(20) DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'EXPIRED', 'TERMINATED', 'SUSPICIOUS')),
     risk_score INTEGER DEFAULT 0 CHECK (risk_score BETWEEN 0 AND 100),
     is_suspicious BOOLEAN DEFAULT FALSE,
-    
+
     -- Activity tracking
     last_activity_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     activity_count INTEGER DEFAULT 1,
-    
+
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -389,20 +411,20 @@ CREATE TABLE user_sessions (
 CREATE TABLE usage_metrics (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    
+
     -- Resource tracking
     resource_type VARCHAR(50) NOT NULL,
     consumption_amount INTEGER NOT NULL,
     quota_limit INTEGER,
-    
+
     -- Time period
     period_start TIMESTAMPTZ NOT NULL,
     period_end TIMESTAMPTZ NOT NULL,
-    
+
     -- Cost tracking
     unit_cost DECIMAL(10,6),
     total_cost DECIMAL(10,4),
-    
+
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -411,23 +433,23 @@ CREATE TABLE usage_metrics (
 CREATE TABLE security_audit_events (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE SET NULL,
-    
+
     -- Event details
     event_type VARCHAR(100) NOT NULL,
     severity VARCHAR(20) NOT NULL CHECK (severity IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')),
     description TEXT NOT NULL,
-    
+
     -- Context
     ip_address INET,
     user_agent TEXT,
     session_id UUID,
-    
+
     -- Resolution
     resolved BOOLEAN DEFAULT FALSE,
     resolved_at TIMESTAMPTZ,
     resolution_notes TEXT,
     automated_response TEXT,
-    
+
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
@@ -530,7 +552,8 @@ CREATE TABLE prompt_embeddings (
 ### Authentication & Authorization / 身份验证与授权
 
 - **JWT Strategy** / **JWT策略**: Token-based authentication
-- **Role-Based Access Control (RBAC)** / **基于角色的访问控制**: User roles and permissions
+- **Role-Based Access Control (RBAC)** / **基于角色的访问控制**: User roles and
+  permissions
 - **API Key Management** / **API密钥管理**: For external integrations
 - **OAuth2 Integration** / **OAuth2集成**: Third-party authentication
 
@@ -660,7 +683,8 @@ volumes:
 
 ### Kubernetes Deployment (Optional) / Kubernetes部署（可选）
 
-- **Horizontal Pod Autoscaler** / **水平Pod自动扩展**: CPU and memory-based scaling
+- **Horizontal Pod Autoscaler** / **水平Pod自动扩展**: CPU and memory-based
+  scaling
 - **Service Mesh** / **服务网格**: Istio for advanced traffic management
 - **Ingress Controller** / **入口控制器**: NGINX for load balancing
 - **Persistent Volumes** / **持久卷**: Data persistence across pod restarts
@@ -669,7 +693,8 @@ volumes:
 
 ### Backup Strategy / 备份策略
 
-- **Database Backups** / **数据库备份**: Daily automated backups with 30-day retention
+- **Database Backups** / **数据库备份**: Daily automated backups with 30-day
+  retention
 - **Image Backups** / **图像备份**: Weekly backups to object storage
 - **Configuration Backups** / **配置备份**: Daily configuration snapshots
 - **Backup Verification** / **备份验证**: Automated integrity checks
@@ -701,7 +726,8 @@ volumes:
 
 ### Unified Build Toolchain / 统一构建工具链
 
-After the major architecture fixes on July 19, 2025, the project has achieved a completely unified build toolchain:
+After the major architecture fixes on July 19, 2025, the project has achieved a
+completely unified build toolchain:
 
 经过2025年7月19日的重大架构修复，项目已实现完全统一的构建工具链：
 
@@ -723,25 +749,33 @@ After the major architecture fixes on July 19, 2025, the project has achieved a 
 
 #### Test Coverage Status (2025-07-19) / 测试覆盖状态
 
-| Component / 组件 | Tests / 测试数量 | Status / 状态 | Notes / 备注 |
-|------|----------|------|------|
-| **UI Component Library** / **UI组件库** | 155 (1 skipped) | ✅ Pass | React hooks issues resolved |
-| **Admin Application** / **Admin应用** | 13 | ✅ Pass | React conflicts fixed |
-| **User Service** / **用户服务** | 56 | ✅ Pass | Production ready |
-| **API Gateway** / **API网关** | 78 (1 skipped) | ✅ Pass | Core functionality stable |
-| **Analytics Service** / **分析服务** | - | ⚠️ Pending | Non-blocking issues |
+| Component / 组件                        | Tests / 测试数量 | Status / 状态 | Notes / 备注                |
+| --------------------------------------- | ---------------- | ------------- | --------------------------- |
+| **UI Component Library** / **UI组件库** | 155 (1 skipped)  | ✅ Pass       | React hooks issues resolved |
+| **Admin Application** / **Admin应用**   | 13               | ✅ Pass       | React conflicts fixed       |
+| **User Service** / **用户服务**         | 56               | ✅ Pass       | Production ready            |
+| **API Gateway** / **API网关**           | 78 (1 skipped)   | ✅ Pass       | Core functionality stable   |
+| **Analytics Service** / **分析服务**    | -                | ⚠️ Pending    | Non-blocking issues         |
 
-**Total** / **总计**: 324 tests passing, stable development infrastructure / 324个测试通过，项目开发基础设施稳定
+**Total** / **总计**: 324 tests passing, stable development infrastructure /
+324个测试通过，项目开发基础设施稳定
 
 ## Update Log / 更新日志
 
-- **2025-07-19**: **Major Architecture Fixes and Optimization** / **重大架构修复和优化**
-  - 🔧 **Build Tool Unification** / **构建工具统一**: Complete removal of rollup, unified Nx + Webpack toolchain
-  - 🔧 **React Dependency Conflict Resolution** / **React依赖冲突解决**: Fixed React multi-instance issues
-  - 🔧 **UI Library Optimization** / **UI库优化**: Improved peer dependencies configuration
-  - ✅ **Test Infrastructure Enhancement** / **测试基础设施完善**: 324 tests passing
-  - 📚 **TypeScript Strict Mode Compliance** / **TypeScript严格模式合规**: All core components compliant
-  - 🚀 **Development Environment Stabilization** / **开发环境稳定**: Ready for next phase feature development
+- **2025-07-19**: **Major Architecture Fixes and Optimization** /
+  **重大架构修复和优化**
+  - 🔧 **Build Tool Unification** / **构建工具统一**: Complete removal of
+    rollup, unified Nx + Webpack toolchain
+  - 🔧 **React Dependency Conflict Resolution** / **React依赖冲突解决**: Fixed
+    React multi-instance issues
+  - 🔧 **UI Library Optimization** / **UI库优化**: Improved peer dependencies
+    configuration
+  - ✅ **Test Infrastructure Enhancement** / **测试基础设施完善**: 324 tests
+    passing
+  - 📚 **TypeScript Strict Mode Compliance** / **TypeScript严格模式合规**: All
+    core components compliant
+  - 🚀 **Development Environment Stabilization** / **开发环境稳定**: Ready for
+    next phase feature development
 
 ## References / 参考文档
 
@@ -753,6 +787,8 @@ After the major architecture fixes on July 19, 2025, the project has achieved a 
 
 ---
 
-This document provides comprehensive technical implementation guidance for the ImagineCreator platform, covering all aspects from architecture design to deployment and operations.
+This document provides comprehensive technical implementation guidance for the
+ImagineCreator platform, covering all aspects from architecture design to
+deployment and operations.
 
 本文档为ImagineCreator平台提供了完整的技术实现指导，涵盖了从架构设计到部署运维的各个方面。

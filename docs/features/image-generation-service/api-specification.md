@@ -2,7 +2,11 @@
 
 ## Overview
 
-This document provides comprehensive API specification for the Image Generation Service, covering all endpoints for AI-powered image generation, progress tracking, quality assessment, and administrative functions. The API supports multiple AI models and provides enterprise-grade features for scalable image generation.
+This document provides comprehensive API specification for the Image Generation
+Service, covering all endpoints for AI-powered image generation, progress
+tracking, quality assessment, and administrative functions. The API supports
+multiple AI models and provides enterprise-grade features for scalable image
+generation.
 
 ## Base Configuration
 
@@ -11,7 +15,8 @@ openapi: 3.0.3
 info:
   title: ImagineCreator Image Generation Service
   version: 1.0.0
-  description: Enterprise AI-powered image generation service with multi-model support
+  description:
+    Enterprise AI-powered image generation service with multi-model support
   contact:
     name: Platform Team
     url: https://github.com/imaginecreator/image-generation-service
@@ -56,6 +61,7 @@ components:
 ### 1. Single Image Generation
 
 #### Generate Single Image
+
 ```yaml
 /api/v1/generate/single:
   post:
@@ -71,12 +77,14 @@ components:
           schema:
             $ref: '#/components/schemas/SingleGenerationRequest'
           example:
-            prompt: "A futuristic cityscape at sunset with flying cars, cyberpunk style, highly detailed"
-            model: "gpt-image-1"
-            size: "1024x1024"
-            quality: "hd"
-            style: "vivid"
-            negativePrompt: "blurry, low quality, distorted"
+            prompt:
+              'A futuristic cityscape at sunset with flying cars, cyberpunk
+              style, highly detailed'
+            model: 'gpt-image-1'
+            size: '1024x1024'
+            quality: 'hd'
+            style: 'vivid'
+            negativePrompt: 'blurry, low quality, distorted'
             seed: 42
             steps: 20
             cfgScale: 7.5
@@ -88,16 +96,16 @@ components:
             schema:
               $ref: '#/components/schemas/GenerationResponse'
             example:
-              generationId: "gen-123e4567-e89b-12d3-a456-426614174000"
-              status: "queued"
+              generationId: 'gen-123e4567-e89b-12d3-a456-426614174000'
+              status: 'queued'
               estimatedTime: 25
               queuePosition: 3
-              progressUrl: "/api/v1/generate/status/gen-123e4567-e89b-12d3-a456-426614174000"
-              websocketUrl: "/ws/generation/gen-123e4567-e89b-12d3-a456-426614174000"
+              progressUrl: '/api/v1/generate/status/gen-123e4567-e89b-12d3-a456-426614174000'
+              websocketUrl: '/ws/generation/gen-123e4567-e89b-12d3-a456-426614174000'
               cost:
                 estimated: 0.04
-                currency: "USD"
-              modelUsed: "gpt-image-1"
+                currency: 'USD'
+              modelUsed: 'gpt-image-1'
         headers:
           X-Request-ID:
             description: Unique request identifier
@@ -121,6 +129,7 @@ components:
 ### 2. Batch Image Generation
 
 #### Generate Batch Images
+
 ```yaml
 /api/v1/generate/batch:
   post:
@@ -137,17 +146,17 @@ components:
             $ref: '#/components/schemas/BatchGenerationRequest'
           example:
             items:
-              - prompt: "Mountain landscape in spring"
-                model: "gpt-image-1"
-                size: "1024x1024"
-              - prompt: "Ocean waves at sunset"
-                model: "recraft"
-                size: "1024x1024"
-              - prompt: "Forest with morning mist"
-                model: "imagen-4"
-                size: "1024x1024"
-            priority: "normal"
-            webhook: "https://myapp.com/webhooks/generation-complete"
+              - prompt: 'Mountain landscape in spring'
+                model: 'gpt-image-1'
+                size: '1024x1024'
+              - prompt: 'Ocean waves at sunset'
+                model: 'recraft'
+                size: '1024x1024'
+              - prompt: 'Forest with morning mist'
+                model: 'imagen-4'
+                size: '1024x1024'
+            priority: 'normal'
+            webhook: 'https://myapp.com/webhooks/generation-complete'
     responses:
       200:
         description: Batch generation request accepted
@@ -156,18 +165,18 @@ components:
             schema:
               $ref: '#/components/schemas/BatchGenerationResponse'
             example:
-              batchId: "batch-123e4567-e89b-12d3-a456-426614174000"
+              batchId: 'batch-123e4567-e89b-12d3-a456-426614174000'
               generationIds:
-                - "gen-111e1111-e11b-11d1-a111-111111111111"
-                - "gen-222e2222-e22b-22d2-a222-222222222222"
-                - "gen-333e3333-e33b-33d3-a333-333333333333"
+                - 'gen-111e1111-e11b-11d1-a111-111111111111'
+                - 'gen-222e2222-e22b-22d2-a222-222222222222'
+                - 'gen-333e3333-e33b-33d3-a333-333333333333'
               totalItems: 3
-              status: "processing"
+              status: 'processing'
               estimatedTime: 45
-              progressUrl: "/api/v1/generate/batch/batch-123e4567-e89b-12d3-a456-426614174000"
+              progressUrl: '/api/v1/generate/batch/batch-123e4567-e89b-12d3-a456-426614174000'
               cost:
                 estimated: 0.12
-                currency: "USD"
+                currency: 'USD'
       400:
         $ref: '#/components/responses/BadRequest'
       401:
@@ -180,11 +189,13 @@ components:
 ### 3. Generation Status and Progress
 
 #### Get Generation Status
+
 ```yaml
 /api/v1/generate/status/{generationId}:
   get:
     summary: Get generation status and progress
-    description: Returns current status and progress information for a generation request
+    description:
+      Returns current status and progress information for a generation request
     operationId: getGenerationStatus
     security:
       - bearerAuth: []
@@ -195,7 +206,7 @@ components:
         schema:
           type: string
         description: Unique generation identifier
-        example: "gen-123e4567-e89b-12d3-a456-426614174000"
+        example: 'gen-123e4567-e89b-12d3-a456-426614174000'
     responses:
       200:
         description: Generation status information
@@ -204,24 +215,24 @@ components:
             schema:
               $ref: '#/components/schemas/GenerationStatusResponse'
             example:
-              generationId: "gen-123e4567-e89b-12d3-a456-426614174000"
-              status: "processing"
-              stage: "enhancing"
+              generationId: 'gen-123e4567-e89b-12d3-a456-426614174000'
+              status: 'processing'
+              stage: 'enhancing'
               progress: 75
               estimatedTimeRemaining: 8
               queuePosition: null
               results:
-                imageUrl: "https://cdn.imaginecreator.com/images/gen-123e4567.png"
-                thumbnailUrl: "https://cdn.imaginecreator.com/thumbnails/gen-123e4567.jpg"
+                imageUrl: 'https://cdn.imaginecreator.com/images/gen-123e4567.png'
+                thumbnailUrl: 'https://cdn.imaginecreator.com/thumbnails/gen-123e4567.jpg'
                 qualityScore: 8.7
                 metadata:
-                  model: "gpt-image-1"
-                  size: "1024x1024"
+                  model: 'gpt-image-1'
+                  size: '1024x1024'
                   processingTime: 22.5
               cost:
                 actual: 0.04
-                currency: "USD"
-              createdAt: "2024-01-15T10:30:00Z"
+                currency: 'USD'
+              createdAt: '2024-01-15T10:30:00Z'
               completedAt: null
       404:
         description: Generation not found
@@ -231,66 +242,68 @@ components:
               $ref: '#/components/schemas/ErrorResponse'
             example:
               error:
-                code: "GENERATION_NOT_FOUND"
-                message: "Generation not found or access denied"
+                code: 'GENERATION_NOT_FOUND'
+                message: 'Generation not found or access denied'
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [Generation]
 ```
 
 #### Cancel Generation
+
 ```yaml
-  delete:
-    summary: Cancel an ongoing generation
-    description: Cancels a generation request if it hasn't completed yet
-    operationId: cancelGeneration
-    security:
-      - bearerAuth: []
-    parameters:
-      - name: generationId
-        in: path
-        required: true
-        schema:
-          type: string
-    responses:
-      200:
-        description: Generation cancelled successfully
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                success:
-                  type: boolean
-                  example: true
-                message:
-                  type: string
-                  example: "Generation cancelled successfully"
-                refund:
-                  type: object
-                  properties:
-                    amount:
-                      type: number
-                      example: 0.02
-                    currency:
-                      type: string
-                      example: "USD"
-      400:
-        description: Cannot cancel generation
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ErrorResponse'
-            example:
-              error:
-                code: "CANNOT_CANCEL"
-                message: "Generation has already completed or cannot be cancelled"
-    tags: [Generation]
+delete:
+  summary: Cancel an ongoing generation
+  description: Cancels a generation request if it hasn't completed yet
+  operationId: cancelGeneration
+  security:
+    - bearerAuth: []
+  parameters:
+    - name: generationId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    200:
+      description: Generation cancelled successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: 'Generation cancelled successfully'
+              refund:
+                type: object
+                properties:
+                  amount:
+                    type: number
+                    example: 0.02
+                  currency:
+                    type: string
+                    example: 'USD'
+    400:
+      description: Cannot cancel generation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: 'CANNOT_CANCEL'
+              message: 'Generation has already completed or cannot be cancelled'
+  tags: [Generation]
 ```
 
 ### 4. Batch Status Management
 
 #### Get Batch Status
+
 ```yaml
 /api/v1/generate/batch/{batchId}:
   get:
@@ -313,27 +326,27 @@ components:
             schema:
               $ref: '#/components/schemas/BatchStatusResponse'
             example:
-              batchId: "batch-123e4567-e89b-12d3-a456-426614174000"
-              status: "processing"
+              batchId: 'batch-123e4567-e89b-12d3-a456-426614174000'
+              status: 'processing'
               totalItems: 3
               completedItems: 2
               failedItems: 0
               progress: 67
               estimatedTimeRemaining: 15
               generations:
-                - generationId: "gen-111e1111-e11b-11d1-a111-111111111111"
-                  status: "completed"
-                  imageUrl: "https://cdn.imaginecreator.com/images/gen-111e1111.png"
-                - generationId: "gen-222e2222-e22b-22d2-a222-222222222222"
-                  status: "completed"
-                  imageUrl: "https://cdn.imaginecreator.com/images/gen-222e2222.png"
-                - generationId: "gen-333e3333-e33b-33d3-a333-333333333333"
-                  status: "processing"
+                - generationId: 'gen-111e1111-e11b-11d1-a111-111111111111'
+                  status: 'completed'
+                  imageUrl: 'https://cdn.imaginecreator.com/images/gen-111e1111.png'
+                - generationId: 'gen-222e2222-e22b-22d2-a222-222222222222'
+                  status: 'completed'
+                  imageUrl: 'https://cdn.imaginecreator.com/images/gen-222e2222.png'
+                - generationId: 'gen-333e3333-e33b-33d3-a333-333333333333'
+                  status: 'processing'
                   progress: 45
               cost:
                 actual: 0.08
                 estimated: 0.12
-                currency: "USD"
+                currency: 'USD'
       404:
         description: Batch not found
       401:
@@ -346,11 +359,13 @@ components:
 ### 1. Available Models
 
 #### Get Available Models
+
 ```yaml
 /api/v1/models:
   get:
     summary: Get available AI models
-    description: Returns list of available AI models with their capabilities and pricing
+    description:
+      Returns list of available AI models with their capabilities and pricing
     operationId: getAvailableModels
     security:
       - bearerAuth: []
@@ -363,47 +378,55 @@ components:
               $ref: '#/components/schemas/ModelsResponse'
             example:
               models:
-                - id: "gpt-image-1"
-                  name: "GPT Image 1"
-                  provider: "OpenAI"
-                  status: "available"
+                - id: 'gpt-image-1'
+                  name: 'GPT Image 1'
+                  provider: 'OpenAI'
+                  status: 'available'
                   capabilities:
-                    sizes: ["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792"]
-                    styles: ["vivid", "natural"]
-                    quality: ["standard", "hd"]
+                    sizes:
+                      [
+                        '256x256',
+                        '512x512',
+                        '1024x1024',
+                        '1792x1024',
+                        '1024x1792',
+                      ]
+                    styles: ['vivid', 'natural']
+                    quality: ['standard', 'hd']
                   pricing:
                     standard: 0.04
                     hd: 0.08
-                    currency: "USD"
+                    currency: 'USD'
                   limits:
                     maxConcurrent: 10
                     rateLimit: 50
-                - id: "recraft"
-                  name: "Recraft AI"
-                  provider: "Recraft"
-                  status: "available"
+                - id: 'recraft'
+                  name: 'Recraft AI'
+                  provider: 'Recraft'
+                  status: 'available'
                   capabilities:
-                    sizes: ["512x512", "1024x1024", "2048x2048"]
-                    styles: ["photorealistic", "artistic", "vector"]
+                    sizes: ['512x512', '1024x1024', '2048x2048']
+                    styles: ['photorealistic', 'artistic', 'vector']
                   pricing:
                     standard: 0.03
-                    currency: "USD"
-                - id: "imagen-4"
-                  name: "Imagen 4"
-                  provider: "Google"
-                  status: "available"
+                    currency: 'USD'
+                - id: 'imagen-4'
+                  name: 'Imagen 4'
+                  provider: 'Google'
+                  status: 'available'
                   capabilities:
-                    sizes: ["256x256", "512x512", "1024x1024"]
-                    styles: ["natural", "artistic"]
+                    sizes: ['256x256', '512x512', '1024x1024']
+                    styles: ['natural', 'artistic']
                   pricing:
                     standard: 0.05
-                    currency: "USD"
+                    currency: 'USD'
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [Models]
 ```
 
 #### Get Model Health
+
 ```yaml
 /api/v1/models/health:
   get:
@@ -420,26 +443,26 @@ components:
             schema:
               $ref: '#/components/schemas/ModelHealthResponse'
             example:
-              timestamp: "2024-01-15T10:30:00Z"
+              timestamp: '2024-01-15T10:30:00Z'
               models:
                 gpt-image-1:
-                  status: "healthy"
+                  status: 'healthy'
                   responseTime: 15.2
                   successRate: 0.98
                   queueLength: 5
                   lastError: null
                 recraft:
-                  status: "healthy"
+                  status: 'healthy'
                   responseTime: 12.8
                   successRate: 0.97
                   queueLength: 2
                   lastError: null
                 imagen-4:
-                  status: "degraded"
+                  status: 'degraded'
                   responseTime: 25.6
                   successRate: 0.89
                   queueLength: 15
-                  lastError: "2024-01-15T10:25:00Z"
+                  lastError: '2024-01-15T10:25:00Z'
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [Models]
@@ -450,6 +473,7 @@ components:
 ### 1. Quality Analysis
 
 #### Analyze Image Quality
+
 ```yaml
 /api/v1/quality/analyze:
   post:
@@ -481,7 +505,7 @@ components:
             schema:
               $ref: '#/components/schemas/QualityAnalysisResponse'
             example:
-              analysisId: "qa-123e4567-e89b-12d3-a456-426614174000"
+              analysisId: 'qa-123e4567-e89b-12d3-a456-426614174000'
               overallScore: 8.3
               scores:
                 technical: 8.5
@@ -491,18 +515,18 @@ components:
                 color: 8.0
               analysis:
                 strengths:
-                  - "Excellent sharpness and detail"
-                  - "Good color balance"
-                  - "Strong composition"
+                  - 'Excellent sharpness and detail'
+                  - 'Good color balance'
+                  - 'Strong composition'
                 weaknesses:
-                  - "Slight noise in shadows"
-                  - "Could benefit from contrast adjustment"
+                  - 'Slight noise in shadows'
+                  - 'Could benefit from contrast adjustment'
               enhancement:
                 suggested: true
                 improvements:
-                  - type: "noise_reduction"
+                  - type: 'noise_reduction'
                     confidence: 0.8
-                  - type: "contrast_enhancement"
+                  - type: 'contrast_enhancement'
                     confidence: 0.6
               processingTime: 2.3
       400:
@@ -513,6 +537,7 @@ components:
 ```
 
 #### Enhance Image Quality
+
 ```yaml
 /api/v1/quality/enhance:
   post:
@@ -535,7 +560,14 @@ components:
                 type: array
                 items:
                   type: string
-                  enum: [noise_reduction, sharpening, color_correction, contrast_enhancement, upscaling]
+                  enum:
+                    [
+                      noise_reduction,
+                      sharpening,
+                      color_correction,
+                      contrast_enhancement,
+                      upscaling,
+                    ]
               targetQuality:
                 type: number
                 minimum: 1
@@ -549,13 +581,13 @@ components:
             schema:
               $ref: '#/components/schemas/EnhancementResponse'
             example:
-              enhancementId: "eh-123e4567-e89b-12d3-a456-426614174000"
-              originalImageUrl: "https://cdn.imaginecreator.com/temp/original-123.png"
-              enhancedImageUrl: "https://cdn.imaginecreator.com/enhanced/eh-123e4567.png"
+              enhancementId: 'eh-123e4567-e89b-12d3-a456-426614174000'
+              originalImageUrl: 'https://cdn.imaginecreator.com/temp/original-123.png'
+              enhancedImageUrl: 'https://cdn.imaginecreator.com/enhanced/eh-123e4567.png'
               improvementScore: 1.4
               appliedEnhancements:
-                - "noise_reduction"
-                - "contrast_enhancement"
+                - 'noise_reduction'
+                - 'contrast_enhancement'
               qualityScores:
                 before: 8.3
                 after: 9.7
@@ -572,11 +604,13 @@ components:
 ### 1. User Quotas and Usage
 
 #### Get User Quotas
+
 ```yaml
 /api/v1/user/quotas:
   get:
     summary: Get user generation quotas
-    description: Returns current quota usage and limits for the authenticated user
+    description:
+      Returns current quota usage and limits for the authenticated user
     operationId: getUserQuotas
     security:
       - bearerAuth: []
@@ -588,19 +622,19 @@ components:
             schema:
               $ref: '#/components/schemas/UserQuotasResponse'
             example:
-              userId: "user-123"
-              membershipTier: "professional"
+              userId: 'user-123'
+              membershipTier: 'professional'
               quotas:
                 daily:
                   limit: 100
                   used: 25
                   remaining: 75
-                  resetTime: "2024-01-16T00:00:00Z"
+                  resetTime: '2024-01-16T00:00:00Z'
                 monthly:
                   limit: 2000
                   used: 543
                   remaining: 1457
-                  resetTime: "2024-02-01T00:00:00Z"
+                  resetTime: '2024-02-01T00:00:00Z'
                 concurrent:
                   limit: 5
                   active: 2
@@ -613,18 +647,20 @@ components:
               cost:
                 monthlySpent: 21.72
                 monthlyLimit: 100.00
-                currency: "USD"
+                currency: 'USD'
       401:
         $ref: '#/components/responses/Unauthorized'
     tags: [User]
 ```
 
 #### Get Usage History
+
 ```yaml
 /api/v1/user/usage:
   get:
     summary: Get user usage history
-    description: Returns generation history and usage statistics for the authenticated user
+    description:
+      Returns generation history and usage statistics for the authenticated user
     operationId: getUserUsage
     security:
       - bearerAuth: []
@@ -664,10 +700,10 @@ components:
             schema:
               $ref: '#/components/schemas/UsageHistoryResponse'
             example:
-              userId: "user-123"
+              userId: 'user-123'
               period:
-                start: "2024-01-01T00:00:00Z"
-                end: "2024-01-15T23:59:59Z"
+                start: '2024-01-01T00:00:00Z'
+                end: '2024-01-15T23:59:59Z'
               summary:
                 totalGenerations: 45
                 successfulGenerations: 43
@@ -675,22 +711,22 @@ components:
                 totalCost: 1.92
                 averageQualityScore: 8.4
               generations:
-                - generationId: "gen-111e1111"
-                  prompt: "Mountain landscape in spring"
-                  model: "gpt-image-1"
-                  status: "completed"
+                - generationId: 'gen-111e1111'
+                  prompt: 'Mountain landscape in spring'
+                  model: 'gpt-image-1'
+                  status: 'completed'
                   qualityScore: 8.7
                   cost: 0.04
-                  createdAt: "2024-01-15T10:30:00Z"
-                  completedAt: "2024-01-15T10:30:28Z"
-                - generationId: "gen-222e2222"
-                  prompt: "Ocean waves at sunset"
-                  model: "recraft"
-                  status: "completed"
+                  createdAt: '2024-01-15T10:30:00Z'
+                  completedAt: '2024-01-15T10:30:28Z'
+                - generationId: 'gen-222e2222'
+                  prompt: 'Ocean waves at sunset'
+                  model: 'recraft'
+                  status: 'completed'
                   qualityScore: 9.1
                   cost: 0.03
-                  createdAt: "2024-01-15T09:15:00Z"
-                  completedAt: "2024-01-15T09:15:35Z"
+                  createdAt: '2024-01-15T09:15:00Z'
+                  completedAt: '2024-01-15T09:15:35Z'
               pagination:
                 total: 45
                 limit: 20
@@ -706,6 +742,7 @@ components:
 ### 1. Queue Management
 
 #### Get Queue Status
+
 ```yaml
 /api/v1/admin/queue/status:
   get:
@@ -722,7 +759,7 @@ components:
             schema:
               $ref: '#/components/schemas/QueueStatusResponse'
             example:
-              timestamp: "2024-01-15T10:30:00Z"
+              timestamp: '2024-01-15T10:30:00Z'
               queues:
                 urgent:
                   active: 5
@@ -760,6 +797,7 @@ components:
 ```
 
 #### Manage Queue Priority
+
 ```yaml
 /api/v1/admin/queue/priority:
   post:
@@ -784,9 +822,9 @@ components:
                 type: string
             required: [generationId, newPriority]
           example:
-            generationId: "gen-123e4567-e89b-12d3-a456-426614174000"
-            newPriority: "urgent"
-            reason: "Customer escalation"
+            generationId: 'gen-123e4567-e89b-12d3-a456-426614174000'
+            newPriority: 'urgent'
+            reason: 'Customer escalation'
     responses:
       200:
         description: Priority updated successfully
@@ -800,13 +838,13 @@ components:
                   example: true
                 generationId:
                   type: string
-                  example: "gen-123e4567-e89b-12d3-a456-426614174000"
+                  example: 'gen-123e4567-e89b-12d3-a456-426614174000'
                 oldPriority:
                   type: string
-                  example: "normal"
+                  example: 'normal'
                 newPriority:
                   type: string
-                  example: "urgent"
+                  example: 'urgent'
                 newQueuePosition:
                   type: integer
                   example: 2
@@ -822,6 +860,7 @@ components:
 ### 2. System Metrics
 
 #### Get System Metrics
+
 ```yaml
 /api/v1/admin/metrics:
   get:
@@ -846,8 +885,8 @@ components:
             schema:
               $ref: '#/components/schemas/SystemMetricsResponse'
             example:
-              timestamp: "2024-01-15T10:30:00Z"
-              timeRange: "24h"
+              timestamp: '2024-01-15T10:30:00Z'
+              timeRange: '24h'
               generation:
                 totalRequests: 1256
                 successful: 1198
@@ -882,7 +921,7 @@ components:
                   aiModels: 42.15
                   storage: 4.32
                   compute: 2.23
-                currency: "USD"
+                currency: 'USD'
       401:
         $ref: '#/components/responses/Unauthorized'
       403:
@@ -971,21 +1010,29 @@ components:
           minLength: 1
           maxLength: 1000
           description: Text prompt for image generation
-          example: "A futuristic cityscape at sunset"
+          example: 'A futuristic cityscape at sunset'
         model:
           type: string
           enum: [gpt-image-1, recraft, imagen-4]
-          default: "gpt-image-1"
+          default: 'gpt-image-1'
           description: AI model to use for generation
         size:
           type: string
-          enum: ["256x256", "512x512", "1024x1024", "1792x1024", "1024x1792", "2048x2048"]
-          default: "1024x1024"
+          enum:
+            [
+              '256x256',
+              '512x512',
+              '1024x1024',
+              '1792x1024',
+              '1024x1792',
+              '2048x2048',
+            ]
+          default: '1024x1024'
           description: Image dimensions
         quality:
           type: string
           enum: [standard, hd]
-          default: "standard"
+          default: 'standard'
           description: Image quality level
         style:
           type: string
@@ -1030,7 +1077,7 @@ components:
         priority:
           type: string
           enum: [urgent, high, normal, low]
-          default: "normal"
+          default: 'normal'
           description: Batch processing priority
         webhook:
           type: string
@@ -1041,257 +1088,257 @@ components:
 ### 2. Response Schemas
 
 ```yaml
-    GenerationResponse:
+GenerationResponse:
+  type: object
+  required: [generationId, status]
+  properties:
+    generationId:
+      type: string
+      format: uuid
+      description: Unique generation identifier
+    status:
+      type: string
+      enum: [queued, processing, completed, failed, cancelled]
+    estimatedTime:
+      type: integer
+      description: Estimated completion time in seconds
+    queuePosition:
+      type: integer
+      minimum: 1
+      description: Position in processing queue
+    progressUrl:
+      type: string
+      format: uri
+      description: URL for progress polling
+    websocketUrl:
+      type: string
+      description: WebSocket URL for real-time updates
+    cost:
       type: object
-      required: [generationId, status]
       properties:
-        generationId:
+        estimated:
+          type: number
+          description: Estimated generation cost
+        currency:
           type: string
-          format: uuid
-          description: Unique generation identifier
-        status:
-          type: string
-          enum: [queued, processing, completed, failed, cancelled]
-        estimatedTime:
-          type: integer
-          description: Estimated completion time in seconds
-        queuePosition:
-          type: integer
-          minimum: 1
-          description: Position in processing queue
-        progressUrl:
+          example: 'USD'
+    modelUsed:
+      type: string
+      description: Selected AI model for generation
+
+GenerationStatusResponse:
+  type: object
+  required: [generationId, status]
+  properties:
+    generationId:
+      type: string
+    status:
+      type: string
+      enum: [queued, processing, completed, failed, cancelled]
+    stage:
+      type: string
+      enum: [queued, processing, enhancing, finalizing, completed, failed]
+      description: Current processing stage
+    progress:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: Completion percentage
+    estimatedTimeRemaining:
+      type: integer
+      description: Remaining time in seconds
+    queuePosition:
+      type: integer
+      nullable: true
+      description: Current queue position if queued
+    results:
+      type: object
+      nullable: true
+      properties:
+        imageUrl:
           type: string
           format: uri
-          description: URL for progress polling
-        websocketUrl:
+        thumbnailUrl:
           type: string
-          description: WebSocket URL for real-time updates
-        cost:
-          type: object
-          properties:
-            estimated:
-              type: number
-              description: Estimated generation cost
-            currency:
-              type: string
-              example: "USD"
-        modelUsed:
-          type: string
-          description: Selected AI model for generation
-
-    GenerationStatusResponse:
-      type: object
-      required: [generationId, status]
-      properties:
-        generationId:
-          type: string
-        status:
-          type: string
-          enum: [queued, processing, completed, failed, cancelled]
-        stage:
-          type: string
-          enum: [queued, processing, enhancing, finalizing, completed, failed]
-          description: Current processing stage
-        progress:
-          type: integer
+          format: uri
+        qualityScore:
+          type: number
           minimum: 0
-          maximum: 100
-          description: Completion percentage
-        estimatedTimeRemaining:
-          type: integer
-          description: Remaining time in seconds
-        queuePosition:
-          type: integer
-          nullable: true
-          description: Current queue position if queued
-        results:
+          maximum: 10
+        metadata:
           type: object
-          nullable: true
           properties:
-            imageUrl:
+            model:
               type: string
-              format: uri
-            thumbnailUrl:
+            size:
               type: string
-              format: uri
-            qualityScore:
+            processingTime:
               type: number
-              minimum: 0
-              maximum: 10
-            metadata:
-              type: object
-              properties:
-                model:
-                  type: string
-                size:
-                  type: string
-                processingTime:
-                  type: number
-                enhancementApplied:
-                  type: boolean
-        error:
-          type: object
-          nullable: true
-          properties:
-            code:
-              type: string
-            message:
-              type: string
-            retryable:
+            enhancementApplied:
               type: boolean
-        cost:
-          type: object
-          properties:
-            actual:
-              type: number
-            currency:
-              type: string
-        createdAt:
+    error:
+      type: object
+      nullable: true
+      properties:
+        code:
           type: string
-          format: date-time
-        completedAt:
+        message:
           type: string
-          format: date-time
-          nullable: true
-
-    BatchGenerationResponse:
+        retryable:
+          type: boolean
+    cost:
       type: object
       properties:
-        batchId:
+        actual:
+          type: number
+        currency:
           type: string
-          format: uuid
-        generationIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-        totalItems:
-          type: integer
-        status:
+    createdAt:
+      type: string
+      format: date-time
+    completedAt:
+      type: string
+      format: date-time
+      nullable: true
+
+BatchGenerationResponse:
+  type: object
+  properties:
+    batchId:
+      type: string
+      format: uuid
+    generationIds:
+      type: array
+      items:
+        type: string
+        format: uuid
+    totalItems:
+      type: integer
+    status:
+      type: string
+      enum: [processing, completed, partial_failure, failed]
+    estimatedTime:
+      type: integer
+    progressUrl:
+      type: string
+      format: uri
+    cost:
+      type: object
+      properties:
+        estimated:
+          type: number
+        currency:
           type: string
-          enum: [processing, completed, partial_failure, failed]
-        estimatedTime:
-          type: integer
-        progressUrl:
-          type: string
-          format: uri
-        cost:
-          type: object
-          properties:
-            estimated:
-              type: number
-            currency:
-              type: string
 ```
 
 ### 3. Model and Quality Schemas
 
 ```yaml
-    ModelsResponse:
+ModelsResponse:
+  type: object
+  properties:
+    models:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          provider:
+            type: string
+          status:
+            type: string
+            enum: [available, unavailable, degraded, maintenance]
+          capabilities:
+            type: object
+            properties:
+              sizes:
+                type: array
+                items:
+                  type: string
+              styles:
+                type: array
+                items:
+                  type: string
+              quality:
+                type: array
+                items:
+                  type: string
+          pricing:
+            type: object
+            additionalProperties:
+              type: number
+          limits:
+            type: object
+            properties:
+              maxConcurrent:
+                type: integer
+              rateLimit:
+                type: integer
+
+QualityAnalysisResponse:
+  type: object
+  properties:
+    analysisId:
+      type: string
+    overallScore:
+      type: number
+      minimum: 0
+      maximum: 10
+    scores:
       type: object
       properties:
-        models:
+        technical:
+          type: number
+          minimum: 0
+          maximum: 10
+        aesthetic:
+          type: number
+          minimum: 0
+          maximum: 10
+        composition:
+          type: number
+          minimum: 0
+          maximum: 10
+        clarity:
+          type: number
+          minimum: 0
+          maximum: 10
+        color:
+          type: number
+          minimum: 0
+          maximum: 10
+    analysis:
+      type: object
+      properties:
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+    enhancement:
+      type: object
+      properties:
+        suggested:
+          type: boolean
+        improvements:
           type: array
           items:
             type: object
             properties:
-              id:
+              type:
                 type: string
-              name:
-                type: string
-              provider:
-                type: string
-              status:
-                type: string
-                enum: [available, unavailable, degraded, maintenance]
-              capabilities:
-                type: object
-                properties:
-                  sizes:
-                    type: array
-                    items:
-                      type: string
-                  styles:
-                    type: array
-                    items:
-                      type: string
-                  quality:
-                    type: array
-                    items:
-                      type: string
-              pricing:
-                type: object
-                additionalProperties:
-                  type: number
-              limits:
-                type: object
-                properties:
-                  maxConcurrent:
-                    type: integer
-                  rateLimit:
-                    type: integer
-
-    QualityAnalysisResponse:
-      type: object
-      properties:
-        analysisId:
-          type: string
-        overallScore:
-          type: number
-          minimum: 0
-          maximum: 10
-        scores:
-          type: object
-          properties:
-            technical:
-              type: number
-              minimum: 0
-              maximum: 10
-            aesthetic:
-              type: number
-              minimum: 0
-              maximum: 10
-            composition:
-              type: number
-              minimum: 0
-              maximum: 10
-            clarity:
-              type: number
-              minimum: 0
-              maximum: 10
-            color:
-              type: number
-              minimum: 0
-              maximum: 10
-        analysis:
-          type: object
-          properties:
-            strengths:
-              type: array
-              items:
-                type: string
-            weaknesses:
-              type: array
-              items:
-                type: string
-        enhancement:
-          type: object
-          properties:
-            suggested:
-              type: boolean
-            improvements:
-              type: array
-              items:
-                type: object
-                properties:
-                  type:
-                    type: string
-                  confidence:
-                    type: number
-                    minimum: 0
-                    maximum: 1
-        processingTime:
-          type: number
+              confidence:
+                type: number
+                minimum: 0
+                maximum: 1
+    processingTime:
+      type: number
 ```
 
 ## Error Responses
@@ -1307,12 +1354,12 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "INVALID_PARAMETERS"
-              message: "Prompt is required and cannot be empty"
+              code: 'INVALID_PARAMETERS'
+              message: 'Prompt is required and cannot be empty'
               details:
-                field: "prompt"
-                constraint: "minLength"
-                value: ""
+                field: 'prompt'
+                constraint: 'minLength'
+                value: ''
 
     Unauthorized:
       description: Authentication required
@@ -1322,8 +1369,8 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "UNAUTHORIZED"
-              message: "Valid authentication token required"
+              code: 'UNAUTHORIZED'
+              message: 'Valid authentication token required'
 
     InsufficientQuota:
       description: User quota exceeded
@@ -1333,13 +1380,13 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "QUOTA_EXCEEDED"
-              message: "Daily generation quota exceeded"
+              code: 'QUOTA_EXCEEDED'
+              message: 'Daily generation quota exceeded'
               details:
-                quotaType: "daily"
+                quotaType: 'daily'
                 limit: 100
                 used: 100
-                resetTime: "2024-01-16T00:00:00Z"
+                resetTime: '2024-01-16T00:00:00Z'
 
     RateLimited:
       description: Rate limit exceeded
@@ -1362,8 +1409,8 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "RATE_LIMIT_EXCEEDED"
-              message: "Generation rate limit exceeded"
+              code: 'RATE_LIMIT_EXCEEDED'
+              message: 'Generation rate limit exceeded'
               details:
                 limit: 10
                 window: 3600
@@ -1413,12 +1460,12 @@ export class ImageGenerationClient {
       timeout: 60000,
       headers: {
         'Content-Type': 'application/json',
-        ...(apiKey && { 'X-API-Key': apiKey })
-      }
+        ...(apiKey && { 'X-API-Key': apiKey }),
+      },
     });
 
     // Add request interceptor for auth tokens
-    this.client.interceptors.request.use((config) => {
+    this.client.interceptors.request.use(config => {
       const token = this.getAuthToken();
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -1440,16 +1487,20 @@ export class ImageGenerationClient {
   }
 
   // Generate batch of images
-  async generateBatch(requests: GenerationRequest[]): Promise<BatchGenerationResponse> {
+  async generateBatch(
+    requests: GenerationRequest[]
+  ): Promise<BatchGenerationResponse> {
     const response = await this.client.post('/api/v1/generate/batch', {
-      items: requests
+      items: requests,
     });
     return response.data;
   }
 
   // Get generation status
   async getStatus(generationId: string): Promise<GenerationStatus> {
-    const response = await this.client.get(`/api/v1/generate/status/${generationId}`);
+    const response = await this.client.get(
+      `/api/v1/generate/status/${generationId}`
+    );
     return response.data;
   }
 
@@ -1469,15 +1520,17 @@ export class ImageGenerationClient {
     const socket = new WebSocket(wsUrl);
 
     socket.onopen = () => {
-      socket.send(JSON.stringify({
-        type: 'subscribe',
-        generationId
-      }));
+      socket.send(
+        JSON.stringify({
+          type: 'subscribe',
+          generationId,
+        })
+      );
     };
 
-    socket.onmessage = (event) => {
+    socket.onmessage = event => {
       const message = JSON.parse(event.data);
-      
+
       switch (message.type) {
         case 'progress':
           onProgress(message.data);
@@ -1535,9 +1588,13 @@ export class ImageGenerationClient {
     const formData = new FormData();
     formData.append('image', imageFile);
 
-    const response = await this.client.post('/api/v1/quality/analyze', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    const response = await this.client.post(
+      '/api/v1/quality/analyze',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
 
     return response.data;
   }
@@ -1565,7 +1622,7 @@ async function generateWithProgress() {
       prompt: 'A beautiful mountain landscape at sunset',
       model: 'gpt-image-1',
       size: '1024x1024',
-      quality: 'hd'
+      quality: 'hd',
     });
 
     console.log('Generation started:', generation.generationId);
@@ -1573,17 +1630,16 @@ async function generateWithProgress() {
     // Subscribe to progress updates
     const socket = client.subscribeToProgress(
       generation.generationId,
-      (progress) => {
+      progress => {
         console.log(`Progress: ${progress.percentage}% - ${progress.message}`);
       },
-      (result) => {
+      result => {
         console.log('Generation complete!', result.imageUrl);
       },
-      (error) => {
+      error => {
         console.error('Generation failed:', error.message);
       }
     );
-
   } catch (error) {
     console.error('Failed to start generation:', error);
   }
@@ -1605,10 +1661,10 @@ class ImageGenerationClient:
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()
         self.session.timeout = 60
-        
+
         if api_key:
             self.session.headers.update({'X-API-Key': api_key})
-            
+
         self.access_token = None
 
     def set_auth_token(self, token: str):
@@ -1651,21 +1707,21 @@ class ImageGenerationClient:
         return response.json()
 
     def poll_status(
-        self, 
-        generation_id: str, 
+        self,
+        generation_id: str,
         on_progress: Optional[Callable] = None,
         interval: float = 2.0
     ) -> Dict[str, Any]:
         """Poll for status updates until completion"""
         while True:
             status = self.get_status(generation_id)
-            
+
             if on_progress:
                 on_progress(status)
-                
+
             if status['status'] in ['completed', 'failed', 'cancelled']:
                 return status
-                
+
             time.sleep(interval)
 
     def subscribe_to_progress(
@@ -1678,10 +1734,10 @@ class ImageGenerationClient:
         """Subscribe to WebSocket progress updates"""
         ws_url = self.base_url.replace('http', 'ws')
         ws_url = f"{ws_url}/ws/generation/{generation_id}"
-        
+
         def on_message(ws, message):
             data = json.loads(message)
-            
+
             if data['type'] == 'progress':
                 on_progress(data['data'])
             elif data['type'] == 'complete':
@@ -1690,25 +1746,25 @@ class ImageGenerationClient:
             elif data['type'] == 'error':
                 on_error(data['error'])
                 ws.close()
-        
+
         def on_open(ws):
             ws.send(json.dumps({
                 'type': 'subscribe',
                 'generationId': generation_id
             }))
-        
+
         ws = websocket.WebSocketApp(
             ws_url,
             on_message=on_message,
             on_open=on_open,
             header={'Authorization': f'Bearer {self.access_token}'}
         )
-        
+
         # Run in background thread
         thread = threading.Thread(target=ws.run_forever)
         thread.daemon = True
         thread.start()
-        
+
         return ws
 
     def get_models(self) -> Dict[str, Any]:
@@ -1756,10 +1812,10 @@ def generate_with_progress():
         size='1024x1024',
         quality='hd'
     )
-    
+
     generation_id = result['generationId']
     print(f'Generation started: {generation_id}')
-    
+
     # Subscribe to progress
     client.subscribe_to_progress(
         generation_id,
@@ -1767,7 +1823,7 @@ def generate_with_progress():
         on_complete=lambda r: print(f"Complete! Image URL: {r['imageUrl']}"),
         on_error=lambda e: print(f"Error: {e['message']}")
     )
-    
+
     # Keep main thread alive
     input("Press Enter to exit...")
 
@@ -1775,4 +1831,7 @@ if __name__ == '__main__':
     generate_with_progress()
 ```
 
-This comprehensive API specification provides complete documentation for the Image Generation Service, including all endpoints, real-time WebSocket integration, quality assessment, administrative functions, and practical client integration examples in both TypeScript and Python.
+This comprehensive API specification provides complete documentation for the
+Image Generation Service, including all endpoints, real-time WebSocket
+integration, quality assessment, administrative functions, and practical client
+integration examples in both TypeScript and Python.

@@ -1,6 +1,7 @@
 # Monitoring Guide
 
-Comprehensive monitoring setup for ImagineCreator to ensure high availability, performance, and early issue detection.
+Comprehensive monitoring setup for ImagineCreator to ensure high availability,
+performance, and early issue detection.
 
 ## Overview
 
@@ -15,20 +16,25 @@ ImagineCreator monitoring uses a multi-layered approach:
 ## Monitoring Stack
 
 ### Core Components
-- **Prometheus** - Metrics collection and storage *(Future Implementation)*
-- **Grafana** - Visualization and dashboards *(Future Implementation)*
-- **Alertmanager** - Alert routing and notification *(Future Implementation)*
-- **Loki** - Log aggregation (optional) *(Future Implementation)*
-- **Jaeger** - Distributed tracing (optional) *(Future Implementation)*
 
-> **Note**: The monitoring stack (Prometheus/Grafana) is currently planned for future implementation. The infrastructure documentation below serves as a reference for when monitoring components are added to the system.
+- **Prometheus** - Metrics collection and storage _(Future Implementation)_
+- **Grafana** - Visualization and dashboards _(Future Implementation)_
+- **Alertmanager** - Alert routing and notification _(Future Implementation)_
+- **Loki** - Log aggregation (optional) _(Future Implementation)_
+- **Jaeger** - Distributed tracing (optional) _(Future Implementation)_
+
+> **Note**: The monitoring stack (Prometheus/Grafana) is currently planned for
+> future implementation. The infrastructure documentation below serves as a
+> reference for when monitoring components are added to the system.
 
 ### Service Integration
+
 Each service exposes metrics at `/metrics` endpoint in Prometheus format.
 
 ## Quick Setup
 
 ### 1. Start Monitoring Stack
+
 ```bash
 # Start monitoring infrastructure
 docker compose -f infrastructure/monitoring/docker-compose.yml up -d
@@ -38,11 +44,13 @@ docker compose ps
 ```
 
 ### 2. Access Dashboards
+
 - **Grafana**: http://localhost:3000 (admin/admin)
 - **Prometheus**: http://localhost:9090
 - **Alertmanager**: http://localhost:9093
 
 ### 3. Import Dashboards
+
 ```bash
 # Import pre-configured dashboards
 curl -X POST \
@@ -62,6 +70,7 @@ GET /health
 ```
 
 Response format:
+
 ```json
 {
   "status": "ok",
@@ -85,6 +94,7 @@ Response format:
 Key metrics tracked by each service:
 
 #### User Service (8091)
+
 ```
 # User registrations
 user_registrations_total{status="success|failed"}
@@ -100,6 +110,7 @@ http_requests_total{method, status_code, endpoint}
 ```
 
 #### Generation Service (8094)
+
 ```
 # Image generations
 image_generations_total{status="success|failed", model}
@@ -115,6 +126,7 @@ generation_workers_active_current
 ```
 
 #### Template Service (8093)
+
 ```
 # Template usage
 template_usage_total{template_id}
@@ -139,13 +151,13 @@ export class MetricsService {
     name: 'http_request_duration_seconds',
     help: 'Duration of HTTP requests in seconds',
     labelNames: ['method', 'route', 'status_code'],
-    buckets: [0.1, 0.3, 0.5, 0.7, 1, 3, 5, 7, 10]
+    buckets: [0.1, 0.3, 0.5, 0.7, 1, 3, 5, 7, 10],
   });
 
   private readonly imageGenCounter = new Counter({
     name: 'image_generations_total',
     help: 'Total number of image generations',
-    labelNames: ['status', 'model']
+    labelNames: ['status', 'model'],
   });
 
   constructor() {
@@ -153,7 +165,12 @@ export class MetricsService {
     register.registerMetric(this.imageGenCounter);
   }
 
-  recordHttpRequest(method: string, route: string, statusCode: number, duration: number) {
+  recordHttpRequest(
+    method: string,
+    route: string,
+    statusCode: number,
+    duration: number
+  ) {
     this.httpDuration
       .labels(method, route, statusCode.toString())
       .observe(duration);
@@ -170,6 +187,7 @@ export class MetricsService {
 ### System Metrics
 
 #### Node Exporter Metrics
+
 ```
 # CPU usage
 node_cpu_seconds_total
@@ -188,6 +206,7 @@ node_network_transmit_bytes_total
 ```
 
 #### Docker Metrics
+
 ```
 # Container CPU
 container_cpu_usage_seconds_total
@@ -203,6 +222,7 @@ container_last_seen
 ### Database Monitoring
 
 #### PostgreSQL Metrics
+
 ```
 # Connection count
 pg_stat_database_numbackends
@@ -218,6 +238,7 @@ pg_locks_count
 ```
 
 #### Redis Metrics
+
 ```
 # Memory usage
 redis_memory_used_bytes
@@ -248,8 +269,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Service {{ $labels.job }} is down"
-          description: "Service has been down for more than 1 minute"
+          summary: 'Service {{ $labels.job }} is down'
+          description: 'Service has been down for more than 1 minute'
 
       - alert: HighErrorRate
         expr: rate(http_requests_total{status_code=~"5.."}[5m]) > 0.1
@@ -257,8 +278,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "High error rate on {{ $labels.job }}"
-          description: "Error rate is {{ $value | humanizePercentage }}"
+          summary: 'High error rate on {{ $labels.job }}'
+          description: 'Error rate is {{ $value | humanizePercentage }}'
 
       - alert: DatabaseConnectionsHigh
         expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
@@ -266,8 +287,9 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "PostgreSQL connection usage high"
-          description: "Using {{ $value | humanizePercentage }} of available connections"
+          summary: 'PostgreSQL connection usage high'
+          description:
+            'Using {{ $value | humanizePercentage }} of available connections'
 ```
 
 ### Warning Alerts
@@ -278,12 +300,14 @@ groups:
   - name: warning
     rules:
       - alert: HighMemoryUsage
-        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.85
+        expr:
+          (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) /
+          node_memory_MemTotal_bytes > 0.85
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "High memory usage on {{ $labels.instance }}"
+          summary: 'High memory usage on {{ $labels.instance }}'
 
       - alert: DiskSpaceLow
         expr: node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.15
@@ -291,7 +315,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Low disk space on {{ $labels.instance }}"
+          summary: 'Low disk space on {{ $labels.instance }}'
 
       - alert: GenerationQueueHigh
         expr: generation_queue_size_current > 100
@@ -299,7 +323,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Image generation queue is backing up"
+          summary: 'Image generation queue is backing up'
 ```
 
 ## Dashboards
@@ -307,6 +331,7 @@ groups:
 ### Service Overview Dashboard
 
 Key panels:
+
 - Service status (up/down)
 - Request rate and latency
 - Error rates
@@ -315,6 +340,7 @@ Key panels:
 ### Business Metrics Dashboard
 
 Key panels:
+
 - User registrations over time
 - Image generations per hour
 - Template usage statistics
@@ -323,6 +349,7 @@ Key panels:
 ### Infrastructure Dashboard
 
 Key panels:
+
 - CPU and memory usage
 - Disk I/O and space
 - Network traffic
@@ -339,7 +366,7 @@ services:
   loki:
     image: grafana/loki:2.9.0
     ports:
-      - "3100:3100"
+      - '3100:3100'
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
       - ./loki-config.yml:/etc/loki/local-config.yaml
@@ -367,7 +394,7 @@ logger.log({
   userId: 'user_123',
   imageId: 'img_456',
   duration: 3.4,
-  model: 'dall-e-3'
+  model: 'dall-e-3',
 });
 
 // Error case
@@ -376,7 +403,7 @@ logger.error({
   userId: 'user_123',
   error: error.message,
   stack: error.stack,
-  model: 'dall-e-3'
+  model: 'dall-e-3',
 });
 ```
 
@@ -384,12 +411,12 @@ logger.error({
 
 ### SLA Targets
 
-| Metric | Target | Critical Threshold |
-|--------|--------|-------------------|
-| API Response Time (p95) | < 500ms | > 2s |
-| Service Availability | > 99.9% | < 99% |
-| Error Rate | < 0.1% | > 1% |
-| Image Generation Time | < 30s | > 120s |
+| Metric                  | Target  | Critical Threshold |
+| ----------------------- | ------- | ------------------ |
+| API Response Time (p95) | < 500ms | > 2s               |
+| Service Availability    | > 99.9% | < 99%              |
+| Error Rate              | < 0.1%  | > 1%               |
+| Image Generation Time   | < 30s   | > 120s             |
 
 ### Load Testing
 
@@ -409,6 +436,7 @@ watch 'curl -s http://localhost:9090/api/v1/query?query=rate(http_requests_total
 ### Common Issues
 
 #### Prometheus not scraping metrics
+
 ```bash
 # Check Prometheus targets
 curl http://localhost:9090/api/v1/targets
@@ -418,6 +446,7 @@ curl http://localhost:8091/metrics
 ```
 
 #### Grafana dashboard not loading
+
 ```bash
 # Check Grafana logs
 docker logs grafana
@@ -427,6 +456,7 @@ curl -u admin:admin http://localhost:3000/api/datasources
 ```
 
 #### High memory usage
+
 ```bash
 # Check Prometheus retention
 curl http://localhost:9090/api/v1/status/tsdb
@@ -438,18 +468,21 @@ curl http://localhost:9090/api/v1/status/tsdb
 ## Maintenance
 
 ### Daily Tasks
+
 - Review alert notifications
 - Check dashboard for anomalies
 - Verify backup completion
 - Monitor resource trends
 
 ### Weekly Tasks
+
 - Review performance trends
 - Update alert thresholds
 - Clean up old metrics data
 - Test alert notifications
 
 ### Monthly Tasks
+
 - Capacity planning review
 - Dashboard optimization
 - Metrics retention policy review

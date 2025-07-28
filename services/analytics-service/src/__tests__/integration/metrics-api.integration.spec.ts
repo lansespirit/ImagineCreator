@@ -54,28 +54,28 @@ describe('Metrics API Integration Tests', () => {
           }),
           TypeOrmModule.forFeature([UserMetric]),
           EventEmitterModule.forRoot(),
-        JwtModule.register({
-          secret: 'test-secret',
-          signOptions: { expiresIn: '1h' },
-        }),
-      ],
-      controllers: [MetricsController, AdminMetricsController],
-      providers: [
-        MetricsService,
-        {
-          provide: TypeSafeConfigService,
-          useValue: mockConfigService,
-        },
-      ],
-    }).compile();
+          JwtModule.register({
+            secret: 'test-secret',
+            signOptions: { expiresIn: '1h' },
+          }),
+        ],
+        controllers: [MetricsController, AdminMetricsController],
+        providers: [
+          MetricsService,
+          {
+            provide: TypeSafeConfigService,
+            useValue: mockConfigService,
+          },
+        ],
+      }).compile();
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
+      app = moduleFixture.createNestApplication();
+      await app.init();
 
-    // Generate a test JWT token for authentication
-    const jwtService = moduleFixture.get('JwtService');
-    userId = 'test-user-123';
-    authToken = jwtService.sign({ sub: userId, email: 'test@example.com' });
+      // Generate a test JWT token for authentication
+      const jwtService = moduleFixture.get('JwtService');
+      userId = 'test-user-123';
+      authToken = jwtService.sign({ sub: userId, email: 'test@example.com' });
     } catch (error) {
       console.error('Failed to initialize test app:', error);
       throw error;

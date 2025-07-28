@@ -2,13 +2,16 @@
 
 ## 🎯 Overview
 
-This document outlines the comprehensive testing strategy for the ImagineCreator NestJS/Next.js monorepo, including architecture decisions, test types, and implementation patterns.
+This document outlines the comprehensive testing strategy for the ImagineCreator
+NestJS/Next.js monorepo, including architecture decisions, test types, and
+implementation patterns.
 
 ## 🏗️ Testing Architecture
 
 ### Nx Monorepo Testing Strategy
 
-The ImagineCreator platform uses **Nx-powered testing** with intelligent caching and affected project detection:
+The ImagineCreator platform uses **Nx-powered testing** with intelligent caching
+and affected project detection:
 
 ```bash
 # Run tests for all projects
@@ -36,18 +39,21 @@ Following the **Test Pyramid** pattern with optimal distribution:
 ```
 
 **Unit Tests (70%)**:
+
 - Fast execution (< 30 seconds total)
 - Isolated component testing
 - High coverage of business logic
 - Mock external dependencies
 
 **Integration Tests (20%)**:
+
 - Service-to-service communication
 - Database integration testing
 - API endpoint validation
 - External service integration
 
 **E2E Tests (10%)**:
+
 - Complete user workflows
 - Browser automation
 - Critical path validation
@@ -180,27 +186,28 @@ services/user-service/
 
 ### Coverage Requirements
 
-| Metric | Minimum Threshold | Target |
-|--------|------------------|--------|
-| Statement Coverage | ≥80% | ≥90% |
-| Branch Coverage | ≥80% | ≥85% |
-| Function Coverage | ≥80% | ≥90% |
-| Line Coverage | ≥80% | ≥90% |
+| Metric             | Minimum Threshold | Target |
+| ------------------ | ----------------- | ------ |
+| Statement Coverage | ≥80%              | ≥90%   |
+| Branch Coverage    | ≥80%              | ≥85%   |
+| Function Coverage  | ≥80%              | ≥90%   |
+| Line Coverage      | ≥80%              | ≥90%   |
 
 ### Performance Targets
 
-| Test Type | Target Duration | Maximum |
-|-----------|----------------|---------|
-| Unit Tests | <30 seconds | <60 seconds |
-| Integration Tests | <2 minutes | <5 minutes |
-| E2E Tests | <5 minutes | <10 minutes |
-| Full Test Suite | <10 minutes | <15 minutes |
+| Test Type         | Target Duration | Maximum     |
+| ----------------- | --------------- | ----------- |
+| Unit Tests        | <30 seconds     | <60 seconds |
+| Integration Tests | <2 minutes      | <5 minutes  |
+| E2E Tests         | <5 minutes      | <10 minutes |
+| Full Test Suite   | <10 minutes     | <15 minutes |
 
 ## 🔧 Configuration Standards
 
 ### Jest Configuration
 
 **Base Configuration** (`jest.preset.js`):
+
 ```javascript
 module.exports = {
   displayName: 'imagine-creator',
@@ -210,11 +217,7 @@ module.exports = {
   moduleNameMapping: {
     '^@imagine-creator/(.*)$': '<rootDir>/packages/$1/src',
   },
-  collectCoverageFrom: [
-    'src/**/*.ts',
-    '!src/**/*.d.ts',
-    '!src/**/index.ts',
-  ],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts', '!src/**/index.ts'],
   coverageThreshold: {
     global: {
       statements: 80,
@@ -229,6 +232,7 @@ module.exports = {
 ### TypeScript Test Configuration
 
 All test files must comply with TypeScript strict mode:
+
 - Proper type annotations for test variables
 - Mock type safety with `jest.Mocked<T>`
 - Proper async/await handling
@@ -238,16 +242,18 @@ All test files must comply with TypeScript strict mode:
 ### 1. Mock Isolation
 
 **MANDATORY for all tests**:
+
 ```typescript
 afterEach(() => {
-  jest.clearAllMocks();    // Clear call history
-  jest.resetAllMocks();    // Reset implementations
+  jest.clearAllMocks(); // Clear call history
+  jest.resetAllMocks(); // Reset implementations
 });
 ```
 
 ### 2. Database Testing
 
 Use separate test databases:
+
 ```typescript
 // Test-specific database connection
 const testDbConnection = await createConnection({
@@ -295,6 +301,7 @@ npm run affected:test       # Test only affected projects
 ### Parallel Execution
 
 Nx enables intelligent parallel test execution:
+
 - Tests run in parallel across available CPU cores
 - Affected project detection reduces test time
 - Shared test configuration ensures consistency

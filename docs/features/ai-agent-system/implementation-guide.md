@@ -1,14 +1,21 @@
 # AI Agent System - Implementation Guide
 
-> **📖 AG-UI Protocol Reference**: This implementation integrates with our custom AG-UI protocol for real-time AI agent interactions. See [AG-UI Developer Guide](../../specialized/ag-ui-guide/README.md) for complete understanding of the event system, types, and WebSocket implementation patterns.
+> **📖 AG-UI Protocol Reference**: This implementation integrates with our
+> custom AG-UI protocol for real-time AI agent interactions. See
+> [AG-UI Developer Guide](../../specialized/ag-ui-guide/README.md) for complete
+> understanding of the event system, types, and WebSocket implementation
+> patterns.
 
 ## Overview
 
-This implementation guide provides step-by-step instructions for developing the AI Agent System with AG-UI protocol integration. Follow these phases to build a production-ready intelligent agent orchestration system for ImagineCreator.
+This implementation guide provides step-by-step instructions for developing the
+AI Agent System with AG-UI protocol integration. Follow these phases to build a
+production-ready intelligent agent orchestration system for ImagineCreator.
 
 ## Prerequisites
 
 ### Technical Requirements
+
 - Node.js 18+ with npm/yarn
 - TypeScript 5.8.3 (strict mode)
 - NestJS 11.1.3 framework knowledge
@@ -20,7 +27,11 @@ This implementation guide provides step-by-step instructions for developing the 
 - Familiarity with AG-UI protocol
 
 ### Environment Variables
-> **🔧 Complete Reference**: See [Technology Stack Guide](../../architecture/tech-stack.md) and [Environment Variables Best Practices](../../development/environment-variables-best-practices.md) for detailed configuration.
+
+> **🔧 Complete Reference**: See
+> [Technology Stack Guide](../../architecture/tech-stack.md) and
+> [Environment Variables Best Practices](../../development/environment-variables-best-practices.md)
+> for detailed configuration.
 
 ```env
 # AI Model Configuration
@@ -30,7 +41,7 @@ OPENAI_MODEL_IMAGE=gpt-image-1             # Primary image generation model
 OPENAI_MODEL_FALLBACK=recraft              # Fallback model
 OPENAI_MODEL_SECONDARY=imagen-4            # Secondary option
 
-# AG-UI Configuration  
+# AG-UI Configuration
 AGUI_WEBSOCKET_PORT=8092
 AGUI_EVENT_TIMEOUT=30000
 AGUI_RETRY_ATTEMPTS=3
@@ -44,6 +55,7 @@ AGUI_MAX_CONNECTIONS=1000
 ### Phase 1: MVP Core Functionality (4-6 weeks)
 
 #### Week 1: Core Infrastructure Setup
+
 - Project structure and NestJS configuration
 - AG-UI WebSocket gateway implementation
 - Abstract agent base class
@@ -51,18 +63,21 @@ AGUI_MAX_CONNECTIONS=1000
 - Basic authentication integration
 
 #### Week 2: OpenAI Integration
+
 - OpenAI-compatible service setup (gpt-image-1, recraft, imagen 4)
 - Multi-model API client implementation
 - Retry logic with exponential backoff
 - Error handling and fallback strategies
 
 #### Week 3: Core Agents Implementation
+
 - **Template Agent**: Natural language processing with GPT-4
 - **Generation Agent**: Multi-model image generation
 - **Workflow Agent**: Multi-step orchestration
 - Agent coordination and handoff mechanisms
 
 #### Week 4: Testing and Integration
+
 - Unit tests for all agents
 - Integration tests for WebSocket communication
 - Load testing for concurrent connections
@@ -71,12 +86,14 @@ AGUI_MAX_CONNECTIONS=1000
 ### Phase 2: Advanced Features ⚠️ **Future Enhancement** (4-6 weeks)
 
 #### Week 5-6: Collaboration Features
+
 - **Collaboration Agent** implementation
 - Real-time multi-user synchronization
 - Operational transform for conflict resolution
 - Role-based access control
 
 #### Week 7-8: Analytics and Monitoring
+
 - **Analytics Agent** with performance monitoring
 - Usage pattern analysis
 - AI-powered optimization recommendations
@@ -96,16 +113,24 @@ export class MultiModelAIService {
     { name: 'imagen-4', endpoint: process.env.IMAGEN_API_URL },
   ];
 
-  async generateImage(request: ImageGenerationRequest): Promise<GenerationResult> {
-    const primaryModel = this.models.find(m => m.name === request.preferredModel) || this.models[0];
-    
+  async generateImage(
+    request: ImageGenerationRequest
+  ): Promise<GenerationResult> {
+    const primaryModel =
+      this.models.find(m => m.name === request.preferredModel) ||
+      this.models[0];
+
     try {
       return await this.callModel(primaryModel, request);
     } catch (error) {
       // Fallback to next available model
-      for (const fallbackModel of this.models.filter(m => m.name !== primaryModel.name)) {
+      for (const fallbackModel of this.models.filter(
+        m => m.name !== primaryModel.name
+      )) {
         try {
-          console.warn(`Primary model ${primaryModel.name} failed, trying ${fallbackModel.name}`);
+          console.warn(
+            `Primary model ${primaryModel.name} failed, trying ${fallbackModel.name}`
+          );
           return await this.callModel(fallbackModel, request);
         } catch (fallbackError) {
           continue;
@@ -115,7 +140,10 @@ export class MultiModelAIService {
     }
   }
 
-  private async callModel(model: any, request: ImageGenerationRequest): Promise<GenerationResult> {
+  private async callModel(
+    model: any,
+    request: ImageGenerationRequest
+  ): Promise<GenerationResult> {
     // Model-specific API call implementation
     const client = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
@@ -149,10 +177,10 @@ export class MultiModelAIService {
 @Injectable()
 export class GenerationAgent extends AbstractAgent {
   private readonly MAX_RETRIES = 3;
-  
+
   constructor(
     private readonly multiModelService: MultiModelAIService,
-    protected readonly eventEmitter: EventEmitter2,
+    protected readonly eventEmitter: EventEmitter2
   ) {
     super(
       AgentType.GENERATION,
@@ -162,17 +190,17 @@ export class GenerationAgent extends AbstractAgent {
         AgentCapability.QUALITY_ASSESSMENT,
         AgentCapability.PARAMETER_OPTIMIZATION,
       ],
-      eventEmitter,
+      eventEmitter
     );
   }
 
   async execute(request: GenerationRequest): Promise<AgentResponse> {
     const generationId = this.generateRequestId();
-    
+
     try {
       // Step 1: Select optimal model based on requirements
       const selectedModel = await this.selectOptimalModel(request.payload);
-      
+
       // Step 2: Generate with multi-model support
       const result = await this.multiModelService.generateImage({
         ...request.payload,
@@ -209,7 +237,6 @@ export class GenerationAgent extends AbstractAgent {
         processingTime: result.processingTime,
         completedAt: new Date(),
       };
-
     } catch (error) {
       this.logger.error(`Multi-model generation failed`, error);
       throw error;
@@ -219,7 +246,7 @@ export class GenerationAgent extends AbstractAgent {
   private async selectOptimalModel(payload: any): Promise<string> {
     // AI-powered model selection based on prompt characteristics
     const promptAnalysis = await this.analyzePrompt(payload.prompt);
-    
+
     if (promptAnalysis.isPhotorealistic) {
       return 'gpt-image-1';
     } else if (promptAnalysis.isIllustrative) {
@@ -227,7 +254,7 @@ export class GenerationAgent extends AbstractAgent {
     } else if (promptAnalysis.isComplex) {
       return 'imagen-4';
     }
-    
+
     return 'gpt-image-1'; // Default
   }
 }
@@ -241,19 +268,20 @@ export class GenerationAgent extends AbstractAgent {
   cors: { origin: '*' },
   transport: ['websocket'],
 })
-export class AgentWebSocketGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
-  
+export class AgentWebSocketGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   @SubscribeMessage('collaboration_join')
   async handleCollaborationJoin(
     @ConnectedSocket() client: Socket,
-    @MessageBody() data: { sessionId: string },
+    @MessageBody() data: { sessionId: string }
   ) {
     // ⚠️ Phase 2 Enhancement
     if (!this.isPhase2Enabled()) {
       client.emit('feature_unavailable', {
         feature: 'collaboration',
         message: 'Collaboration features available in Phase 2',
-        phase: 2
+        phase: 2,
       });
       return;
     }
@@ -276,7 +304,7 @@ export class AgentWebSocketGateway implements OnGatewayInit, OnGatewayConnection
     if (!this.isPhase2Enabled()) {
       return; // Silently skip analytics in Phase 1
     }
-    
+
     // Phase 2 analytics implementation
   }
 
@@ -289,6 +317,7 @@ export class AgentWebSocketGateway implements OnGatewayInit, OnGatewayConnection
 ## Testing Strategy
 
 ### Phase 1 Testing Focus
+
 ```typescript
 // Core agent testing
 describe('GenerationAgent - Multi-Model Support', () => {
@@ -313,14 +342,14 @@ describe('GenerationAgent - Multi-Model Support', () => {
 describe('WebSocket Phase Gating', () => {
   it('should reject collaboration requests in Phase 1', async () => {
     process.env.ENABLE_PHASE_2_FEATURES = 'false';
-    
+
     const mockSocket = createMockSocket();
     await gateway.handleCollaborationJoin(mockSocket, { sessionId: 'test' });
 
     expect(mockSocket.emit).toHaveBeenCalledWith('feature_unavailable', {
       feature: 'collaboration',
       message: 'Collaboration features available in Phase 2',
-      phase: 2
+      phase: 2,
     });
   });
 });
@@ -329,6 +358,7 @@ describe('WebSocket Phase Gating', () => {
 ## Deployment Configuration
 
 ### Phase 1 Docker Setup
+
 ```dockerfile
 # Dockerfile optimized for Phase 1
 FROM node:18-alpine AS base
@@ -345,6 +375,7 @@ CMD ["node", "dist/main.js"]
 ```
 
 ### Phase 2 Migration Strategy
+
 ```yaml
 # k8s/phase2-migration.yaml
 apiVersion: apps/v1
@@ -356,46 +387,59 @@ spec:
   template:
     spec:
       containers:
-      - name: ai-agent-service
-        env:
-        - name: ENABLE_PHASE_2_FEATURES
-          value: "true"
-        - name: COLLABORATION_REDIS_URL
-          valueFrom:
-            secretKeyRef:
-              name: phase2-secrets
-              key: collaboration-redis-url
-        - name: ANALYTICS_DATABASE_URL
-          valueFrom:
-            secretKeyRef:
-              name: phase2-secrets  
-              key: analytics-db-url
+        - name: ai-agent-service
+          env:
+            - name: ENABLE_PHASE_2_FEATURES
+              value: 'true'
+            - name: COLLABORATION_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: phase2-secrets
+                  key: collaboration-redis-url
+            - name: ANALYTICS_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: phase2-secrets
+                  key: analytics-db-url
 ```
 
 ## Monitoring and Observability
 
 ### Phase 1 Metrics
+
 ```typescript
 // Core metrics for MVP
 export class Phase1MetricsService {
   private readonly coreMetrics = {
     agentRequests: new Counter('agent_requests_total', ['agent_type', 'model']),
-    responseTime: new Histogram('agent_response_duration', ['agent_type', 'model']),
+    responseTime: new Histogram('agent_response_duration', [
+      'agent_type',
+      'model',
+    ]),
     modelFailures: new Counter('ai_model_failures_total', ['model', 'reason']),
-    fallbackUsage: new Counter('model_fallback_usage_total', ['from_model', 'to_model']),
+    fallbackUsage: new Counter('model_fallback_usage_total', [
+      'from_model',
+      'to_model',
+    ]),
   };
 
   recordModelUsage(model: string, success: boolean, responseTime: number) {
     this.coreMetrics.agentRequests.inc({ agent_type: 'generation', model });
-    this.coreMetrics.responseTime.observe({ agent_type: 'generation', model }, responseTime);
-    
+    this.coreMetrics.responseTime.observe(
+      { agent_type: 'generation', model },
+      responseTime
+    );
+
     if (!success) {
       this.coreMetrics.modelFailures.inc({ model, reason: 'api_error' });
     }
   }
 
   recordFallback(fromModel: string, toModel: string) {
-    this.coreMetrics.fallbackUsage.inc({ from_model: fromModel, to_model: toModel });
+    this.coreMetrics.fallbackUsage.inc({
+      from_model: fromModel,
+      to_model: toModel,
+    });
   }
 }
 ```
@@ -403,6 +447,7 @@ export class Phase1MetricsService {
 ## Production Checklist
 
 ### Phase 1 MVP Readiness
+
 - [ ] All 3 core agents (Template, Generation, Workflow) implemented
 - [ ] Multi-model AI integration with fallback support
 - [ ] AG-UI WebSocket communication working
@@ -413,6 +458,7 @@ export class Phase1MetricsService {
 - [ ] Performance monitoring active
 
 ### Phase 2 Enhancement Readiness
+
 - [ ] Collaboration Agent architecture designed
 - [ ] Analytics Agent requirements defined
 - [ ] Real-time synchronization strategy planned
@@ -420,4 +466,7 @@ export class Phase1MetricsService {
 - [ ] Advanced caching strategies implemented
 - [ ] ML-powered optimization models prepared
 
-This implementation guide provides a clear path for building the AI Agent System in phases, ensuring MVP functionality while preparing for advanced features. The multi-model AI integration and phase-gated architecture enable smooth evolution from core functionality to advanced collaborative features.
+This implementation guide provides a clear path for building the AI Agent System
+in phases, ensuring MVP functionality while preparing for advanced features. The
+multi-model AI integration and phase-gated architecture enable smooth evolution
+from core functionality to advanced collaborative features.

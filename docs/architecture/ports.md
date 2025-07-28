@@ -2,39 +2,48 @@
 
 ## Overview
 
-ImagineCreator uses **custom port allocation** to avoid conflicts in multi-project development environments. Since this environment hosts multiple projects simultaneously, common framework default ports (3000, 8080, 5432, etc.) are often occupied, necessitating custom port assignments to ensure reliable service startup and operation.
+ImagineCreator uses **custom port allocation** to avoid conflicts in
+multi-project development environments. Since this environment hosts multiple
+projects simultaneously, common framework default ports (3000, 8080, 5432, etc.)
+are often occupied, necessitating custom port assignments to ensure reliable
+service startup and operation.
 
-**Design Rationale**: The port strategy prioritizes development environment stability by using non-standard ports that are less likely to conflict with other running services or frameworks.
+**Design Rationale**: The port strategy prioritizes development environment
+stability by using non-standard ports that are less likely to conflict with
+other running services or frameworks.
 
 ## Development Port Allocation
 
 ### Application Services
-| Service | Standard Port | Development Port | Access URL | Status |
-|---------|---------------|------------------|------------|--------|
-| **Frontend (Web)** | 3000 | **3010** | http://localhost:3010 | ✅ Primary UI |
-| **Admin Dashboard** | 3001 | **3011** | http://localhost:3011 | ✅ Admin interface |
-| **API Gateway** | 8080 | **8090** | http://localhost:8090 | ✅ Central entry point |
-| **User Service** | 8081 | **8091** | Internal only | ✅ Authentication |
-| **AI Agent Service** | 8082 | **8092** | Internal only | ✅ AI orchestration |
-| **Template Service** | 8083 | **8093** | Internal only | ✅ Template management |
-| **Generation Service** | 8084 | **8094** | Internal only | ✅ Image generation |
-| **Analytics Service** | 8085 | **8095** | Internal only | ✅ Metrics & analytics |
+
+| Service                | Standard Port | Development Port | Access URL            | Status                 |
+| ---------------------- | ------------- | ---------------- | --------------------- | ---------------------- |
+| **Frontend (Web)**     | 3000          | **3010**         | http://localhost:3010 | ✅ Primary UI          |
+| **Admin Dashboard**    | 3001          | **3011**         | http://localhost:3011 | ✅ Admin interface     |
+| **API Gateway**        | 8080          | **8090**         | http://localhost:8090 | ✅ Central entry point |
+| **User Service**       | 8081          | **8091**         | Internal only         | ✅ Authentication      |
+| **AI Agent Service**   | 8082          | **8092**         | Internal only         | ✅ AI orchestration    |
+| **Template Service**   | 8083          | **8093**         | Internal only         | ✅ Template management |
+| **Generation Service** | 8084          | **8094**         | Internal only         | ✅ Image generation    |
+| **Analytics Service**  | 8085          | **8095**         | Internal only         | ✅ Metrics & analytics |
 
 ### Infrastructure Services
-| Service | Standard Port | Development Port | Access URL | Purpose |
-|---------|---------------|------------------|------------|---------|
-| **PostgreSQL** | 5432 | **5442** | Internal only | Primary database with pgvector |
-| **Redis** | 6379 | **6389** | Internal only | Cache & session storage |
-| **Kafka** | 9092 | **9102** | Internal only | Message broker |
-| **Kafka UI** | 8080 | **8096** | http://localhost:8096 | Kafka management interface |
-| **Zookeeper** | 2181 | **2191** | Internal only | Kafka coordination |
-| **MinIO API** | 9000 | **9010** | Internal only | Object storage API |
-| **MinIO Console** | 9001 | **9011** | http://localhost:9011 | Storage admin interface |
-| **Prometheus** | 9090 | **9100** | http://localhost:9100 | Metrics collection |
+
+| Service           | Standard Port | Development Port | Access URL            | Purpose                        |
+| ----------------- | ------------- | ---------------- | --------------------- | ------------------------------ |
+| **PostgreSQL**    | 5432          | **5442**         | Internal only         | Primary database with pgvector |
+| **Redis**         | 6379          | **6389**         | Internal only         | Cache & session storage        |
+| **Kafka**         | 9092          | **9102**         | Internal only         | Message broker                 |
+| **Kafka UI**      | 8080          | **8096**         | http://localhost:8096 | Kafka management interface     |
+| **Zookeeper**     | 2181          | **2191**         | Internal only         | Kafka coordination             |
+| **MinIO API**     | 9000          | **9010**         | Internal only         | Object storage API             |
+| **MinIO Console** | 9001          | **9011**         | http://localhost:9011 | Storage admin interface        |
+| **Prometheus**    | 9090          | **9100**         | http://localhost:9100 | Metrics collection             |
 
 ## Environment Configuration
 
 ### Database Connections
+
 ```bash
 # PostgreSQL
 DATABASE_URL=postgresql://imagine_user:secure_password@localhost:5442/imagine_db
@@ -44,6 +53,7 @@ REDIS_URL=redis://:secure_redis_password@localhost:6389
 ```
 
 ### Message Queue Configuration
+
 ```bash
 # Kafka
 KAFKA_BROKERS=localhost:9102
@@ -51,6 +61,7 @@ KAFKA_ZOOKEEPER=localhost:2191
 ```
 
 ### Application Configuration
+
 ```bash
 # Frontend
 PORT=3010
@@ -62,6 +73,7 @@ CORS_ORIGIN=http://localhost:3010,http://localhost:3011
 ```
 
 ### Object Storage Configuration
+
 ```bash
 # MinIO
 MINIO_ENDPOINT=localhost:9010
@@ -73,22 +85,24 @@ MINIO_BUCKET=imagine-files
 ## Docker Network Configuration
 
 ### Container-to-Container Communication
+
 Within Docker Compose, services communicate using standard ports:
 
 ```yaml
 # Internal Docker network uses standard ports
 services:
   postgres:
-    ports: ["5442:5432"]  # Host:Container
-    
+    ports: ['5442:5432'] # Host:Container
+
   redis:
-    ports: ["6389:6379"]  # Host:Container
-    
+    ports: ['6389:6379'] # Host:Container
+
   kafka:
-    ports: ["9102:9092"]  # Host:Container
+    ports: ['9102:9092'] # Host:Container
 ```
 
 ### Host Network Access
+
 External access uses development ports:
 
 - **Frontend**: http://localhost:3010
@@ -103,6 +117,7 @@ External access uses development ports:
 ### Firewall Rules (Production)
 
 #### Public Access (Required)
+
 ```bash
 # Allow frontend and API access
 ufw allow 3010/tcp  # Frontend application
@@ -110,6 +125,7 @@ ufw allow 8090/tcp  # API Gateway
 ```
 
 #### Restricted Access (Admin Only)
+
 ```bash
 # Limit admin interfaces to specific IPs
 ufw allow from ADMIN_IP to any port 3011   # Admin dashboard
@@ -119,6 +135,7 @@ ufw allow from ADMIN_IP to any port 9100   # Prometheus
 ```
 
 #### Internal Only (Block External)
+
 ```bash
 # Block direct database/cache access
 ufw deny 5442/tcp   # PostgreSQL
@@ -131,6 +148,7 @@ ufw deny 9010/tcp   # MinIO API
 ## Port Validation Commands
 
 ### Check Port Availability
+
 ```bash
 # Check if ports are available
 netstat -tlnp | grep -E "(3010|3011|5442|6389|8090|8091|8092|8093|8094|8095|8096|9011|9100|9102)"
@@ -141,6 +159,7 @@ ss -tulnp | grep :5442
 ```
 
 ### Docker Container Status
+
 ```bash
 # Check all container ports
 docker-compose -f infrastructure/docker/docker-compose.dev.yml ps
@@ -151,6 +170,7 @@ docker port imagine-creator-redis
 ```
 
 ### Service Health Checks
+
 ```bash
 # Test service connectivity
 curl -f http://localhost:3010        # Frontend
@@ -167,6 +187,7 @@ redis-cli -h localhost -p 6389 ping
 ### Common Port Conflicts
 
 #### Port Already in Use
+
 ```bash
 # Find process using port
 lsof -ti:3010
@@ -177,6 +198,7 @@ PORT=3020 npm run dev:web
 ```
 
 #### Docker Port Binding Issues
+
 ```bash
 # Stop all containers and restart
 docker-compose down
@@ -188,6 +210,7 @@ docker rm $(docker ps -aq --filter "name=imagine-creator")
 ```
 
 #### Service Not Accessible
+
 ```bash
 # Check if service is running
 docker-compose logs api-gateway
@@ -201,6 +224,7 @@ docker network inspect imagine-creator_default
 ### Performance Optimization
 
 #### Connection Limits
+
 ```bash
 # PostgreSQL max connections
 psql -h localhost -p 5442 -U imagine_user -c "SHOW max_connections;"
@@ -210,6 +234,7 @@ redis-cli -h localhost -p 6389 info clients
 ```
 
 #### Resource Monitoring
+
 ```bash
 # Monitor port usage
 netstat -s | grep -i tcp
@@ -222,6 +247,7 @@ docker stats --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.Net
 ## Production Considerations
 
 ### Load Balancer Configuration
+
 ```nginx
 # Nginx upstream for API Gateway
 upstream api_gateway {
@@ -237,6 +263,7 @@ upstream frontend {
 ```
 
 ### Service Discovery
+
 ```yaml
 # Consul service registration
 services:
@@ -248,22 +275,24 @@ services:
 ```
 
 ### Monitoring Ports
+
 ```yaml
 # Prometheus targets
 static_configs:
   - targets:
-    - 'localhost:3010'  # Frontend metrics
-    - 'localhost:8090'  # API Gateway metrics
-    - 'localhost:8091'  # User service metrics
-    - 'localhost:8092'  # AI Agent service metrics
-    - 'localhost:8093'  # Template service metrics
-    - 'localhost:8094'  # Generation service metrics
-    - 'localhost:8095'  # Analytics service metrics
+      - 'localhost:3010' # Frontend metrics
+      - 'localhost:8090' # API Gateway metrics
+      - 'localhost:8091' # User service metrics
+      - 'localhost:8092' # AI Agent service metrics
+      - 'localhost:8093' # Template service metrics
+      - 'localhost:8094' # Generation service metrics
+      - 'localhost:8095' # Analytics service metrics
 ```
 
 ## Migration Notes
 
 ### Reverting to Standard Ports
+
 If you need to use standard ports, update these files:
 
 1. **Docker Compose**: `infrastructure/docker/docker-compose.dev.yml`
@@ -272,6 +301,7 @@ If you need to use standard ports, update these files:
 4. **Service Configs**: Individual service configuration files
 
 ### Port Change Checklist
+
 - [ ] Update Docker Compose port mappings
 - [ ] Update environment variable files
 - [ ] Update frontend API URLs

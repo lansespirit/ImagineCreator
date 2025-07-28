@@ -5,8 +5,7 @@
 - This guide demonstrates how to implement the i18n system across
 - frontend and backend components when ready for multilingual support. \*/
 
-// ======================== // 1. BACKEND IMPLEMENTATION //
-========================
+# // ======================== // 1. BACKEND IMPLEMENTATION //
 
 // Example: User Controller with i18n support import { Controller, Get, Post,
 Body, UseGuards, UseInterceptors } from '@nestjs/common'; import { I18nService }
@@ -90,8 +89,7 @@ data: any, @I18nCtx() i18n: I18nContext ) { const validationErrors = [];
 
 } }
 
-// ======================== // 2. FRONTEND IMPLEMENTATION //
-========================
+# // ======================== // 2. FRONTEND IMPLEMENTATION //
 
 // Example: App Layout with i18n provider import { I18nProvider } from
 '@imagine-creator/shared/i18n/i18n.context'; import { LanguageSelector } from
@@ -99,6 +97,7 @@ data: any, @I18nCtx() i18n: I18nContext ) { const validationErrors = [];
 
 export default function RootLayout({ children }: { children: React.ReactNode })
 { return ( <html> <body> <I18nProvider initialLocale="en"> <header> <nav>
+
 <h1>ImagineCreator</h1> <LanguageSelector 
                 variant="default" 
                 showFlag={true}
@@ -148,6 +147,7 @@ const user = { name: 'John Doe', joinDate: new Date('2023-01-15'), credits: 100
 };
 
 return ( <div> <h1>{t('app.dashboard.title')}</h1>
+
 <p>{t('app.dashboard.welcome')}</p>
 
       <div>
@@ -168,8 +168,7 @@ return ( <div> <h1>{t('app.dashboard.title')}</h1>
 
 ); }
 
-// ======================== // 3. VALIDATION WITH I18N //
-========================
+# // ======================== // 3. VALIDATION WITH I18N //
 
 // Example: Zod schema with i18n validation messages import { z } from 'zod';
 import { useTranslation } from '@imagine-creator/shared/i18n/i18n.context';
@@ -209,8 +208,7 @@ localStorage.getItem('locale') || 'en';
 
 } }
 
-// ======================== // 5. MIDDLEWARE INTEGRATION //
-========================
+# // ======================== // 5. MIDDLEWARE INTEGRATION //
 
 // Example: Next.js middleware for locale detection import { NextResponse } from
 'next/server'; import type { NextRequest } from 'next/server';
@@ -256,8 +254,7 @@ In')).toBeInTheDocument(); });
 it('renders in Chinese', () => { renderWithI18n(<LoginForm />, 'zh-CN');
 expect(screen.getByText('登录')).toBeInTheDocument(); }); });
 
-// ======================== // 7. DEPLOYMENT CONSIDERATIONS //
-========================
+# // ======================== // 7. DEPLOYMENT CONSIDERATIONS //
 
 /\*\*
 

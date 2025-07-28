@@ -1,6 +1,9 @@
 # Notification Service API Reference
 
-The Notification Service provides comprehensive multi-channel communication capabilities for the ImagineCreator platform. Send email, SMS, push notifications, in-app messages, and webhooks with advanced templating, user preferences, and real-time analytics.
+The Notification Service provides comprehensive multi-channel communication
+capabilities for the ImagineCreator platform. Send email, SMS, push
+notifications, in-app messages, and webhooks with advanced templating, user
+preferences, and real-time analytics.
 
 ## Base Configuration
 
@@ -38,7 +41,7 @@ import { NotificationClient } from '@imaginecreator/notification-sdk';
 
 const client = new NotificationClient({
   baseUrl: 'https://api.imaginecreator.com/notifications/v1',
-  apiKey: 'your_api_key_here'
+  apiKey: 'your_api_key_here',
 });
 
 // Send notification
@@ -50,8 +53,8 @@ const result = await client.notifications.send({
   variables: {
     userName: 'John Doe',
     imageName: 'Sunset Landscape',
-    imageUrl: 'https://cdn.imaginecreator.com/images/abc123.jpg'
-  }
+    imageUrl: 'https://cdn.imaginecreator.com/images/abc123.jpg',
+  },
 });
 
 console.log('Notification sent:', result.notificationId);
@@ -68,6 +71,7 @@ POST /api/v1/notifications/send
 ```
 
 **Request Body:**
+
 ```typescript
 {
   type: string;                    // Notification type
@@ -82,6 +86,7 @@ POST /api/v1/notifications/send
 ```
 
 **Response:**
+
 ```typescript
 {
   notificationId: string;
@@ -105,6 +110,7 @@ POST /api/v1/notifications/send/bulk
 ```
 
 **Request Body:**
+
 ```typescript
 {
   templateId: string;
@@ -139,6 +145,7 @@ GET /api/v1/notifications/{notificationId}/status
 ```
 
 **Response:**
+
 ```typescript
 {
   notificationId: string;
@@ -162,8 +169,8 @@ GET /api/v1/notifications/{notificationId}/status
       openRate: number;
       clickRate: number;
       deliveryRate: number;
-    };
-  };
+    }
+  }
 }
 ```
 
@@ -186,6 +193,7 @@ POST /api/v1/templates
 ```
 
 **Request Body:**
+
 ```typescript
 {
   name: string;
@@ -243,6 +251,7 @@ POST /api/v1/templates/{templateId}/test
 ```
 
 **Request Body:**
+
 ```typescript
 {
   channel: 'email' | 'push' | 'sms' | 'in_app';
@@ -262,6 +271,7 @@ GET /api/v1/preferences/{userId}
 ```
 
 **Response:**
+
 ```typescript
 {
   userId: string;
@@ -308,6 +318,7 @@ POST /api/v1/campaigns
 ```
 
 **Request Body:**
+
 ```typescript
 {
   name: string;
@@ -359,12 +370,14 @@ GET /api/v1/analytics/notifications
 ```
 
 **Query Parameters:**
+
 - `startDate` - Start date (ISO format)
-- `endDate` - End date (ISO format)  
+- `endDate` - End date (ISO format)
 - `groupBy` - Group by 'day', 'week', or 'month'
 - `channels` - Filter by channels (comma-separated)
 
 **Response:**
+
 ```typescript
 {
   period: {
@@ -430,43 +443,54 @@ Connect to WebSocket for real-time updates:
 const ws = new WebSocket('wss://api.imaginecreator.com/notifications/ws');
 
 // Authenticate
-ws.onopen = function() {
-  ws.send(JSON.stringify({
-    type: 'auth',
-    token: 'your_jwt_token'
-  }));
+ws.onopen = function () {
+  ws.send(
+    JSON.stringify({
+      type: 'auth',
+      token: 'your_jwt_token',
+    })
+  );
 };
 ```
 
 ### Real-time Events
 
 **Notification Status Updates:**
+
 ```javascript
 // Subscribe to notification updates
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'notification_status',
-  notificationId: 'notif_123'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'notification_status',
+    notificationId: 'notif_123',
+  })
+);
 ```
 
 **Campaign Progress:**
+
 ```javascript
 // Subscribe to campaign progress
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'campaign_progress',
-  campaignId: 'camp_123'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'campaign_progress',
+    campaignId: 'camp_123',
+  })
+);
 ```
 
 **Real-time Metrics:**
+
 ```javascript
 // Subscribe to system metrics (updates every 30 seconds)
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'realtime_metrics'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'realtime_metrics',
+  })
+);
 ```
 
 ## GraphQL API
@@ -476,6 +500,7 @@ The service also provides a GraphQL endpoint for advanced queries:
 **Endpoint:** `https://api.imaginecreator.com/notifications/v1/graphql`
 
 **Example Query:**
+
 ```graphql
 query GetNotification($id: ID!) {
   notification(id: $id) {
@@ -543,26 +568,26 @@ query GetNotification($id: ID!) {
 
 ### Common Error Codes
 
-| Code | Description | Solution |
-|------|-------------|----------|
-| `AUTHENTICATION_FAILED` | Invalid JWT token | Refresh or re-authenticate |
-| `PERMISSION_DENIED` | Insufficient permissions | Check user role |
-| `RATE_LIMIT_EXCEEDED` | Too many requests | Implement backoff |
-| `TEMPLATE_NOT_FOUND` | Template doesn't exist | Verify template ID |
-| `INVALID_RECIPIENT` | Recipient validation failed | Check recipient format |
-| `PROVIDER_ERROR` | External provider failure | Retry with backoff |
-| `QUOTA_EXCEEDED` | Account limits reached | Upgrade plan |
+| Code                    | Description                 | Solution                   |
+| ----------------------- | --------------------------- | -------------------------- |
+| `AUTHENTICATION_FAILED` | Invalid JWT token           | Refresh or re-authenticate |
+| `PERMISSION_DENIED`     | Insufficient permissions    | Check user role            |
+| `RATE_LIMIT_EXCEEDED`   | Too many requests           | Implement backoff          |
+| `TEMPLATE_NOT_FOUND`    | Template doesn't exist      | Verify template ID         |
+| `INVALID_RECIPIENT`     | Recipient validation failed | Check recipient format     |
+| `PROVIDER_ERROR`        | External provider failure   | Retry with backoff         |
+| `QUOTA_EXCEEDED`        | Account limits reached      | Upgrade plan               |
 
 ## Rate Limiting
 
 ### Rate Limits by Tier
 
-| Operation | Free | Premium | Enterprise |
-|-----------|------|---------|------------|
-| Send Notification | 100/hour | 1,000/hour | 10,000/hour |
-| Bulk Operations | 10/day | 100/day | 1,000/day |
-| Template Operations | 50/hour | 500/hour | 2,000/hour |
-| Analytics Queries | 100/hour | 1,000/hour | 5,000/hour |
+| Operation           | Free     | Premium    | Enterprise  |
+| ------------------- | -------- | ---------- | ----------- |
+| Send Notification   | 100/hour | 1,000/hour | 10,000/hour |
+| Bulk Operations     | 10/day   | 100/day    | 1,000/day   |
+| Template Operations | 50/hour  | 500/hour   | 2,000/hour  |
+| Analytics Queries   | 100/hour | 1,000/hour | 5,000/hour  |
 
 ### Rate Limit Headers
 
@@ -619,18 +644,21 @@ gem install imaginecreator-notifications
 ### Provider Support
 
 **Email Providers:**
+
 - SendGrid
 - Amazon SES
 - Mailgun
 - SparkPost
 
 **SMS Providers:**
+
 - Twilio
 - MessageBird
 - Nexmo/Vonage
 - AWS SNS
 
 **Push Notification Providers:**
+
 - Firebase Cloud Messaging (FCM)
 - Apple Push Notification Service (APNS)
 - Windows Notification Service (WNS)
@@ -645,4 +673,7 @@ gem install imaginecreator-notifications
 
 ---
 
-*This API reference provides comprehensive coverage of the Notification Service's multi-channel communication capabilities with enterprise-grade features including A/B testing, real-time analytics, and advanced template management.*
+_This API reference provides comprehensive coverage of the Notification
+Service's multi-channel communication capabilities with enterprise-grade
+features including A/B testing, real-time analytics, and advanced template
+management._

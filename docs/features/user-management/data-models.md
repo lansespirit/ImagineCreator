@@ -2,14 +2,26 @@
 
 ## Overview
 
-This document defines the complete data model structure for the User Management System, including TypeScript interfaces, entity definitions, and database relationships. All models follow strict TypeScript typing and NestJS best practices.
+This document defines the complete data model structure for the User Management
+System, including TypeScript interfaces, entity definitions, and database
+relationships. All models follow strict TypeScript typing and NestJS best
+practices.
 
 ## Core Entities
 
 ### User Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToOne, OneToMany, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToOne,
+  OneToMany,
+  Index,
+} from 'typeorm';
 import { UserMembership } from './user-membership.entity';
 import { UserSession } from './user-session.entity';
 import { UserPreferences } from './user-preferences.entity';
@@ -42,14 +54,14 @@ export class User {
   @Column({
     type: 'enum',
     enum: UserStatus,
-    default: UserStatus.Pending
+    default: UserStatus.Pending,
   })
   status: UserStatus;
 
   @Column({
     type: 'enum',
     enum: UserRole,
-    default: UserRole.User
+    default: UserRole.User,
   })
   role: UserRole;
 
@@ -84,10 +96,14 @@ export class User {
   lockedUntil?: Date;
 
   // Relationships
-  @OneToOne(() => UserMembership, membership => membership.user, { cascade: true })
+  @OneToOne(() => UserMembership, membership => membership.user, {
+    cascade: true,
+  })
   membership: UserMembership;
 
-  @OneToOne(() => UserPreferences, preferences => preferences.user, { cascade: true })
+  @OneToOne(() => UserPreferences, preferences => preferences.user, {
+    cascade: true,
+  })
   preferences: UserPreferences;
 
   @OneToMany(() => UserSession, session => session.user, { cascade: true })
@@ -107,7 +123,11 @@ export class User {
   }
 
   get isActive(): boolean {
-    return this.status === UserStatus.Active && this.isEmailVerified && !this.isLocked;
+    return (
+      this.status === UserStatus.Active &&
+      this.isEmailVerified &&
+      !this.isLocked
+    );
   }
 }
 ```
@@ -116,11 +136,11 @@ export class User {
 
 ```typescript
 export enum UserStatus {
-  Pending = 'PENDING',     // Email verification pending
-  Active = 'ACTIVE',       // Fully active account
-  Inactive = 'INACTIVE',   // Temporarily deactivated
+  Pending = 'PENDING', // Email verification pending
+  Active = 'ACTIVE', // Fully active account
+  Inactive = 'INACTIVE', // Temporarily deactivated
   Suspended = 'SUSPENDED', // Suspended for policy violation
-  Deleted = 'DELETED'      // Soft deleted account
+  Deleted = 'DELETED', // Soft deleted account
 }
 ```
 
@@ -128,17 +148,24 @@ export enum UserStatus {
 
 ```typescript
 export enum UserRole {
-  User = 'USER',               // Standard user permissions
-  Moderator = 'MODERATOR',     // Content moderation permissions
-  Admin = 'ADMIN',             // System administration
-  SuperAdmin = 'SUPER_ADMIN'   // Full system access
+  User = 'USER', // Standard user permissions
+  Moderator = 'MODERATOR', // Content moderation permissions
+  Admin = 'ADMIN', // System administration
+  SuperAdmin = 'SUPER_ADMIN', // Full system access
 }
 ```
 
 ### User Membership Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, OneToMany } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  JoinColumn,
+  OneToMany,
+} from 'typeorm';
 import { User } from './user.entity';
 import { UserSubscription } from './user-subscription.entity';
 import { UsageMetrics } from './usage-metrics.entity';
@@ -154,7 +181,7 @@ export class UserMembership {
   @Column({
     type: 'enum',
     enum: MembershipTier,
-    default: MembershipTier.Free
+    default: MembershipTier.Free,
   })
   tier: MembershipTier;
 
@@ -184,7 +211,9 @@ export class UserMembership {
   @OneToMany(() => UserSubscription, subscription => subscription.membership)
   subscriptions: UserSubscription[];
 
-  @OneToOne(() => UsageMetrics, metrics => metrics.membership, { cascade: true })
+  @OneToOne(() => UsageMetrics, metrics => metrics.membership, {
+    cascade: true,
+  })
   currentUsage: UsageMetrics;
 
   // Helper methods
@@ -207,7 +236,7 @@ export enum MembershipTier {
   Starter = 'STARTER',
   Professional = 'PROFESSIONAL',
   Business = 'BUSINESS',
-  Enterprise = 'ENTERPRISE'
+  Enterprise = 'ENTERPRISE',
 }
 ```
 
@@ -219,24 +248,24 @@ export interface ResourceLimits {
   imagesPerMonth: number;
   concurrentGenerations: number;
   maxImageResolution: string; // e.g., "1024x1024"
-  
+
   // Template Limits
   templatesPerMonth: number;
   privateTemplates: number;
   templateCollections: number;
-  
+
   // Storage Limits
   storageGB: number;
   imageRetentionDays: number;
-  
+
   // API Limits
   apiCallsPerDay: number;
   apiCallsPerMinute: number;
-  
+
   // Session Limits
   maxConcurrentSessions: number;
   sessionTimeoutMinutes: number;
-  
+
   // Feature Access
   advancedFeatures: string[];
   prioritySupport: boolean;
@@ -248,7 +277,7 @@ export const MEMBERSHIP_TIER_LIMITS: Record<MembershipTier, ResourceLimits> = {
   [MembershipTier.Free]: {
     imagesPerMonth: 5,
     concurrentGenerations: 1,
-    maxImageResolution: "512x512",
+    maxImageResolution: '512x512',
     templatesPerMonth: 2,
     privateTemplates: 0,
     templateCollections: 1,
@@ -260,12 +289,12 @@ export const MEMBERSHIP_TIER_LIMITS: Record<MembershipTier, ResourceLimits> = {
     sessionTimeoutMinutes: 60,
     advancedFeatures: [],
     prioritySupport: false,
-    customIntegrations: false
+    customIntegrations: false,
   },
   [MembershipTier.Starter]: {
     imagesPerMonth: 50,
     concurrentGenerations: 2,
-    maxImageResolution: "1024x1024",
+    maxImageResolution: '1024x1024',
     templatesPerMonth: 10,
     privateTemplates: 5,
     templateCollections: 3,
@@ -277,12 +306,12 @@ export const MEMBERSHIP_TIER_LIMITS: Record<MembershipTier, ResourceLimits> = {
     sessionTimeoutMinutes: 120,
     advancedFeatures: ['basic_editing'],
     prioritySupport: false,
-    customIntegrations: false
+    customIntegrations: false,
   },
   [MembershipTier.Professional]: {
     imagesPerMonth: 500,
     concurrentGenerations: 5,
-    maxImageResolution: "2048x2048",
+    maxImageResolution: '2048x2048',
     templatesPerMonth: 50,
     privateTemplates: 25,
     templateCollections: 10,
@@ -294,12 +323,12 @@ export const MEMBERSHIP_TIER_LIMITS: Record<MembershipTier, ResourceLimits> = {
     sessionTimeoutMinutes: 240,
     advancedFeatures: ['advanced_editing', 'batch_processing'],
     prioritySupport: true,
-    customIntegrations: false
+    customIntegrations: false,
   },
   [MembershipTier.Business]: {
     imagesPerMonth: 2000,
     concurrentGenerations: 10,
-    maxImageResolution: "4096x4096",
+    maxImageResolution: '4096x4096',
     templatesPerMonth: 200,
     privateTemplates: 100,
     templateCollections: 25,
@@ -311,12 +340,12 @@ export const MEMBERSHIP_TIER_LIMITS: Record<MembershipTier, ResourceLimits> = {
     sessionTimeoutMinutes: 480,
     advancedFeatures: ['team_collaboration', 'api_access', 'white_labeling'],
     prioritySupport: true,
-    customIntegrations: true
+    customIntegrations: true,
   },
   [MembershipTier.Enterprise]: {
     imagesPerMonth: -1, // Unlimited
     concurrentGenerations: 25,
-    maxImageResolution: "8192x8192",
+    maxImageResolution: '8192x8192',
     templatesPerMonth: -1, // Unlimited
     privateTemplates: -1, // Unlimited
     templateCollections: -1, // Unlimited
@@ -328,15 +357,23 @@ export const MEMBERSHIP_TIER_LIMITS: Record<MembershipTier, ResourceLimits> = {
     sessionTimeoutMinutes: 1440, // 24 hours
     advancedFeatures: ['all'],
     prioritySupport: true,
-    customIntegrations: true
-  }
+    customIntegrations: true,
+  },
 };
 ```
 
 ### User Subscription Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { UserMembership } from './user-membership.entity';
 
 @Entity('user_subscriptions')
@@ -356,13 +393,13 @@ export class UserSubscription {
   @Column({
     type: 'enum',
     enum: SubscriptionStatus,
-    default: SubscriptionStatus.Active
+    default: SubscriptionStatus.Active,
   })
   status: SubscriptionStatus;
 
   @Column({
     type: 'enum',
-    enum: PaymentProvider
+    enum: PaymentProvider,
   })
   provider: PaymentProvider;
 
@@ -381,7 +418,7 @@ export class UserSubscription {
   @Column({
     type: 'enum',
     enum: BillingInterval,
-    default: BillingInterval.Monthly
+    default: BillingInterval.Monthly,
   })
   interval: BillingInterval;
 
@@ -422,21 +459,29 @@ export class UserSubscription {
 
   // Helper methods
   get isActive(): boolean {
-    return this.status === SubscriptionStatus.Active && 
-           this.currentPeriodEnd > new Date() &&
-           !this.cancelAtPeriodEnd;
+    return (
+      this.status === SubscriptionStatus.Active &&
+      this.currentPeriodEnd > new Date() &&
+      !this.cancelAtPeriodEnd
+    );
   }
 
   get daysUntilRenewal(): number {
     const now = new Date();
     const renewal = new Date(this.currentPeriodEnd);
-    return Math.ceil((renewal.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.ceil(
+      (renewal.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+    );
   }
 
   get isInTrial(): boolean {
     const now = new Date();
-    return !!this.trialStart && !!this.trialEnd && 
-           now >= this.trialStart && now <= this.trialEnd;
+    return (
+      !!this.trialStart &&
+      !!this.trialEnd &&
+      now >= this.trialStart &&
+      now <= this.trialEnd
+    );
   }
 }
 ```
@@ -451,17 +496,17 @@ export enum SubscriptionStatus {
   Unpaid = 'UNPAID',
   Trialing = 'TRIALING',
   Incomplete = 'INCOMPLETE',
-  IncompleteExpired = 'INCOMPLETE_EXPIRED'
+  IncompleteExpired = 'INCOMPLETE_EXPIRED',
 }
 
 export enum PaymentProvider {
   Stripe = 'STRIPE',
-  PayPal = 'PAYPAL'
+  PayPal = 'PAYPAL',
 }
 
 export enum BillingInterval {
   Monthly = 'MONTHLY',
-  Annual = 'ANNUAL'
+  Annual = 'ANNUAL',
 }
 
 export interface PaymentMethodDetails {
@@ -477,7 +522,15 @@ export interface PaymentMethodDetails {
 ### User Session Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  Index,
+} from 'typeorm';
 import { User } from './user.entity';
 
 @Entity('user_sessions')
@@ -567,7 +620,15 @@ export interface SessionMetadata {
 ### User Preferences Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { User } from './user.entity';
 
 @Entity('user_preferences')
@@ -591,7 +652,7 @@ export class UserPreferences {
   @Column({
     type: 'enum',
     enum: DateFormat,
-    default: DateFormat.ISO
+    default: DateFormat.ISO,
   })
   dateFormat: DateFormat;
 
@@ -599,7 +660,7 @@ export class UserPreferences {
   @Column({
     type: 'enum',
     enum: Theme,
-    default: Theme.Auto
+    default: Theme.Auto,
   })
   theme: Theme;
 
@@ -642,14 +703,14 @@ export class UserPreferences {
 export enum Theme {
   Light = 'LIGHT',
   Dark = 'DARK',
-  Auto = 'AUTO'
+  Auto = 'AUTO',
 }
 
 export enum DateFormat {
   ISO = 'YYYY-MM-DD',
   US = 'MM/DD/YYYY',
   EU = 'DD/MM/YYYY',
-  Relative = 'RELATIVE'
+  Relative = 'RELATIVE',
 }
 
 export interface NotificationSettings {
@@ -706,7 +767,16 @@ export interface DefaultImageSettings {
 ### Usage Metrics Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 import { UserMembership } from './user-membership.entity';
 
 @Entity('usage_metrics')
@@ -764,9 +834,9 @@ export class UsageMetrics {
   checkLimit(resource: keyof ResourceLimits, amount: number = 1): boolean {
     const limits = this.membership.effectiveLimits;
     const limit = limits[resource] as number;
-    
+
     if (limit === -1) return true; // Unlimited
-    
+
     switch (resource) {
       case 'imagesPerMonth':
         return this.imagesGenerated + amount <= limit;
@@ -866,7 +936,7 @@ export enum Permission {
   ViewBilling = 'VIEW_BILLING',
   ManageBilling = 'MANAGE_BILLING',
   ProcessRefunds = 'PROCESS_REFUNDS',
-  ViewAllBilling = 'VIEW_ALL_BILLING'
+  ViewAllBilling = 'VIEW_ALL_BILLING',
 }
 ```
 
@@ -886,16 +956,16 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.ShareImage,
     Permission.ViewOwnAnalytics,
     Permission.ViewBilling,
-    Permission.ManageBilling
+    Permission.ManageBilling,
   ],
-  
+
   [UserRole.Moderator]: [
     ...ROLE_PERMISSIONS[UserRole.User],
     Permission.ModerateTemplate,
     Permission.ViewUserAnalytics,
-    Permission.PublishTemplate
+    Permission.PublishTemplate,
   ],
-  
+
   [UserRole.Admin]: [
     ...ROLE_PERMISSIONS[UserRole.Moderator],
     Permission.CreateUser,
@@ -906,12 +976,10 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.ConfigureAnalytics,
     Permission.ViewSystemLogs,
     Permission.ViewAllBilling,
-    Permission.ProcessRefunds
+    Permission.ProcessRefunds,
   ],
-  
-  [UserRole.SuperAdmin]: [
-    ...Object.values(Permission)
-  ]
+
+  [UserRole.SuperAdmin]: [...Object.values(Permission)],
 };
 ```
 
@@ -1055,51 +1123,78 @@ CREATE INDEX idx_usage_metrics_reset_date ON usage_metrics(reset_date);
 ### User DTOs
 
 ```typescript
-import { IsEmail, IsString, MinLength, Matches, IsOptional, IsEnum, IsBoolean, ValidateNested, IsUUID } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  MinLength,
+  Matches,
+  IsOptional,
+  IsEnum,
+  IsBoolean,
+  ValidateNested,
+  IsUUID,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateUserDto {
-  @ApiProperty({ example: 'user@example.com', description: 'User email address' })
+  @ApiProperty({
+    example: 'user@example.com',
+    description: 'User email address',
+  })
   @IsEmail({}, { message: 'Please provide a valid email address' })
   email: string;
 
-  @ApiProperty({ 
-    example: 'SecurePass123!', 
+  @ApiProperty({
+    example: 'SecurePass123!',
     description: 'Password (8+ chars, uppercase, lowercase, number)',
-    minLength: 8 
+    minLength: 8,
   })
   @IsString()
   @MinLength(8, { message: 'Password must be at least 8 characters long' })
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-    { message: 'Password must contain uppercase, lowercase, number and special character' }
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
+    message:
+      'Password must contain uppercase, lowercase, number and special character',
+  })
   password: string;
 
-  @ApiProperty({ example: 'John', description: 'User first name', maxLength: 100 })
+  @ApiProperty({
+    example: 'John',
+    description: 'User first name',
+    maxLength: 100,
+  })
   @IsString()
   @MinLength(1, { message: 'First name is required' })
   firstName: string;
 
-  @ApiProperty({ example: 'Doe', description: 'User last name', maxLength: 100 })
+  @ApiProperty({
+    example: 'Doe',
+    description: 'User last name',
+    maxLength: 100,
+  })
   @IsString()
   @MinLength(1, { message: 'Last name is required' })
   lastName: string;
 
-  @ApiProperty({ example: true, description: 'Terms and conditions acceptance' })
+  @ApiProperty({
+    example: true,
+    description: 'Terms and conditions acceptance',
+  })
   @IsBoolean()
   acceptTerms: boolean;
 
-  @ApiPropertyOptional({ example: false, description: 'Marketing emails consent' })
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Marketing emails consent',
+  })
   @IsOptional()
   @IsBoolean()
   marketingConsent?: boolean;
 
-  @ApiPropertyOptional({ 
-    example: MembershipTier.Free, 
+  @ApiPropertyOptional({
+    example: MembershipTier.Free,
     enum: MembershipTier,
-    description: 'Initial membership tier' 
+    description: 'Initial membership tier',
   })
   @IsOptional()
   @IsEnum(MembershipTier)
@@ -1119,17 +1214,17 @@ export class UpdateUserDto {
   @MinLength(1)
   lastName?: string;
 
-  @ApiPropertyOptional({ 
-    example: 'https://example.com/avatar.jpg', 
-    description: 'Avatar URL' 
+  @ApiPropertyOptional({
+    example: 'https://example.com/avatar.jpg',
+    description: 'Avatar URL',
   })
   @IsOptional()
   @IsString()
   avatar?: string;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     type: 'object',
-    description: 'User preferences object' 
+    description: 'User preferences object',
   })
   @IsOptional()
   @ValidateNested()
@@ -1148,25 +1243,25 @@ export class UpdateUserPreferencesDto {
   @IsString()
   timezone?: string;
 
-  @ApiPropertyOptional({ 
-    example: Theme.Dark, 
+  @ApiPropertyOptional({
+    example: Theme.Dark,
     enum: Theme,
-    description: 'UI theme preference' 
+    description: 'UI theme preference',
   })
   @IsOptional()
   @IsEnum(Theme)
   theme?: Theme;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     type: 'object',
-    description: 'Notification settings' 
+    description: 'Notification settings',
   })
   @IsOptional()
   notifications?: Partial<NotificationSettings>;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     type: 'object',
-    description: 'Privacy settings' 
+    description: 'Privacy settings',
   })
   @IsOptional()
   privacy?: Partial<PrivacySettings>;
@@ -1285,17 +1380,17 @@ export class LoginDto {
   @MinLength(1)
   password: string;
 
-  @ApiPropertyOptional({ 
-    example: false, 
-    description: 'Keep user logged in for extended period' 
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Keep user logged in for extended period',
   })
   @IsOptional()
   @IsBoolean()
   rememberMe?: boolean;
 
-  @ApiPropertyOptional({ 
-    example: 'web_app_v1.2.0', 
-    description: 'Client application identifier' 
+  @ApiPropertyOptional({
+    example: 'web_app_v1.2.0',
+    description: 'Client application identifier',
   })
   @IsOptional()
   @IsString()
@@ -1316,10 +1411,10 @@ export class ChangePasswordDto {
   @ApiProperty({ example: 'NewSecurePass123!' })
   @IsString()
   @MinLength(8)
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-    { message: 'Password must contain uppercase, lowercase, number and special character' }
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
+    message:
+      'Password must contain uppercase, lowercase, number and special character',
+  })
   newPassword: string;
 }
 
@@ -1337,10 +1432,10 @@ export class ResetPasswordDto {
   @ApiProperty({ example: 'NewSecurePass123!' })
   @IsString()
   @MinLength(8)
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-    { message: 'Password must contain uppercase, lowercase, number and special character' }
-  )
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
+    message:
+      'Password must contain uppercase, lowercase, number and special character',
+  })
   newPassword: string;
 }
 
@@ -1390,4 +1485,7 @@ export class SessionInfoDto {
 }
 ```
 
-This comprehensive data model provides the foundation for the User Management System with proper TypeScript typing, database relationships, and validation rules. All entities follow NestJS best practices and include proper indexing for performance optimization.
+This comprehensive data model provides the foundation for the User Management
+System with proper TypeScript typing, database relationships, and validation
+rules. All entities follow NestJS best practices and include proper indexing for
+performance optimization.

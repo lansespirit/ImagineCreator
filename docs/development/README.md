@@ -5,12 +5,14 @@ Complete development setup and configuration guides for ImagineCreator.
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - **Node.js**: ≥18.0.0 (22.17.0+ recommended LTS)
 - **npm**: ≥8.0.0 (ships with Node.js)
 - **Docker**: ≥20.10 (with Compose V2)
 - **Git**: Latest stable version
 
 ### 5-Minute Setup
+
 ```bash
 # 1. Clone and install
 git clone <repository>
@@ -28,15 +30,16 @@ npm run dev
 
 ## 📋 Development Documentation
 
-| Document | Purpose | Audience | Status |
-|----------|---------|----------|---------|
-| **[Development Setup](setup.md)** | **Complete environment configuration** | All Developers | ✅ Complete |
-| [Environment Variables](environment-variables-best-practices.md) | Type-safe configuration patterns | Backend Developers | ✅ Complete |
-| [Environment Migration](environment-migration-checklist.md) | Migration procedures & checklists | DevOps Engineers | ✅ Complete |
+| Document                                                         | Purpose                                | Audience           | Status      |
+| ---------------------------------------------------------------- | -------------------------------------- | ------------------ | ----------- |
+| **[Development Setup](setup.md)**                                | **Complete environment configuration** | All Developers     | ✅ Complete |
+| [Environment Variables](environment-variables-best-practices.md) | Type-safe configuration patterns       | Backend Developers | ✅ Complete |
+| [Environment Migration](environment-migration-checklist.md)      | Migration procedures & checklists      | DevOps Engineers   | ✅ Complete |
 
 ## 🔧 Development Tools
 
 ### Required Global Tools
+
 ```bash
 # Nx CLI for monorepo management
 npm install -g @nx/cli
@@ -46,6 +49,7 @@ npm install -g typescript ts-node
 ```
 
 ### Recommended VS Code Extensions
+
 - **Nx Console** - Monorepo project management
 - **TypeScript Importer** - Auto-import suggestions
 - **ESLint** - Code linting and quality
@@ -57,16 +61,18 @@ npm install -g typescript ts-node
 ## 🌐 Environment URLs
 
 ### Development Services
-| Service | URL | Purpose |
-|---------|-----|---------|
-| **Frontend** | http://localhost:3010 | Main web application |
-| **Admin** | http://localhost:3011 | Admin dashboard |
-| **API Gateway** | http://localhost:8090 | API entry point |
-| **Kafka UI** | http://localhost:8096 | Message queue management |
-| **MinIO Console** | http://localhost:9011 | File storage admin |
-| **Prometheus** | http://localhost:9100 | Metrics monitoring |
+
+| Service           | URL                   | Purpose                  |
+| ----------------- | --------------------- | ------------------------ |
+| **Frontend**      | http://localhost:3010 | Main web application     |
+| **Admin**         | http://localhost:3011 | Admin dashboard          |
+| **API Gateway**   | http://localhost:8090 | API entry point          |
+| **Kafka UI**      | http://localhost:8096 | Message queue management |
+| **MinIO Console** | http://localhost:9011 | File storage admin       |
+| **Prometheus**    | http://localhost:9100 | Metrics monitoring       |
 
 ### Service Health Checks
+
 ```bash
 # Check all services
 curl http://localhost:3010        # Frontend
@@ -81,11 +87,16 @@ redis-cli -h localhost -p 6389 ping
 ## ⚙️ Configuration Management
 
 ### Environment Variables
-- **NEVER use direct `process.env` access** - causes TypeScript strict mode errors
-- **MUST use type-safe configuration system** - see [Environment Variables Guide](environment-variables-best-practices.md)
-- **NO hardcoded secrets or defaults** - services fail fast on missing required vars
+
+- **NEVER use direct `process.env` access** - causes TypeScript strict mode
+  errors
+- **MUST use type-safe configuration system** - see
+  [Environment Variables Guide](environment-variables-best-practices.md)
+- **NO hardcoded secrets or defaults** - services fail fast on missing required
+  vars
 
 ### Configuration Files
+
 ```
 .env.example                 # Template with all required variables
 .env.local                   # Local development overrides
@@ -94,6 +105,7 @@ services/*/.env.local       # Service-specific variables
 ```
 
 ### Essential Environment Variables
+
 ```bash
 # Database connections
 DATABASE_URL=postgresql://imagine_user:password@localhost:5442/imagine_db
@@ -111,6 +123,7 @@ KAFKA_BROKERS=localhost:9102
 ## 🚀 Development Workflow
 
 ### Standard Development Process
+
 ```bash
 # 1. Pull latest changes
 git pull
@@ -129,6 +142,7 @@ npm run lint && npm run format && npm run type-check
 ```
 
 ### Nx Monorepo Commands
+
 ```bash
 # Project management
 nx show projects                # List all projects
@@ -144,6 +158,7 @@ npm run dev:services            # Infrastructure only
 ```
 
 ### Testing & Quality
+
 ```bash
 # Testing
 npm run test                    # All tests
@@ -161,6 +176,7 @@ npm run type-check              # TypeScript validation
 ### Common Issues
 
 #### Port Conflicts
+
 ```bash
 # Check port usage
 netstat -tlnp | grep -E "(3010|3011|5442|6389|8090)"
@@ -170,6 +186,7 @@ lsof -ti:3010 | xargs kill -9
 ```
 
 #### Docker Issues
+
 ```bash
 # Reset Docker environment
 docker-compose down
@@ -178,6 +195,7 @@ npm run dev:services
 ```
 
 #### TypeScript Errors
+
 ```bash
 # Clear TypeScript cache
 rm -rf node_modules/.cache
@@ -186,6 +204,7 @@ npm run type-check
 ```
 
 #### Build Problems
+
 ```bash
 # Clear all caches and rebuild
 npm run clean
@@ -196,16 +215,24 @@ npm run build
 ## 🔗 Related Documentation
 
 ### Setup & Configuration
-- **[System Architecture](../architecture/system-overview.md)** - Understanding the system design
-- **[Port Configuration](../architecture/ports.md)** - Service ports and connectivity
-- **[Technology Stack](../architecture/tech-stack.md)** - Version compatibility matrix
+
+- **[System Architecture](../architecture/system-overview.md)** - Understanding
+  the system design
+- **[Port Configuration](../architecture/ports.md)** - Service ports and
+  connectivity
+- **[Technology Stack](../architecture/tech-stack.md)** - Version compatibility
+  matrix
 
 ### Development Standards
-- **[Best Practices](../best-practices/README.md)** - Coding standards and guidelines
-- **[TypeScript Guide](../best-practices/typescript.md)** - Strict mode compliance
+
+- **[Best Practices](../best-practices/README.md)** - Coding standards and
+  guidelines
+- **[TypeScript Guide](../best-practices/typescript.md)** - Strict mode
+  compliance
 - **[Testing Strategy](../testing/README.md)** - Testing best practices
 
 ### Operations
+
 - **[Docker Setup](../operations/docker.md)** - Container configuration
 - **[Security Guide](../security/README.md)** - Security implementation
 - **[API Reference](../api/README.md)** - API development

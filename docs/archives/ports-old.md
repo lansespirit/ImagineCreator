@@ -1,10 +1,12 @@
 # Port Configuration Summary
 
-> Note: This document exists in Chinese. For English version, please refer to the main CLAUDE.md and other English documentation.
+> Note: This document exists in Chinese. For English version, please refer to
+> the main CLAUDE.md and other English documentation.
 
 ## Service Port Allocation
 
-To avoid port conflicts with other projects, the ImagineCreator project adopts a "+10" port offset strategy.
+To avoid port conflicts with other projects, the ImagineCreator project adopts a
+"+10" port offset strategy.
 
 ### 基础服务端口
 
@@ -19,17 +21,17 @@ To avoid port conflicts with other projects, the ImagineCreator project adopts a
 
 ### 应用服务端口
 
-| 服务               | 原端口 | 新端口 | 说明                  |
-| ------------------ | ------ | ------ | --------------------- |
-| Frontend Web       | 3000   | 3010   | Next.js 前端应用      |
-| Admin Dashboard    | 3001   | 3011   | Next.js 管理后台      |
-| API Gateway        | 8080   | 8090   | API 网关              |
-| User Service       | 8081   | 8091   | 用户管理服务          |
-| AI Agent Service   | 8082   | 8092   | AI Agent 服务         |
-| Template Service   | 8083   | 8093   | 模板管理服务          |
-| Generation Service | 8084   | 8094   | 图像生成服务          |
-| Analytics Service  | 8085   | 8095   | 分析统计服务          |
-| Prometheus         | 9090   | 9100   | 监控指标              |
+| 服务               | 原端口 | 新端口 | 说明             |
+| ------------------ | ------ | ------ | ---------------- |
+| Frontend Web       | 3000   | 3010   | Next.js 前端应用 |
+| Admin Dashboard    | 3001   | 3011   | Next.js 管理后台 |
+| API Gateway        | 8080   | 8090   | API 网关         |
+| User Service       | 8081   | 8091   | 用户管理服务     |
+| AI Agent Service   | 8082   | 8092   | AI Agent 服务    |
+| Template Service   | 8083   | 8093   | 模板管理服务     |
+| Generation Service | 8084   | 8094   | 图像生成服务     |
+| Analytics Service  | 8085   | 8095   | 分析统计服务     |
+| Prometheus         | 9090   | 9100   | 监控指标         |
 
 ## 环境变量
 

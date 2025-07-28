@@ -2,7 +2,9 @@
 
 ## 概述
 
-User Service提供完整的用户管理功能，包括用户注册、认证、配置文件管理、权限控制等核心功能。服务运行在端口8091，通过API Gateway对外提供服务。
+User
+Service提供完整的用户管理功能，包括用户注册、认证、配置文件管理、权限控制等核心功能。服务运行在端口8091，通过API
+Gateway对外提供服务。
 
 ## 服务信息
 
@@ -16,42 +18,43 @@ User Service提供完整的用户管理功能，包括用户注册、认证、�
 ## 数据模型
 
 ### User 用户模型
+
 ```typescript
 interface User {
-  id: string;                    // 用户唯一标识
-  email: string;                 // 邮箱地址（唯一）
-  username?: string;             // 用户名（唯一，可选）
-  firstName: string;             // 名
-  lastName: string;              // 姓
-  avatar?: string;               // 头像URL
-  bio?: string;                  // 个人简介
-  website?: string;              // 个人网站
-  location?: string;             // 所在地
-  
+  id: string; // 用户唯一标识
+  email: string; // 邮箱地址（唯一）
+  username?: string; // 用户名（唯一，可选）
+  firstName: string; // 名
+  lastName: string; // 姓
+  avatar?: string; // 头像URL
+  bio?: string; // 个人简介
+  website?: string; // 个人网站
+  location?: string; // 所在地
+
   // 账户状态
-  isActive: boolean;             // 账户是否激活
-  isEmailVerified: boolean;      // 邮箱是否验证
-  isMFAEnabled: boolean;         // 是否启用多因素认证
-  
+  isActive: boolean; // 账户是否激活
+  isEmailVerified: boolean; // 邮箱是否验证
+  isMFAEnabled: boolean; // 是否启用多因素认证
+
   // 角色和权限
-  roles: UserRole[];             // 用户角色
-  permissions: string[];         // 用户权限
-  
+  roles: UserRole[]; // 用户角色
+  permissions: string[]; // 用户权限
+
   // OAuth信息
-  googleId?: string;             // Google OAuth ID
-  githubId?: string;             // GitHub OAuth ID
-  
+  googleId?: string; // Google OAuth ID
+  githubId?: string; // GitHub OAuth ID
+
   // 配额和限制
-  quotas: UserQuotas;            // 用户配额
-  preferences: UserPreferences;  // 用户偏好设置
-  
+  quotas: UserQuotas; // 用户配额
+  preferences: UserPreferences; // 用户偏好设置
+
   // 时间戳
-  createdAt: Date;               // 创建时间
-  updatedAt: Date;               // 更新时间
-  lastLoginAt?: Date;            // 最后登录时间
-  
+  createdAt: Date; // 创建时间
+  updatedAt: Date; // 更新时间
+  lastLoginAt?: Date; // 最后登录时间
+
   // 软删除
-  deletedAt?: Date;              // 删除时间
+  deletedAt?: Date; // 删除时间
 }
 
 // 用户角色枚举
@@ -61,14 +64,14 @@ enum UserRole {
   CREATOR = 'creator',
   PREMIUM = 'premium',
   ADMIN = 'admin',
-  SUPER_ADMIN = 'super_admin'
+  SUPER_ADMIN = 'super_admin',
 }
 
 // 用户配额
 interface UserQuotas {
   imageGeneration: {
-    daily: number;               // 每日生成次数
-    monthly: number;             // 每月生成次数
+    daily: number; // 每日生成次数
+    monthly: number; // 每月生成次数
     used: {
       daily: number;
       monthly: number;
@@ -79,8 +82,8 @@ interface UserQuotas {
     };
   };
   storage: {
-    limit: number;               // 存储限制（字节）
-    used: number;                // 已使用存储
+    limit: number; // 存储限制（字节）
+    used: number; // 已使用存储
   };
   apiCalls: {
     daily: number;
@@ -91,48 +94,50 @@ interface UserQuotas {
 
 // 用户偏好设置
 interface UserPreferences {
-  language: string;              // 语言偏好 (en, zh-CN, zh-TW)
-  timezone: string;              // 时区
+  language: string; // 语言偏好 (en, zh-CN, zh-TW)
+  timezone: string; // 时区
   theme: 'light' | 'dark' | 'auto'; // 主题偏好
   notifications: {
-    email: boolean;              // 邮件通知
-    push: boolean;               // 推送通知
-    marketing: boolean;          // 营销邮件
+    email: boolean; // 邮件通知
+    push: boolean; // 推送通知
+    marketing: boolean; // 营销邮件
   };
   privacy: {
-    profilePublic: boolean;      // 公开个人资料
-    showActivity: boolean;       // 显示活动状态
+    profilePublic: boolean; // 公开个人资料
+    showActivity: boolean; // 显示活动状态
   };
 }
 ```
 
 ### UserSession 用户会话模型
+
 ```typescript
 interface UserSession {
-  id: string;                    // 会话ID
-  userId: string;                // 用户ID
+  id: string; // 会话ID
+  userId: string; // 用户ID
   deviceInfo: {
     type: 'web' | 'mobile' | 'desktop'; // 设备类型
-    platform: string;           // 平台信息
-    browser?: string;            // 浏览器信息
-    version?: string;            // 版本信息
+    platform: string; // 平台信息
+    browser?: string; // 浏览器信息
+    version?: string; // 版本信息
   };
-  ipAddress: string;             // IP地址
+  ipAddress: string; // IP地址
   location?: {
     country: string;
     city: string;
     coordinates?: [number, number];
   };
-  isActive: boolean;             // 会话是否活跃
-  createdAt: Date;               // 创建时间
-  lastAccessAt: Date;            // 最后访问时间
-  expiresAt: Date;               // 过期时间
+  isActive: boolean; // 会话是否活跃
+  createdAt: Date; // 创建时间
+  lastAccessAt: Date; // 最后访问时间
+  expiresAt: Date; // 过期时间
 }
 ```
 
 ## 认证接口
 
 ### 用户注册
+
 ```http
 POST /api/v1/auth/register
 Content-Type: application/json
@@ -149,6 +154,7 @@ Content-Type: application/json
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -175,6 +181,7 @@ Content-Type: application/json
 ```
 
 ### 用户登录
+
 ```http
 POST /api/v1/auth/login
 Content-Type: application/json
@@ -188,6 +195,7 @@ Content-Type: application/json
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -219,6 +227,7 @@ Content-Type: application/json
 ```
 
 ### 刷新Token
+
 ```http
 POST /api/v1/auth/refresh
 Content-Type: application/json
@@ -229,6 +238,7 @@ Content-Type: application/json
 ```
 
 ### 用户登出
+
 ```http
 POST /api/v1/auth/logout
 Authorization: Bearer <access-token>
@@ -239,6 +249,7 @@ Authorization: Bearer <access-token>
 ```
 
 ### 忘记密码
+
 ```http
 POST /api/v1/auth/forgot-password
 Content-Type: application/json
@@ -249,6 +260,7 @@ Content-Type: application/json
 ```
 
 ### 重置密码
+
 ```http
 POST /api/v1/auth/reset-password
 Content-Type: application/json
@@ -262,12 +274,14 @@ Content-Type: application/json
 ## 用户管理接口
 
 ### 获取当前用户信息
+
 ```http
 GET /api/v1/users/profile
 Authorization: Bearer <access-token>
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -316,6 +330,7 @@ Authorization: Bearer <access-token>
 ```
 
 ### 更新用户信息
+
 ```http
 PUT /api/v1/users/profile
 Authorization: Bearer <access-token>
@@ -331,6 +346,7 @@ Content-Type: application/json
 ```
 
 ### 更新用户偏好设置
+
 ```http
 PUT /api/v1/users/preferences
 Authorization: Bearer <access-token>
@@ -353,6 +369,7 @@ Content-Type: application/json
 ```
 
 ### 更改密码
+
 ```http
 PUT /api/v1/users/password
 Authorization: Bearer <access-token>
@@ -365,6 +382,7 @@ Content-Type: application/json
 ```
 
 ### 上传头像
+
 ```http
 POST /api/v1/users/avatar
 Authorization: Bearer <access-token>
@@ -376,6 +394,7 @@ Content-Type: multipart/form-data
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -387,6 +406,7 @@ Content-Type: multipart/form-data
 ```
 
 ### 删除头像
+
 ```http
 DELETE /api/v1/users/avatar
 Authorization: Bearer <access-token>
@@ -395,12 +415,14 @@ Authorization: Bearer <access-token>
 ## 邮箱验证接口
 
 ### 发送验证邮件
+
 ```http
 POST /api/v1/users/verify-email/send
 Authorization: Bearer <access-token>
 ```
 
 ### 验证邮箱
+
 ```http
 POST /api/v1/users/verify-email
 Content-Type: application/json
@@ -411,6 +433,7 @@ Content-Type: application/json
 ```
 
 ### 更改邮箱
+
 ```http
 PUT /api/v1/users/email
 Authorization: Bearer <access-token>
@@ -425,31 +448,28 @@ Content-Type: application/json
 ## 多因素认证接口
 
 ### 启用MFA - 生成密钥
+
 ```http
 POST /api/v1/users/mfa/enable
 Authorization: Bearer <access-token>
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
   "data": {
     "qrCode": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
     "manualEntryKey": "JBSWY3DPEHPK3PXP",
-    "backupCodes": [
-      "12345678",
-      "87654321",
-      "11111111",
-      "22222222",
-      "33333333"
-    ]
+    "backupCodes": ["12345678", "87654321", "11111111", "22222222", "33333333"]
   },
   "message": "Scan the QR code with your authenticator app"
 }
 ```
 
 ### 验证并启用MFA
+
 ```http
 POST /api/v1/users/mfa/verify
 Authorization: Bearer <access-token>
@@ -461,6 +481,7 @@ Content-Type: application/json
 ```
 
 ### 禁用MFA
+
 ```http
 DELETE /api/v1/users/mfa
 Authorization: Bearer <access-token>
@@ -473,6 +494,7 @@ Content-Type: application/json
 ```
 
 ### 重新生成备用代码
+
 ```http
 POST /api/v1/users/mfa/backup-codes
 Authorization: Bearer <access-token>
@@ -486,12 +508,14 @@ Content-Type: application/json
 ## 会话管理接口
 
 ### 获取活跃会话列表
+
 ```http
 GET /api/v1/users/sessions
 Authorization: Bearer <access-token>
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -531,12 +555,14 @@ Authorization: Bearer <access-token>
 ```
 
 ### 终止指定会话
+
 ```http
 DELETE /api/v1/users/sessions/{sessionId}
 Authorization: Bearer <access-token>
 ```
 
 ### 终止所有其他会话
+
 ```http
 DELETE /api/v1/users/sessions/others
 Authorization: Bearer <access-token>
@@ -545,6 +571,7 @@ Authorization: Bearer <access-token>
 ## 用户搜索接口 (Admin)
 
 ### 搜索用户
+
 ```http
 GET /api/v1/users/search
 Authorization: Bearer <admin-token>
@@ -558,17 +585,20 @@ Query Parameters:
 ```
 
 **示例请求**:
+
 ```http
 GET /api/v1/users/search?q=john&role=user&verified=true&page=1&limit=20
 ```
 
 ### 获取用户详情 (Admin)
+
 ```http
 GET /api/v1/users/{userId}
 Authorization: Bearer <admin-token>
 ```
 
 ### 更新用户状态 (Admin)
+
 ```http
 PUT /api/v1/users/{userId}/status
 Authorization: Bearer <admin-token>
@@ -582,6 +612,7 @@ Content-Type: application/json
 ```
 
 ### 重置用户密码 (Admin)
+
 ```http
 POST /api/v1/users/{userId}/reset-password
 Authorization: Bearer <admin-token>
@@ -596,6 +627,7 @@ Content-Type: application/json
 ## 用户统计接口 (Admin)
 
 ### 获取用户统计数据
+
 ```http
 GET /api/v1/users/stats
 Authorization: Bearer <admin-token>
@@ -605,6 +637,7 @@ Query Parameters:
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -642,51 +675,54 @@ Query Parameters:
 
 ## 错误代码说明
 
-| 错误代码 | HTTP状态 | 描述 | 解决方案 |
-|----------|----------|------|----------|
-| `USER_NOT_FOUND` | 404 | 用户不存在 | 检查用户ID或邮箱是否正确 |
-| `USER_EMAIL_EXISTS` | 409 | 邮箱已被注册 | 使用不同的邮箱地址 |
-| `USER_USERNAME_EXISTS` | 409 | 用户名已被占用 | 选择不同的用户名 |
-| `USER_INVALID_PASSWORD` | 400 | 密码不符合要求 | 检查密码复杂度要求 |
-| `USER_INCORRECT_PASSWORD` | 401 | 密码错误 | 确认密码是否正确 |
-| `USER_ACCOUNT_INACTIVE` | 403 | 账户未激活 | 激活账户或联系管理员 |
-| `USER_ACCOUNT_SUSPENDED` | 403 | 账户已被暂停 | 联系管理员了解详情 |
-| `USER_EMAIL_NOT_VERIFIED` | 403 | 邮箱未验证 | 验证邮箱后重试 |
-| `USER_MFA_REQUIRED` | 401 | 需要多因素认证 | 提供MFA验证码 |
-| `USER_MFA_INVALID_CODE` | 401 | MFA验证码无效 | 检查认证应用中的代码 |
-| `USER_QUOTA_EXCEEDED` | 429 | 配额超限 | 等待配额重置或升级账户 |
-| `USER_SESSION_EXPIRED` | 401 | 会话已过期 | 重新登录 |
-| `USER_TOKEN_INVALID` | 401 | Token无效 | 重新获取Token |
-| `USER_PERMISSION_DENIED` | 403 | 权限不足 | 联系管理员获取权限 |
+| 错误代码                  | HTTP状态 | 描述           | 解决方案                 |
+| ------------------------- | -------- | -------------- | ------------------------ |
+| `USER_NOT_FOUND`          | 404      | 用户不存在     | 检查用户ID或邮箱是否正确 |
+| `USER_EMAIL_EXISTS`       | 409      | 邮箱已被注册   | 使用不同的邮箱地址       |
+| `USER_USERNAME_EXISTS`    | 409      | 用户名已被占用 | 选择不同的用户名         |
+| `USER_INVALID_PASSWORD`   | 400      | 密码不符合要求 | 检查密码复杂度要求       |
+| `USER_INCORRECT_PASSWORD` | 401      | 密码错误       | 确认密码是否正确         |
+| `USER_ACCOUNT_INACTIVE`   | 403      | 账户未激活     | 激活账户或联系管理员     |
+| `USER_ACCOUNT_SUSPENDED`  | 403      | 账户已被暂停   | 联系管理员了解详情       |
+| `USER_EMAIL_NOT_VERIFIED` | 403      | 邮箱未验证     | 验证邮箱后重试           |
+| `USER_MFA_REQUIRED`       | 401      | 需要多因素认证 | 提供MFA验证码            |
+| `USER_MFA_INVALID_CODE`   | 401      | MFA验证码无效  | 检查认证应用中的代码     |
+| `USER_QUOTA_EXCEEDED`     | 429      | 配额超限       | 等待配额重置或升级账户   |
+| `USER_SESSION_EXPIRED`    | 401      | 会话已过期     | 重新登录                 |
+| `USER_TOKEN_INVALID`      | 401      | Token无效      | 重新获取Token            |
+| `USER_PERMISSION_DENIED`  | 403      | 权限不足       | 联系管理员获取权限       |
 
 ## 速率限制
 
-| 端点类别 | 限制 | 时间窗口 | 说明 |
-|----------|------|----------|------|
-| 认证相关 | 5次 | 5分钟 | 登录、注册、密码重置 |
-| 邮件发送 | 3次 | 小时 | 验证邮件、密码重置邮件 |
-| 用户信息 | 100次 | 小时 | 获取、更新用户信息 |
-| 头像上传 | 10次 | 小时 | 头像上传和删除 |
-| MFA操作 | 10次 | 小时 | MFA启用、禁用、验证 |
-| 管理操作 | 1000次 | 小时 | 管理员用户操作 |
+| 端点类别 | 限制   | 时间窗口 | 说明                   |
+| -------- | ------ | -------- | ---------------------- |
+| 认证相关 | 5次    | 5分钟    | 登录、注册、密码重置   |
+| 邮件发送 | 3次    | 小时     | 验证邮件、密码重置邮件 |
+| 用户信息 | 100次  | 小时     | 获取、更新用户信息     |
+| 头像上传 | 10次   | 小时     | 头像上传和删除         |
+| MFA操作  | 10次   | 小时     | MFA启用、禁用、验证    |
+| 管理操作 | 1000次 | 小时     | 管理员用户操作         |
 
 ## 数据验证规则
 
 ### 密码要求
+
 - 最小长度：8个字符
 - 最大长度：128个字符
 - 必须包含：大写字母、小写字母、数字
-- 可选包含：特殊字符 (!@#$%^&*(),.?":{}|<>)
+- 可选包含：特殊字符 (!@#$%^&\*(),.?":{}|<>)
 - 不能包含：用户名、邮箱的部分内容
 - 不能是：常见弱密码
 
 ### 邮箱验证
+
 - 标准邮箱格式验证
 - 域名黑名单检查
 - 一次性邮箱检测
 - MX记录验证
 
 ### 用户名规则
+
 - 长度：3-30个字符
 - 允许：字母、数字、下划线、连字符
 - 开头：必须是字母
@@ -695,18 +731,19 @@ Query Parameters:
 ## 示例代码
 
 ### JavaScript/TypeScript客户端
+
 ```typescript
 import { UserServiceAPI } from '@imagine-creator/api-sdk';
 
 const userAPI = new UserServiceAPI({
   baseURL: 'https://api.imagecreator.com',
-  apiKey: 'your-api-key'
+  apiKey: 'your-api-key',
 });
 
 // 登录
 const loginResult = await userAPI.auth.login({
   email: 'user@example.com',
-  password: 'SecurePass123!'
+  password: 'SecurePass123!',
 });
 
 // 获取用户信息
@@ -716,7 +753,7 @@ const userProfile = await userAPI.profile.get();
 await userAPI.profile.update({
   firstName: 'John',
   lastName: 'Smith',
-  bio: 'Updated bio'
+  bio: 'Updated bio',
 });
 
 // 启用MFA
@@ -728,6 +765,7 @@ await userAPI.mfa.verify({ mfaCode: '123456' });
 ```
 
 ### cURL示例
+
 ```bash
 # 注册新用户
 curl -X POST https://api.imagecreator.com/api/v1/auth/register \

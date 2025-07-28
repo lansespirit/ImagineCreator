@@ -2,7 +2,11 @@
 
 ## System Architecture Overview
 
-The Image Generation Service implements a sophisticated microservice architecture designed for high-performance AI image generation at enterprise scale. The system coordinates multiple AI model providers, manages complex generation workflows, and provides real-time progress tracking while ensuring content safety and cost optimization.
+The Image Generation Service implements a sophisticated microservice
+architecture designed for high-performance AI image generation at enterprise
+scale. The system coordinates multiple AI model providers, manages complex
+generation workflows, and provides real-time progress tracking while ensuring
+content safety and cost optimization.
 
 ## Core Architecture Pattern
 
@@ -134,20 +138,20 @@ export class GenerationController {
     @User() user: UserContext
   ): Promise<GenerationResponse> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Request validation
       await this.validationService.validateGenerationRequest(request);
-      
+
       // 2. Content safety check
       await this.contentSafetyService.validatePrompt(request.prompt, user);
-      
+
       // 3. User quota validation
       await this.validateUserQuota(user, request);
-      
+
       // 4. Generate unique request ID
       const generationId = this.generateRequestId();
-      
+
       // 5. Submit to queue
       const queueResult = await this.queueManager.enqueue({
         id: generationId,
@@ -155,31 +159,30 @@ export class GenerationController {
         prompt: request.prompt,
         parameters: request.parameters,
         priority: this.calculatePriority(user),
-        timestamp: new Date()
+        timestamp: new Date(),
       });
-      
+
       // 6. Initialize progress tracking
       await this.progressTracker.initializeGeneration(generationId, {
         estimatedDuration: queueResult.estimatedTime,
-        queuePosition: queueResult.position
+        queuePosition: queueResult.position,
       });
-      
+
       // 7. Record metrics
       this.metricsCollector.recordGenerationRequest(
         user.membershipTier,
         request.parameters.model,
         Date.now() - startTime
       );
-      
+
       return {
         generationId,
         status: 'queued',
         estimatedTime: queueResult.estimatedTime,
         queuePosition: queueResult.position,
         progressUrl: `/progress/${generationId}`,
-        websocketUrl: `/ws/generation/${generationId}`
+        websocketUrl: `/ws/generation/${generationId}`,
       };
-      
     } catch (error) {
       this.metricsCollector.recordGenerationError(error);
       throw error;
@@ -193,19 +196,19 @@ export class GenerationController {
   ): Promise<BatchGenerationResponse> {
     const batchId = this.generateRequestId();
     const generationIds = [];
-    
+
     for (const item of request.items) {
       // Process each item with shared batch context
       const generationId = await this.processBatchItem(item, user, batchId);
       generationIds.push(generationId);
     }
-    
+
     return {
       batchId,
       generationIds,
       totalItems: request.items.length,
       status: 'processing',
-      progressUrl: `/progress/batch/${batchId}`
+      progressUrl: `/progress/batch/${batchId}`,
     };
   }
 
@@ -216,10 +219,10 @@ export class GenerationController {
   ): Promise<GenerationStatusResponse> {
     // Validate user access to this generation
     await this.validateGenerationAccess(generationId, user);
-    
+
     const status = await this.progressTracker.getGenerationStatus(generationId);
     const queueInfo = await this.queueManager.getQueueStatus(generationId);
-    
+
     return {
       generationId,
       status: status.currentStage,
@@ -227,7 +230,7 @@ export class GenerationController {
       estimatedTimeRemaining: status.estimatedTimeRemaining,
       queuePosition: queueInfo?.position,
       results: status.results,
-      error: status.error
+      error: status.error,
     };
   }
 
@@ -254,7 +257,7 @@ export class GenerationController {
 export class AIModelOrchestrator {
   private modelAdapters: Map<AIModel, ModelAdapter> = new Map();
   private modelHealthTracker: ModelHealthTracker;
-  
+
   constructor(
     private readonly openaiAdapter: OpenAIAdapter,
     private readonly recraftAdapter: RecraftAdapter,
@@ -268,70 +271,71 @@ export class AIModelOrchestrator {
 
   async generateImage(request: GenerationRequest): Promise<GenerationResult> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Select optimal model based on request analysis
       const selectedModel = await this.selectOptimalModel(request);
-      
+
       // 2. Optimize parameters for selected model
       const optimizedParams = await this.optimizeParameters(
-        request.parameters, 
+        request.parameters,
         selectedModel
       );
-      
+
       // 3. Execute generation with circuit breaker protection
       const result = await this.circuitBreakerService.execute(
         selectedModel,
         () => this.executeGeneration(selectedModel, request, optimizedParams)
       );
-      
+
       // 4. Record successful generation metrics
       this.metricsCollector.recordGenerationSuccess(
         selectedModel,
         Date.now() - startTime,
         request.userId
       );
-      
+
       return result;
-      
     } catch (error) {
       // 5. Implement intelligent fallback strategy
       if (this.shouldAttemptFallback(error)) {
         return this.attemptFallbackGeneration(request, error);
       }
-      
+
       this.metricsCollector.recordGenerationFailure(error);
       throw error;
     }
   }
 
-  private async selectOptimalModel(request: GenerationRequest): Promise<AIModel> {
+  private async selectOptimalModel(
+    request: GenerationRequest
+  ): Promise<AIModel> {
     // 1. Analyze prompt complexity and requirements
     const promptAnalysis = await this.analyzePrompt(request.prompt);
-    
+
     // 2. Check model health and availability
     const healthyModels = await this.getHealthyModels();
-    
+
     // 3. Calculate cost optimization
     const costAnalysis = await this.costOptimizer.analyzeModelCosts(
       request.parameters,
       healthyModels
     );
-    
+
     // 4. Apply model selection algorithm
     const scoredModels = healthyModels.map(model => ({
       model,
-      score: this.calculateModelScore(model, promptAnalysis, costAnalysis)
+      score: this.calculateModelScore(model, promptAnalysis, costAnalysis),
     }));
-    
+
     // 5. Select highest scoring model
-    const selectedModel = scoredModels
-      .sort((a, b) => b.score - a.score)[0]?.model;
-    
+    const selectedModel = scoredModels.sort((a, b) => b.score - a.score)[0]
+      ?.model;
+
     if (!selectedModel) {
       throw new ServiceUnavailableException('No healthy AI models available');
     }
-    
+
     return selectedModel;
   }
 
@@ -341,21 +345,22 @@ export class AIModelOrchestrator {
     parameters: OptimizedParameters
   ): Promise<GenerationResult> {
     const adapter = this.modelAdapters.get(model);
-    
+
     if (!adapter) {
       throw new Error(`No adapter available for model: ${model}`);
     }
-    
+
     // Execute with model-specific adapter
     return adapter.generateImage({
       prompt: request.prompt,
       parameters,
-      progressCallback: (progress) => this.handleProgressUpdate(request.id, progress),
+      progressCallback: progress =>
+        this.handleProgressUpdate(request.id, progress),
       metadata: {
         userId: request.userId,
         requestId: request.id,
-        timestamp: new Date()
-      }
+        timestamp: new Date(),
+      },
     });
   }
 
@@ -365,19 +370,19 @@ export class AIModelOrchestrator {
     costAnalysis: CostAnalysis
   ): number {
     let score = 0;
-    
+
     // Quality score (40% weight)
     score += promptAnalysis.qualityMatch[model] * 0.4;
-    
-    // Cost efficiency (30% weight)  
+
+    // Cost efficiency (30% weight)
     score += costAnalysis.efficiency[model] * 0.3;
-    
+
     // Speed score (20% weight)
     score += this.getModelSpeed(model) * 0.2;
-    
+
     // Availability score (10% weight)
     score += this.modelHealthTracker.getHealthScore(model) * 0.1;
-    
+
     return score;
   }
 
@@ -385,35 +390,36 @@ export class AIModelOrchestrator {
     request: GenerationRequest,
     originalError: Error
   ): Promise<GenerationResult> {
-    const fallbackModels = await this.getFallbackModels(request.parameters.model);
-    
+    const fallbackModels = await this.getFallbackModels(
+      request.parameters.model
+    );
+
     for (const fallbackModel of fallbackModels) {
       try {
         const optimizedParams = await this.optimizeParameters(
           request.parameters,
           fallbackModel
         );
-        
+
         const result = await this.executeGeneration(
           fallbackModel,
           request,
           optimizedParams
         );
-        
+
         // Record successful fallback
         this.metricsCollector.recordFallbackSuccess(
           request.parameters.model,
           fallbackModel
         );
-        
+
         return result;
-        
       } catch (fallbackError) {
         // Continue to next fallback model
         continue;
       }
     }
-    
+
     // All fallbacks failed, throw original error
     throw originalError;
   }
@@ -448,34 +454,34 @@ export class QueueManager {
   async enqueue(request: QueuedGenerationRequest): Promise<QueueResult> {
     const priority = request.priority || GenerationPriority.NORMAL;
     const queue = this.queues.get(priority);
-    
+
     if (!queue) {
       throw new Error(`Queue not found for priority: ${priority}`);
     }
 
     // 1. Check queue capacity
     await this.enforceQueueLimits(queue);
-    
+
     // 2. Estimate processing time
     const estimatedTime = await this.estimateProcessingTime(request);
-    
+
     // 3. Add to queue with metadata
     const job = await queue.add('generate-image', request, {
       priority: this.getPriorityWeight(priority),
       attempts: 3,
       backoff: {
         type: 'exponential',
-        delay: 5000
+        delay: 5000,
       },
       removeOnComplete: false,
-      removeOnFail: false
+      removeOnFail: false,
     });
 
     // 4. Initialize progress tracking
     await this.progressTracker.initializeGeneration(request.id, {
       stage: GenerationStage.QUEUED,
       queuePosition: await this.getQueuePosition(job),
-      estimatedDuration: estimatedTime
+      estimatedDuration: estimatedTime,
     });
 
     // 5. Record queue metrics
@@ -485,11 +491,13 @@ export class QueueManager {
       jobId: job.id,
       position: await this.getQueuePosition(job),
       estimatedTime,
-      queueLength: await queue.count()
+      queueLength: await queue.count(),
     };
   }
 
-  async processGenerationJob(job: Job<QueuedGenerationRequest>): Promise<GenerationResult> {
+  async processGenerationJob(
+    job: Job<QueuedGenerationRequest>
+  ): Promise<GenerationResult> {
     const request = job.data;
     const startTime = Date.now();
 
@@ -498,7 +506,7 @@ export class QueueManager {
       await this.progressTracker.updateProgress(request.id, {
         stage: GenerationStage.PROCESSING,
         progressPercentage: 0,
-        message: 'Starting image generation...'
+        message: 'Starting image generation...',
       });
 
       // 2. Check resource availability
@@ -510,7 +518,8 @@ export class QueueManager {
         userId: request.userId,
         prompt: request.prompt,
         parameters: request.parameters,
-        progressCallback: (progress) => this.handleProgressCallback(request.id, progress)
+        progressCallback: progress =>
+          this.handleProgressCallback(request.id, progress),
       });
 
       // 4. Update progress to completion
@@ -520,8 +529,8 @@ export class QueueManager {
         result: {
           imageUrl: result.imageUrl,
           metadata: result.metadata,
-          qualityScore: result.qualityScore
-        }
+          qualityScore: result.qualityScore,
+        },
       });
 
       // 5. Record processing metrics
@@ -532,7 +541,6 @@ export class QueueManager {
       );
 
       return result;
-
     } catch (error) {
       // Handle processing errors
       await this.progressTracker.updateProgress(request.id, {
@@ -540,8 +548,8 @@ export class QueueManager {
         error: {
           code: error.code || 'GENERATION_FAILED',
           message: error.message,
-          details: error.details
-        }
+          details: error.details,
+        },
       });
 
       this.metricsCollector.recordJobProcessing(
@@ -554,19 +562,25 @@ export class QueueManager {
     }
   }
 
-  private async estimateProcessingTime(request: QueuedGenerationRequest): Promise<number> {
+  private async estimateProcessingTime(
+    request: QueuedGenerationRequest
+  ): Promise<number> {
     // Base processing time for different image sizes
     const baseTime = this.getBaseProcessingTime(request.parameters);
-    
+
     // Queue wait time estimation
     const queueWaitTime = await this.estimateQueueWaitTime(request.priority);
-    
+
     // Model-specific processing time adjustments
-    const modelAdjustment = this.getModelTimeAdjustment(request.parameters.model);
-    
+    const modelAdjustment = this.getModelTimeAdjustment(
+      request.parameters.model
+    );
+
     // Complexity adjustment based on prompt analysis
-    const complexityAdjustment = await this.getComplexityAdjustment(request.prompt);
-    
+    const complexityAdjustment = await this.getComplexityAdjustment(
+      request.prompt
+    );
+
     return Math.ceil(
       baseTime * modelAdjustment * complexityAdjustment + queueWaitTime
     );
@@ -575,7 +589,7 @@ export class QueueManager {
   private async getQueuePosition(job: Job): Promise<number> {
     const waiting = await job.queue.getWaiting();
     const active = await job.queue.getActive();
-    
+
     const waitingIndex = waiting.findIndex(j => j.id === job.id);
     return waitingIndex >= 0 ? active.length + waitingIndex + 1 : 0;
   }
@@ -584,8 +598,8 @@ export class QueueManager {
     // Start workers for each priority queue
     this.queues.forEach((queue, priority) => {
       const concurrency = this.getConcurrencyForPriority(priority);
-      
-      queue.process('generate-image', concurrency, async (job) => {
+
+      queue.process('generate-image', concurrency, async job => {
         return this.processGenerationJob(job);
       });
 
@@ -598,7 +612,7 @@ export class QueueManager {
         this.handleJobFailed(job, error);
       });
 
-      queue.on('stalled', (job) => {
+      queue.on('stalled', job => {
         this.handleJobStalled(job);
       });
     });
@@ -610,7 +624,7 @@ export class QueueManager {
       GenerationPriority.URGENT,
       GenerationPriority.HIGH,
       GenerationPriority.NORMAL,
-      GenerationPriority.LOW
+      GenerationPriority.LOW,
     ];
 
     priorities.forEach(priority => {
@@ -619,7 +633,7 @@ export class QueueManager {
         defaultJobOptions: {
           removeOnComplete: 100,
           removeOnFail: 50,
-        }
+        },
       });
 
       this.queues.set(priority, queue);
@@ -628,11 +642,16 @@ export class QueueManager {
 
   private getConcurrencyForPriority(priority: GenerationPriority): number {
     switch (priority) {
-      case GenerationPriority.URGENT: return 5;
-      case GenerationPriority.HIGH: return 4;
-      case GenerationPriority.NORMAL: return 3;
-      case GenerationPriority.LOW: return 2;
-      default: return 1;
+      case GenerationPriority.URGENT:
+        return 5;
+      case GenerationPriority.HIGH:
+        return 4;
+      case GenerationPriority.NORMAL:
+        return 3;
+      case GenerationPriority.LOW:
+        return 2;
+      default:
+        return 1;
     }
   }
 }
@@ -644,7 +663,7 @@ export class QueueManager {
 @Injectable()
 export class ProgressTracker {
   private activeGenerations: Map<string, GenerationProgress> = new Map();
-  
+
   constructor(
     private readonly redisService: RedisService,
     private readonly websocketGateway: ProgressWebSocketGateway,
@@ -662,18 +681,18 @@ export class ProgressTracker {
       startTime: new Date(),
       estimatedDuration: initialState.estimatedDuration,
       queuePosition: initialState.queuePosition,
-      lastUpdated: new Date()
+      lastUpdated: new Date(),
     };
 
     // Store in memory for fast access
     this.activeGenerations.set(generationId, progress);
-    
+
     // Persist to Redis for durability
     await this.persistProgress(generationId, progress);
-    
+
     // Notify connected clients
     await this.notifyProgressUpdate(generationId, progress);
-    
+
     this.metricsCollector.recordProgressInitialization(generationId);
   }
 
@@ -682,7 +701,7 @@ export class ProgressTracker {
     update: ProgressUpdate
   ): Promise<void> {
     const currentProgress = this.activeGenerations.get(generationId);
-    
+
     if (!currentProgress) {
       // Try to load from Redis
       const persistedProgress = await this.loadPersistedProgress(generationId);
@@ -696,18 +715,21 @@ export class ProgressTracker {
       ...currentProgress,
       ...update,
       lastUpdated: new Date(),
-      estimatedTimeRemaining: this.calculateRemainingTime(currentProgress, update)
+      estimatedTimeRemaining: this.calculateRemainingTime(
+        currentProgress,
+        update
+      ),
     };
 
     // Update memory cache
     this.activeGenerations.set(generationId, updatedProgress);
-    
+
     // Persist to Redis
     await this.persistProgress(generationId, updatedProgress);
-    
+
     // Notify all connected clients
     await this.notifyProgressUpdate(generationId, updatedProgress);
-    
+
     // Record metrics
     this.metricsCollector.recordProgressUpdate(
       generationId,
@@ -716,7 +738,10 @@ export class ProgressTracker {
     );
 
     // Cleanup completed generations after delay
-    if (update.stage === GenerationStage.COMPLETED || update.stage === GenerationStage.FAILED) {
+    if (
+      update.stage === GenerationStage.COMPLETED ||
+      update.stage === GenerationStage.FAILED
+    ) {
       setTimeout(() => this.cleanupGeneration(generationId), 300000); // 5 minutes
     }
   }
@@ -724,7 +749,7 @@ export class ProgressTracker {
   async getGenerationStatus(generationId: string): Promise<GenerationProgress> {
     // Try memory cache first
     let progress = this.activeGenerations.get(generationId);
-    
+
     if (!progress) {
       // Load from Redis
       progress = await this.loadPersistedProgress(generationId);
@@ -732,11 +757,11 @@ export class ProgressTracker {
         this.activeGenerations.set(generationId, progress);
       }
     }
-    
+
     if (!progress) {
       throw new NotFoundException(`Generation not found: ${generationId}`);
     }
-    
+
     return progress;
   }
 
@@ -746,13 +771,13 @@ export class ProgressTracker {
   ): Promise<void> {
     // Validate generation exists
     const progress = await this.getGenerationStatus(generationId);
-    
+
     // Add client to WebSocket room
     await this.websocketGateway.joinGenerationRoom(clientId, generationId);
-    
+
     // Send current progress immediately
     await this.websocketGateway.sendProgressUpdate(clientId, progress);
-    
+
     this.metricsCollector.recordProgressSubscription(generationId);
   }
 
@@ -762,11 +787,11 @@ export class ProgressTracker {
   ): Promise<void> {
     // Send to all subscribed clients via WebSocket
     await this.websocketGateway.broadcastProgressUpdate(generationId, progress);
-    
+
     // Emit server-side events for other services
     EventBus.emit('generation.progress', {
       generationId,
-      progress
+      progress,
     });
   }
 
@@ -774,17 +799,21 @@ export class ProgressTracker {
     current: GenerationProgress,
     update: ProgressUpdate
   ): number {
-    if (update.stage === GenerationStage.COMPLETED || update.stage === GenerationStage.FAILED) {
+    if (
+      update.stage === GenerationStage.COMPLETED ||
+      update.stage === GenerationStage.FAILED
+    ) {
       return 0;
     }
 
     const elapsedTime = Date.now() - current.startTime.getTime();
-    const progressPercentage = update.progressPercentage || current.progressPercentage;
-    
+    const progressPercentage =
+      update.progressPercentage || current.progressPercentage;
+
     if (progressPercentage <= 0) {
       return current.estimatedDuration;
     }
-    
+
     const estimatedTotalTime = elapsedTime / (progressPercentage / 100);
     return Math.max(0, estimatedTotalTime - elapsedTime);
   }
@@ -802,15 +831,18 @@ export class ProgressTracker {
   ): Promise<GenerationProgress | null> {
     const key = `generation_progress:${generationId}`;
     const data = await this.redisService.get(key);
-    
+
     if (!data) {
       return null;
     }
-    
+
     try {
       return JSON.parse(data);
     } catch (error) {
-      console.error(`Failed to parse progress data for ${generationId}:`, error);
+      console.error(
+        `Failed to parse progress data for ${generationId}:`,
+        error
+      );
       return null;
     }
   }
@@ -818,10 +850,10 @@ export class ProgressTracker {
   private async cleanupGeneration(generationId: string): Promise<void> {
     // Remove from memory cache
     this.activeGenerations.delete(generationId);
-    
+
     // Close WebSocket connections
     await this.websocketGateway.closeGenerationRoom(generationId);
-    
+
     this.metricsCollector.recordProgressCleanup(generationId);
   }
 }
@@ -829,8 +861,8 @@ export class ProgressTracker {
 @WebSocketGateway({
   namespace: '/generation-progress',
   cors: {
-    origin: process.env.CORS_ORIGINS?.split(',') || '*'
-  }
+    origin: process.env.CORS_ORIGINS?.split(',') || '*',
+  },
 })
 export class ProgressWebSocketGateway {
   @WebSocketServer()
@@ -849,10 +881,10 @@ export class ProgressWebSocketGateway {
 
     // Add client to generation room
     await this.joinGenerationRoom(clientId, generationId);
-    
+
     // Join Socket.IO room
     await client.join(`generation:${generationId}`);
-    
+
     // Send acknowledgment
     client.emit('subscribed', { generationId });
   }
@@ -867,12 +899,15 @@ export class ProgressWebSocketGateway {
 
     // Remove from tracking maps
     await this.leaveGenerationRoom(clientId, generationId);
-    
+
     // Leave Socket.IO room
     await client.leave(`generation:${generationId}`);
   }
 
-  async joinGenerationRoom(clientId: string, generationId: string): Promise<void> {
+  async joinGenerationRoom(
+    clientId: string,
+    generationId: string
+  ): Promise<void> {
     // Add to client->generation mapping
     if (!this.clientGenerationMap.has(clientId)) {
       this.clientGenerationMap.set(clientId, new Set());
@@ -898,8 +933,8 @@ export class ProgressWebSocketGateway {
         message: progress.message,
         estimatedTimeRemaining: progress.estimatedTimeRemaining,
         result: progress.result,
-        error: progress.error
-      }
+        error: progress.error,
+      },
     });
   }
 
@@ -915,8 +950,8 @@ export class ProgressWebSocketGateway {
         message: progress.message,
         estimatedTimeRemaining: progress.estimatedTimeRemaining,
         result: progress.result,
-        error: progress.error
-      }
+        error: progress.error,
+      },
     });
   }
 
@@ -930,12 +965,15 @@ export class ProgressWebSocketGateway {
       generationIds.forEach(generationId => {
         this.leaveGenerationRoom(clientId, generationId);
       });
-      
+
       this.clientGenerationMap.delete(clientId);
     }
   }
 
-  private async leaveGenerationRoom(clientId: string, generationId: string): Promise<void> {
+  private async leaveGenerationRoom(
+    clientId: string,
+    generationId: string
+  ): Promise<void> {
     // Remove from client->generation mapping
     const clientGenerations = this.clientGenerationMap.get(clientId);
     if (clientGenerations) {
@@ -957,13 +995,13 @@ export class ProgressWebSocketGateway {
 
   async closeGenerationRoom(generationId: string): Promise<void> {
     const clients = this.generationClientMap.get(generationId);
-    
+
     if (clients) {
       // Notify all clients that generation is complete
       this.server.to(`generation:${generationId}`).emit('generation_complete', {
-        generationId
+        generationId,
       });
-      
+
       // Clean up tracking maps
       clients.forEach(clientId => {
         this.leaveGenerationRoom(clientId, generationId);
@@ -993,15 +1031,16 @@ export class QualityController {
     generationMetadata: GenerationMetadata
   ): Promise<QualityAssessmentResult> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Parallel quality analysis
-      const [technicalScore, aestheticScore, adherenceScore, safetyResult] = await Promise.all([
-        this.technicalAnalyzer.analyze(imageBuffer),
-        this.aestheticAnalyzer.analyze(imageBuffer),
-        this.promptAdherenceAnalyzer.analyze(imageBuffer, originalPrompt),
-        this.contentSafetyService.analyzeGeneratedImage(imageBuffer)
-      ]);
+      const [technicalScore, aestheticScore, adherenceScore, safetyResult] =
+        await Promise.all([
+          this.technicalAnalyzer.analyze(imageBuffer),
+          this.aestheticAnalyzer.analyze(imageBuffer),
+          this.promptAdherenceAnalyzer.analyze(imageBuffer, originalPrompt),
+          this.contentSafetyService.analyzeGeneratedImage(imageBuffer),
+        ]);
 
       // 2. Calculate composite quality score
       const compositeScore = this.calculateCompositeScore(
@@ -1026,10 +1065,10 @@ export class QualityController {
           {
             technicalIssues: technicalScore.issues,
             aestheticWeaknesses: aestheticScore.weaknesses,
-            targetQuality: 8.5
+            targetQuality: 8.5,
           }
         );
-        
+
         enhancedImageBuffer = enhancementResult.enhancedImage;
         enhancementMetadata = enhancementResult.metadata;
       }
@@ -1049,35 +1088,36 @@ export class QualityController {
           aesthetic: aestheticScore.score,
           promptAdherence: adherenceScore.score,
           composite: compositeScore,
-          safety: safetyResult.score
+          safety: safetyResult.score,
         },
         analysis: {
           technical: technicalScore.analysis,
           aesthetic: aestheticScore.analysis,
           promptAdherence: adherenceScore.analysis,
-          safety: safetyResult.analysis
+          safety: safetyResult.analysis,
         },
         enhancementApplied: shouldEnhance,
         enhancementMetadata,
-        processingTime: Date.now() - startTime
+        processingTime: Date.now() - startTime,
       };
-
     } catch (error) {
       this.metricsCollector.recordQualityAssessmentError(error);
-      throw new QualityAssessmentException(`Quality assessment failed: ${error.message}`);
+      throw new QualityAssessmentException(
+        `Quality assessment failed: ${error.message}`
+      );
     }
   }
 
   private calculateCompositeScore(
     technical: TechnicalScore,
-    aesthetic: AestheticScore, 
+    aesthetic: AestheticScore,
     adherence: AdherenceScore
   ): number {
     // Weighted scoring algorithm
     const weights = {
-      technical: 0.3,    // 30% - image quality fundamentals
-      aesthetic: 0.4,    // 40% - visual appeal and composition
-      adherence: 0.3     // 30% - prompt accuracy
+      technical: 0.3, // 30% - image quality fundamentals
+      aesthetic: 0.4, // 40% - visual appeal and composition
+      adherence: 0.3, // 30% - prompt accuracy
     };
 
     return (
@@ -1098,46 +1138,44 @@ export class QualityController {
       [MembershipTier.BASIC]: 6.5,
       [MembershipTier.PROFESSIONAL]: 7.5,
       [MembershipTier.BUSINESS]: 8.0,
-      [MembershipTier.ENTERPRISE]: 8.5
+      [MembershipTier.ENTERPRISE]: 8.5,
     };
 
-    const userThreshold = userTierThresholds[metadata.userTier] || minQualityThreshold;
-    
+    const userThreshold =
+      userTierThresholds[metadata.userTier] || minQualityThreshold;
+
     return compositeScore < userThreshold;
   }
 }
 
-@Injectable() 
+@Injectable()
 export class TechnicalQualityAnalyzer {
-  constructor(
-    private readonly sharpService: SharpService
-  ) {}
+  constructor(private readonly sharpService: SharpService) {}
 
   async analyze(imageBuffer: Buffer): Promise<TechnicalScore> {
     const image = sharp(imageBuffer);
     const metadata = await image.metadata();
-    
+
     // 1. Resolution and clarity analysis
     const resolutionScore = this.analyzeResolution(metadata);
     const clarityScore = await this.analyzeClarity(image);
-    
+
     // 2. Color and exposure analysis
     const colorScore = await this.analyzeColorAccuracy(image);
     const exposureScore = await this.analyzeExposure(image);
-    
+
     // 3. Noise and artifact detection
     const noiseScore = await this.analyzeNoise(image);
     const artifactScore = await this.detectArtifacts(image);
-    
+
     // 4. Calculate technical score
-    const technicalScore = (
+    const technicalScore =
       resolutionScore * 0.2 +
       clarityScore * 0.25 +
       colorScore * 0.2 +
       exposureScore * 0.15 +
       noiseScore * 0.1 +
-      artifactScore * 0.1
-    );
+      artifactScore * 0.1;
 
     return {
       score: Math.min(10, Math.max(0, technicalScore)),
@@ -1147,7 +1185,7 @@ export class TechnicalQualityAnalyzer {
         color: { score: colorScore, issues: [] },
         exposure: { score: exposureScore, issues: [] },
         noise: { score: noiseScore, level: 'low' },
-        artifacts: { score: artifactScore, detected: [] }
+        artifacts: { score: artifactScore, detected: [] },
       },
       issues: this.identifyTechnicalIssues({
         resolution: resolutionScore,
@@ -1155,8 +1193,8 @@ export class TechnicalQualityAnalyzer {
         color: colorScore,
         exposure: exposureScore,
         noise: noiseScore,
-        artifacts: artifactScore
-      })
+        artifacts: artifactScore,
+      }),
     };
   }
 
@@ -1168,7 +1206,7 @@ export class TechnicalQualityAnalyzer {
       .convolve({
         width: 3,
         height: 3,
-        kernel: [-1, -2, -1, 0, 0, 0, 1, 2, 1]
+        kernel: [-1, -2, -1, 0, 0, 0, 1, 2, 1],
       })
       .raw()
       .toBuffer();
@@ -1176,18 +1214,18 @@ export class TechnicalQualityAnalyzer {
     // Calculate edge strength variance for sharpness score
     const edgeStrengths = Array.from(edges);
     const variance = this.calculateVariance(edgeStrengths);
-    
+
     // Map variance to score (0-10)
     return Math.min(10, variance / 1000);
   }
 
   private async analyzeColorAccuracy(image: Sharp): Promise<number> {
     const stats = await image.stats();
-    
+
     // Analyze color balance and saturation
     const colorBalance = this.analyzeColorBalance(stats);
     const saturationLevel = this.analyzeSaturation(stats);
-    
+
     return (colorBalance + saturationLevel) / 2;
   }
 
@@ -1220,20 +1258,20 @@ export class StorageManager {
     metadata: ImageMetadata
   ): Promise<StorageResult> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Check for duplicate content
       const duplicateResult = await this.duplicateDetector.checkForDuplicate(
         imageBuffer,
         metadata.userId
       );
-      
+
       if (duplicateResult.isDuplicate) {
         return {
           imageUrl: duplicateResult.existingUrl,
           thumbnailUrl: duplicateResult.existingThumbnailUrl,
           isDuplicate: true,
-          storageSkipped: true
+          storageSkipped: true,
         };
       }
 
@@ -1244,17 +1282,17 @@ export class StorageManager {
       );
 
       // 3. Upload to storage with intelligent tiering
-      const uploadPromises = optimizedVersions.map(version => 
+      const uploadPromises = optimizedVersions.map(version =>
         this.uploadWithTiering(version, metadata)
       );
-      
+
       const uploadResults = await Promise.all(uploadPromises);
 
       // 4. Update cache with new content
       await this.cacheManager.storeImageMetadata(metadata.generationId, {
         versions: uploadResults,
         metadata,
-        timestamp: new Date()
+        timestamp: new Date(),
       });
 
       // 5. Initialize CDN distribution
@@ -1272,9 +1310,8 @@ export class StorageManager {
         thumbnailUrl: uploadResults.find(r => r.type === 'thumbnail')?.url,
         versions: uploadResults,
         isDuplicate: false,
-        storageSkipped: false
+        storageSkipped: false,
       };
-
     } catch (error) {
       this.metricsCollector.recordStorageError(error);
       throw new StorageException(`Failed to store image: ${error.message}`);
@@ -1287,20 +1324,19 @@ export class StorageManager {
   ): Promise<OptimizedImageVersion[]> {
     const sharp = require('sharp');
     const image = sharp(originalBuffer);
-    
+
     const versions: OptimizedImageVersion[] = [];
 
     // Original version (with lossless compression)
-    const compressedOriginal = await this.compressionService.compressLossless(
-      originalBuffer
-    );
-    
+    const compressedOriginal =
+      await this.compressionService.compressLossless(originalBuffer);
+
     versions.push({
       type: 'original',
       buffer: compressedOriginal,
       format: metadata.format || 'png',
       quality: 100,
-      size: compressedOriginal.length
+      size: compressedOriginal.length,
     });
 
     // High quality version (for premium users)
@@ -1308,13 +1344,13 @@ export class StorageManager {
       const highQuality = await image
         .jpeg({ quality: 95, progressive: true })
         .toBuffer();
-        
+
       versions.push({
         type: 'high-quality',
         buffer: highQuality,
         format: 'jpeg',
         quality: 95,
-        size: highQuality.length
+        size: highQuality.length,
       });
     }
 
@@ -1322,13 +1358,13 @@ export class StorageManager {
     const webVersion = await image
       .jpeg({ quality: 85, progressive: true })
       .toBuffer();
-      
+
     versions.push({
       type: 'web',
       buffer: webVersion,
-      format: 'jpeg', 
+      format: 'jpeg',
       quality: 85,
-      size: webVersion.length
+      size: webVersion.length,
     });
 
     // Thumbnail versions
@@ -1338,28 +1374,26 @@ export class StorageManager {
         .resize(size, size, { fit: 'inside', withoutEnlargement: true })
         .jpeg({ quality: 80 })
         .toBuffer();
-        
+
       versions.push({
         type: `thumbnail-${size}`,
         buffer: thumbnail,
         format: 'jpeg',
         quality: 80,
         size: thumbnail.length,
-        dimensions: { width: size, height: size }
+        dimensions: { width: size, height: size },
       });
     }
 
     // WebP versions for modern browsers
-    const webpVersion = await image
-      .webp({ quality: 80, effort: 4 })
-      .toBuffer();
-      
+    const webpVersion = await image.webp({ quality: 80, effort: 4 }).toBuffer();
+
     versions.push({
       type: 'webp',
       buffer: webpVersion,
       format: 'webp',
       quality: 80,
-      size: webpVersion.length
+      size: webpVersion.length,
     });
 
     return versions;
@@ -1370,10 +1404,10 @@ export class StorageManager {
     metadata: ImageMetadata
   ): Promise<UploadResult> {
     const key = this.generateStorageKey(metadata, version);
-    
+
     // Determine storage class based on usage patterns
     const storageClass = this.determineStorageClass(metadata, version);
-    
+
     const uploadParams = {
       Bucket: this.getBucketForTier(storageClass),
       Key: key,
@@ -1384,21 +1418,21 @@ export class StorageManager {
         'generation-id': metadata.generationId,
         'user-id': metadata.userId,
         'version-type': version.type,
-        'original-format': metadata.format || 'png'
+        'original-format': metadata.format || 'png',
       },
       CacheControl: this.getCacheControlHeader(version.type),
-      ServerSideEncryption: 'AES256'
+      ServerSideEncryption: 'AES256',
     };
 
     const result = await this.s3Service.upload(uploadParams).promise();
-    
+
     return {
       type: version.type,
       url: result.Location,
       key: key,
       size: version.size,
       storageClass,
-      uploadedAt: new Date()
+      uploadedAt: new Date(),
     };
   }
 
@@ -1410,12 +1444,12 @@ export class StorageManager {
     if (this.isRecentGeneration(metadata) || this.isHighTierUser(metadata)) {
       return 'STANDARD';
     }
-    
+
     // Intelligent tiering for most content
     if (version.type === 'original' || version.type === 'high-quality') {
       return 'INTELLIGENT_TIERING';
     }
-    
+
     // Infrequent access for thumbnails and web versions
     return 'STANDARD_IA';
   }
@@ -1427,7 +1461,7 @@ export class StorageManager {
         return 'public, max-age=31536000, immutable'; // 1 year
       case 'web':
       case 'webp':
-        return 'public, max-age=2592000'; // 30 days  
+        return 'public, max-age=2592000'; // 30 days
       default:
         return 'public, max-age=604800'; // 7 days
     }
@@ -1448,10 +1482,10 @@ export class DuplicateDetector {
   ): Promise<DuplicateCheckResult> {
     // 1. Calculate perceptual hash
     const hash = await this.perceptualHashService.calculateHash(imageBuffer);
-    
+
     // 2. Search for similar hashes in user's history
     const similarHashes = await this.findSimilarHashes(hash, userId);
-    
+
     if (similarHashes.length === 0) {
       // Store hash for future comparisons
       await this.storeImageHash(hash, userId, imageBuffer);
@@ -1460,34 +1494,36 @@ export class DuplicateDetector {
 
     // 3. Verify duplicates with detailed comparison
     const duplicateResults = await Promise.all(
-      similarHashes.map(similarHash => 
+      similarHashes.map(similarHash =>
         this.verifyDuplicate(imageBuffer, similarHash.imageData)
       )
     );
 
-    const exactDuplicate = duplicateResults.find(result => result.similarity > 0.95);
-    
+    const exactDuplicate = duplicateResults.find(
+      result => result.similarity > 0.95
+    );
+
     if (exactDuplicate) {
       return {
         isDuplicate: true,
         existingUrl: exactDuplicate.existingUrl,
         existingThumbnailUrl: exactDuplicate.existingThumbnailUrl,
-        similarity: exactDuplicate.similarity
+        similarity: exactDuplicate.similarity,
       };
     }
 
     // Store new hash if no exact duplicate found
     await this.storeImageHash(hash, userId, imageBuffer);
-    
-    return { 
+
+    return {
       isDuplicate: false,
-      similarImages: duplicateResults.filter(r => r.similarity > 0.8)
+      similarImages: duplicateResults.filter(r => r.similarity > 0.8),
     };
   }
 
   private async calculatePerceptualHash(imageBuffer: Buffer): Promise<string> {
     const sharp = require('sharp');
-    
+
     // Resize to 8x8 grayscale for perceptual hashing
     const resizedBuffer = await sharp(imageBuffer)
       .resize(8, 8, { fit: 'fill' })
@@ -1497,14 +1533,15 @@ export class DuplicateDetector {
 
     // Calculate average pixel value
     const pixels = Array.from(resizedBuffer);
-    const average = pixels.reduce((sum, pixel) => sum + pixel, 0) / pixels.length;
-    
+    const average =
+      pixels.reduce((sum, pixel) => sum + pixel, 0) / pixels.length;
+
     // Generate hash based on comparison to average
     let hash = '';
     for (let i = 0; i < pixels.length; i++) {
       hash += pixels[i] >= average ? '1' : '0';
     }
-    
+
     return hash;
   }
 
@@ -1515,20 +1552,20 @@ export class DuplicateDetector {
   ): Promise<SimilarHashResult[]> {
     const userHashKey = `user_hashes:${userId}`;
     const existingHashes = await this.redisService.hgetall(userHashKey);
-    
+
     const similarHashes: SimilarHashResult[] = [];
-    
+
     Object.entries(existingHashes).forEach(([storedHash, imageData]) => {
       const hammingDistance = this.calculateHammingDistance(hash, storedHash);
       if (hammingDistance <= threshold) {
         similarHashes.push({
           hash: storedHash,
           imageData: JSON.parse(imageData),
-          distance: hammingDistance
+          distance: hammingDistance,
         });
       }
     });
-    
+
     return similarHashes.sort((a, b) => a.distance - b.distance);
   }
 
@@ -1536,20 +1573,20 @@ export class DuplicateDetector {
     if (hash1.length !== hash2.length) {
       return Infinity;
     }
-    
+
     let distance = 0;
     for (let i = 0; i < hash1.length; i++) {
       if (hash1[i] !== hash2[i]) {
         distance++;
       }
     }
-    
+
     return distance;
   }
 
   private async storeImageHash(
     hash: string,
-    userId: string, 
+    userId: string,
     imageBuffer: Buffer
   ): Promise<void> {
     const userHashKey = `user_hashes:${userId}`;
@@ -1557,15 +1594,20 @@ export class DuplicateDetector {
       timestamp: Date.now(),
       size: imageBuffer.length,
       // Store minimal metadata, not the full image
-      metadata: await this.extractMinimalMetadata(imageBuffer)
+      metadata: await this.extractMinimalMetadata(imageBuffer),
     };
-    
+
     await this.redisService.hset(userHashKey, hash, JSON.stringify(imageData));
-    
+
     // Set expiration for cleanup (90 days)
     await this.redisService.expire(userHashKey, 90 * 24 * 60 * 60);
   }
 }
 ```
 
-This comprehensive architecture document provides the technical foundation for building a robust, scalable Image Generation Service that can handle enterprise-level image generation requirements while maintaining high performance, quality, and cost efficiency. The architecture emphasizes multi-model AI integration, real-time progress tracking, intelligent quality assessment, and optimized storage and caching strategies.
+This comprehensive architecture document provides the technical foundation for
+building a robust, scalable Image Generation Service that can handle
+enterprise-level image generation requirements while maintaining high
+performance, quality, and cost efficiency. The architecture emphasizes
+multi-model AI integration, real-time progress tracking, intelligent quality
+assessment, and optimized storage and caching strategies.

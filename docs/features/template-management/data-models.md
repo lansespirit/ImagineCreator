@@ -2,14 +2,27 @@
 
 ## Overview
 
-This document defines the complete data model structure for the Template Management System, including TypeScript interfaces, entity definitions, database relationships, and validation schemas. All models implement the flexible tagging system, OpenAI embedding integration, and advanced permission controls.
+This document defines the complete data model structure for the Template
+Management System, including TypeScript interfaces, entity definitions, database
+relationships, and validation schemas. All models implement the flexible tagging
+system, OpenAI embedding integration, and advanced permission controls.
 
 ## Core Entities
 
 ### Prompt Template Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  Index,
+} from 'typeorm';
 import { User } from './user.entity';
 import { Category } from './category.entity';
 import { TemplateVersion } from './template-version.entity';
@@ -47,14 +60,14 @@ export class PromptTemplate {
   @Column({
     type: 'enum',
     enum: TemplateVisibility,
-    default: TemplateVisibility.Private
+    default: TemplateVisibility.Private,
   })
   visibility: TemplateVisibility;
 
   @Column({
     type: 'enum',
     enum: ModerationStatus,
-    default: ModerationStatus.Pending
+    default: ModerationStatus.Pending,
   })
   moderationStatus: ModerationStatus;
 
@@ -118,10 +131,14 @@ export class PromptTemplate {
   @JoinColumn({ name: 'categoryId' })
   category?: Category;
 
-  @OneToMany(() => TemplateVersion, version => version.template, { cascade: true })
+  @OneToMany(() => TemplateVersion, version => version.template, {
+    cascade: true,
+  })
   versions: TemplateVersion[];
 
-  @OneToMany(() => TemplateEmbedding, embedding => embedding.template, { cascade: true })
+  @OneToMany(() => TemplateEmbedding, embedding => embedding.template, {
+    cascade: true,
+  })
   embeddings: TemplateEmbedding[];
 
   @OneToMany(() => ModerationReview, review => review.template)
@@ -143,8 +160,10 @@ export class PromptTemplate {
   }
 
   get isApproved(): boolean {
-    return this.moderationStatus === ModerationStatus.Approved || 
-           this.moderationStatus === ModerationStatus.AutoApproved;
+    return (
+      this.moderationStatus === ModerationStatus.Approved ||
+      this.moderationStatus === ModerationStatus.AutoApproved
+    );
   }
 
   get isPremium(): boolean {
@@ -157,11 +176,14 @@ export class PromptTemplate {
 
   private getDefaultPermissions(): TemplatePermissions {
     return {
-      canView: this.visibility === TemplateVisibility.Public ? Object.values(UserRole) : [UserRole.User],
-      canEdit: [],  // Only creator can edit
+      canView:
+        this.visibility === TemplateVisibility.Public
+          ? Object.values(UserRole)
+          : [UserRole.User],
+      canEdit: [], // Only creator can edit
       canPurchase: this.isPremium,
       requiresSubscription: this.isPremium ? [MembershipTier.Starter] : [],
-      priceUSD: this.priceUSD
+      priceUSD: this.priceUSD,
     };
   }
 }
@@ -171,12 +193,12 @@ export class PromptTemplate {
 
 ```typescript
 export enum TemplateVisibility {
-  Private = 'PRIVATE',           // Only creator can access
-  TeamOnly = 'TEAM_ONLY',        // Organization members only (future feature)
-  Organization = 'ORGANIZATION',  // Full organization access (future feature)
-  Premium = 'PREMIUM',           // Paid tier members only
-  Public = 'PUBLIC',             // All authenticated users
-  Marketplace = 'MARKETPLACE'    // Available for purchase
+  Private = 'PRIVATE', // Only creator can access
+  TeamOnly = 'TEAM_ONLY', // Organization members only (future feature)
+  Organization = 'ORGANIZATION', // Full organization access (future feature)
+  Premium = 'PREMIUM', // Paid tier members only
+  Public = 'PUBLIC', // All authenticated users
+  Marketplace = 'MARKETPLACE', // Available for purchase
 }
 ```
 
@@ -184,13 +206,13 @@ export enum TemplateVisibility {
 
 ```typescript
 export enum ModerationStatus {
-  Pending = 'PENDING',          // Awaiting moderation
+  Pending = 'PENDING', // Awaiting moderation
   AutoApproved = 'AUTO_APPROVED', // Passed AI filters automatically
   ManualReview = 'MANUAL_REVIEW', // Requires human review
-  Approved = 'APPROVED',         // Human moderator approved
-  Rejected = 'REJECTED',         // Rejected by moderator
-  Flagged = 'FLAGGED',          // Community reported, under review
-  UnderReview = 'UNDER_REVIEW'   // Currently being reviewed
+  Approved = 'APPROVED', // Human moderator approved
+  Rejected = 'REJECTED', // Rejected by moderator
+  Flagged = 'FLAGGED', // Community reported, under review
+  UnderReview = 'UNDER_REVIEW', // Currently being reviewed
 }
 ```
 
@@ -200,14 +222,14 @@ export enum ModerationStatus {
 export interface TemplateMetadata {
   tags: TagDimensionsMetadata;
   permissions: TemplatePermissions;
-  qualityScore: number;          // 0-1 AI-generated quality score
-  contentFlags: string[];        // Any content warnings or flags
-  searchKeywords: string[];      // Additional search terms
-  creatorNotes: string;         // Private notes for creator
-  usageInstructions: string;    // How to best use this template
-  exampleOutputs: string[];     // URLs to example images
-  lastOptimized: Date;          // When embeddings were last updated
-  embeddingVersion: string;     // Version of embedding model used
+  qualityScore: number; // 0-1 AI-generated quality score
+  contentFlags: string[]; // Any content warnings or flags
+  searchKeywords: string[]; // Additional search terms
+  creatorNotes: string; // Private notes for creator
+  usageInstructions: string; // How to best use this template
+  exampleOutputs: string[]; // URLs to example images
+  lastOptimized: Date; // When embeddings were last updated
+  embeddingVersion: string; // Version of embedding model used
 }
 
 export interface TemplatePermissions {
@@ -223,100 +245,222 @@ export interface TemplatePermissions {
 
 ```typescript
 export interface TagDimensionsMetadata {
-  industryDomain: string[];      // Target industries and sectors
+  industryDomain: string[]; // Target industries and sectors
   applicationScenario: string[]; // Specific use cases and applications
-  subjectContent: string[];      // Content types and subject matter
-  artisticStyle: string[];       // Visual and artistic styles
+  subjectContent: string[]; // Content types and subject matter
+  artisticStyle: string[]; // Visual and artistic styles
   technicalParameters: string[]; // Technical specifications and quality
   emotionalAtmosphere: string[]; // Mood, feeling, and atmosphere
-  generationModel: string[];     // Compatible AI models and platforms
+  generationModel: string[]; // Compatible AI models and platforms
 }
 
 // Validation arrays for tag values
 export const VALID_TAG_VALUES = {
   industryDomain: [
-    'gaming', 'marketing', 'education', 'entertainment', 'e-commerce',
-    'healthcare', 'technology', 'finance', 'real-estate', 'fashion',
-    'automotive', 'travel', 'food-beverage', 'sports', 'music',
-    'publishing', 'architecture', 'interior-design', 'product-design'
+    'gaming',
+    'marketing',
+    'education',
+    'entertainment',
+    'e-commerce',
+    'healthcare',
+    'technology',
+    'finance',
+    'real-estate',
+    'fashion',
+    'automotive',
+    'travel',
+    'food-beverage',
+    'sports',
+    'music',
+    'publishing',
+    'architecture',
+    'interior-design',
+    'product-design',
   ],
-  
+
   applicationScenario: [
-    'character-design', 'landscape', 'logo-design', 'product-visualization',
-    'concept-art', 'illustration', 'portrait', 'architectural-rendering',
-    'social-media', 'advertisement', 'book-cover', 'game-asset',
-    'ui-element', 'pattern-design', 'texture-creation', 'background'
+    'character-design',
+    'landscape',
+    'logo-design',
+    'product-visualization',
+    'concept-art',
+    'illustration',
+    'portrait',
+    'architectural-rendering',
+    'social-media',
+    'advertisement',
+    'book-cover',
+    'game-asset',
+    'ui-element',
+    'pattern-design',
+    'texture-creation',
+    'background',
   ],
-  
+
   subjectContent: [
-    'person', 'animal', 'object', 'vehicle', 'building', 'landscape',
-    'abstract', 'geometric', 'organic', 'mechanical', 'fantasy-creature',
-    'sci-fi-element', 'historical', 'futuristic', 'nature', 'urban',
-    'interior', 'food', 'clothing', 'jewelry', 'weapon', 'tool'
+    'person',
+    'animal',
+    'object',
+    'vehicle',
+    'building',
+    'landscape',
+    'abstract',
+    'geometric',
+    'organic',
+    'mechanical',
+    'fantasy-creature',
+    'sci-fi-element',
+    'historical',
+    'futuristic',
+    'nature',
+    'urban',
+    'interior',
+    'food',
+    'clothing',
+    'jewelry',
+    'weapon',
+    'tool',
   ],
-  
+
   artisticStyle: [
-    'realistic', 'photorealistic', 'hyperrealistic', 'stylized', 'cartoon',
-    'anime', 'manga', 'comic-book', 'watercolor', 'oil-painting',
-    'digital-art', 'pixel-art', 'vector', 'minimalist', 'abstract',
-    'surreal', 'impressionist', 'expressionist', 'pop-art', 'art-nouveau',
-    'cyberpunk', 'steampunk', 'gothic', 'baroque', 'renaissance'
+    'realistic',
+    'photorealistic',
+    'hyperrealistic',
+    'stylized',
+    'cartoon',
+    'anime',
+    'manga',
+    'comic-book',
+    'watercolor',
+    'oil-painting',
+    'digital-art',
+    'pixel-art',
+    'vector',
+    'minimalist',
+    'abstract',
+    'surreal',
+    'impressionist',
+    'expressionist',
+    'pop-art',
+    'art-nouveau',
+    'cyberpunk',
+    'steampunk',
+    'gothic',
+    'baroque',
+    'renaissance',
   ],
-  
+
   technicalParameters: [
-    'high-resolution', '4k', '8k', 'hdr', 'ray-tracing', 'volumetric-lighting',
-    'depth-of-field', 'motion-blur', 'film-grain', 'vintage-filter',
-    'black-and-white', 'sepia', 'high-contrast', 'soft-lighting',
-    'dramatic-lighting', 'studio-lighting', 'natural-lighting', 'neon',
-    'holographic', 'translucent', 'metallic', 'matte', 'glossy'
+    'high-resolution',
+    '4k',
+    '8k',
+    'hdr',
+    'ray-tracing',
+    'volumetric-lighting',
+    'depth-of-field',
+    'motion-blur',
+    'film-grain',
+    'vintage-filter',
+    'black-and-white',
+    'sepia',
+    'high-contrast',
+    'soft-lighting',
+    'dramatic-lighting',
+    'studio-lighting',
+    'natural-lighting',
+    'neon',
+    'holographic',
+    'translucent',
+    'metallic',
+    'matte',
+    'glossy',
   ],
-  
+
   emotionalAtmosphere: [
-    'peaceful', 'energetic', 'mysterious', 'dramatic', 'romantic',
-    'melancholic', 'joyful', 'intense', 'calm', 'chaotic',
-    'dark', 'bright', 'warm', 'cool', 'nostalgic',
-    'futuristic', 'ancient', 'magical', 'realistic', 'dreamy',
-    'nightmare', 'heroic', 'villainous', 'innocent', 'mature'
+    'peaceful',
+    'energetic',
+    'mysterious',
+    'dramatic',
+    'romantic',
+    'melancholic',
+    'joyful',
+    'intense',
+    'calm',
+    'chaotic',
+    'dark',
+    'bright',
+    'warm',
+    'cool',
+    'nostalgic',
+    'futuristic',
+    'ancient',
+    'magical',
+    'realistic',
+    'dreamy',
+    'nightmare',
+    'heroic',
+    'villainous',
+    'innocent',
+    'mature',
   ],
-  
+
   generationModel: [
-    'midjourney', 'dall-e-2', 'dall-e-3', 'stable-diffusion', 'stable-diffusion-xl',
-    'adobe-firefly', 'google-imagen', 'runwayml', 'leonardo-ai', 'artbreeder',
-    'nightcafe', 'craiyon', 'bluewillow', 'playground-ai', 'jasper-art'
-  ]
+    'midjourney',
+    'dall-e-2',
+    'dall-e-3',
+    'stable-diffusion',
+    'stable-diffusion-xl',
+    'adobe-firefly',
+    'google-imagen',
+    'runwayml',
+    'leonardo-ai',
+    'artbreeder',
+    'nightcafe',
+    'craiyon',
+    'bluewillow',
+    'playground-ai',
+    'jasper-art',
+  ],
 } as const;
 
 // Type for accessing tag dimension keys
 export type TagDimensionKey = keyof TagDimensionsMetadata;
 
 // Helper functions for tag operations
-export function validateTags(tags: TagDimensionsMetadata): { isValid: boolean; errors: string[] } {
+export function validateTags(tags: TagDimensionsMetadata): {
+  isValid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
-  
+
   for (const [dimension, values] of Object.entries(tags)) {
     if (!Array.isArray(values)) {
       errors.push(`${dimension} must be an array`);
       continue;
     }
-    
+
     const validValues = VALID_TAG_VALUES[dimension as TagDimensionKey];
     if (!validValues) {
       errors.push(`Unknown tag dimension: ${dimension}`);
       continue;
     }
-    
-    const invalidTags = values.filter(tag => !validValues.includes(tag.toLowerCase()));
+
+    const invalidTags = values.filter(
+      tag => !validValues.includes(tag.toLowerCase())
+    );
     if (invalidTags.length > 0) {
       errors.push(`Invalid tags in ${dimension}: ${invalidTags.join(', ')}`);
     }
   }
-  
+
   return { isValid: errors.length === 0, errors };
 }
 
-export function normalizeTags(tags: TagDimensionsMetadata): TagDimensionsMetadata {
+export function normalizeTags(
+  tags: TagDimensionsMetadata
+): TagDimensionsMetadata {
   const normalized: TagDimensionsMetadata = {};
-  
+
   for (const [dimension, values] of Object.entries(tags)) {
     if (Array.isArray(values)) {
       normalized[dimension as TagDimensionKey] = values
@@ -324,7 +468,7 @@ export function normalizeTags(tags: TagDimensionsMetadata): TagDimensionsMetadat
         .filter((tag, index, arr) => arr.indexOf(tag) === index); // Remove duplicates
     }
   }
-  
+
   return normalized;
 }
 ```
@@ -332,7 +476,14 @@ export function normalizeTags(tags: TagDimensionsMetadata): TagDimensionsMetadat
 ### Template Version Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+} from 'typeorm';
 import { PromptTemplate } from './prompt-template.entity';
 
 @Entity('template_versions')
@@ -376,7 +527,9 @@ export class TemplateVersion {
   createdAt: Date;
 
   // Relationships
-  @ManyToOne(() => PromptTemplate, template => template.versions, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PromptTemplate, template => template.versions, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'templateId' })
   template: PromptTemplate;
 
@@ -386,11 +539,14 @@ export class TemplateVersion {
     return {
       major: parts[0] || 1,
       minor: parts[1] || 0,
-      patch: parts[2] || 0
+      patch: parts[2] || 0,
     };
   }
 
-  static generateNextVersion(currentVersion: string, changeType: VersionChangeType): string {
+  static generateNextVersion(
+    currentVersion: string,
+    changeType: VersionChangeType
+  ): string {
     const current = currentVersion.split('.').map(Number);
     let [major, minor, patch] = current;
 
@@ -414,16 +570,24 @@ export class TemplateVersion {
 }
 
 export enum VersionChangeType {
-  Major = 'MAJOR',        // Breaking changes, completely new prompt
-  Minor = 'MINOR',        // New features, significant improvements
-  Patch = 'PATCH'         // Bug fixes, minor tweaks
+  Major = 'MAJOR', // Breaking changes, completely new prompt
+  Minor = 'MINOR', // New features, significant improvements
+  Patch = 'PATCH', // Bug fixes, minor tweaks
 }
 ```
 
 ### Template Embedding Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  Index,
+} from 'typeorm';
 import { PromptTemplate } from './prompt-template.entity';
 
 @Entity('template_embeddings')
@@ -439,14 +603,14 @@ export class TemplateEmbedding {
   @Column({
     type: 'enum',
     enum: EmbeddingType,
-    default: EmbeddingType.Title
+    default: EmbeddingType.Title,
   })
   embeddingType: EmbeddingType;
 
   @Column({ type: 'text' })
   originalText: string;
 
-  @Column({ type: 'vector', length: 1536 })  // OpenAI ada-002 dimensions
+  @Column({ type: 'vector', length: 1536 }) // OpenAI ada-002 dimensions
   embedding: number[];
 
   @Column({ type: 'varchar', length: 50, default: 'text-embedding-ada-002' })
@@ -462,12 +626,17 @@ export class TemplateEmbedding {
   createdAt: Date;
 
   // Relationships
-  @ManyToOne(() => PromptTemplate, template => template.embeddings, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PromptTemplate, template => template.embeddings, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'templateId' })
   template: PromptTemplate;
 
   // Helper methods
-  static calculateCosineSimilarity(embedding1: number[], embedding2: number[]): number {
+  static calculateCosineSimilarity(
+    embedding1: number[],
+    embedding2: number[]
+  ): number {
     if (embedding1.length !== embedding2.length) {
       throw new Error('Embeddings must have the same dimension');
     }
@@ -490,23 +659,31 @@ export enum EmbeddingType {
   Title = 'TITLE',
   Description = 'DESCRIPTION',
   PromptText = 'PROMPT_TEXT',
-  Combined = 'COMBINED',          // Title + Description + Prompt
-  Tags = 'TAGS'                  // Tag-based semantic representation
+  Combined = 'COMBINED', // Title + Description + Prompt
+  Tags = 'TAGS', // Tag-based semantic representation
 }
 
 export interface EmbeddingMetadata {
-  processingTime: number;         // Time taken to generate embedding (ms)
-  apiCost: number;               // Cost in USD for API call
-  retryCount: number;            // Number of retries if failed
-  qualityScore: number;          // 0-1 quality assessment
-  lastUpdated: Date;             // When this embedding was last refreshed
+  processingTime: number; // Time taken to generate embedding (ms)
+  apiCost: number; // Cost in USD for API call
+  retryCount: number; // Number of retries if failed
+  qualityScore: number; // 0-1 quality assessment
+  lastUpdated: Date; // When this embedding was last refreshed
 }
 ```
 
 ### Moderation Review Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  Index,
+} from 'typeorm';
 import { PromptTemplate } from './prompt-template.entity';
 import { User } from './user.entity';
 
@@ -528,14 +705,14 @@ export class ModerationReview {
   @Column({
     type: 'enum',
     enum: ModerationStatus,
-    default: ModerationStatus.Pending
+    default: ModerationStatus.Pending,
   })
   status: ModerationStatus;
 
   @Column({
     type: 'enum',
     enum: ReviewType,
-    default: ReviewType.Initial
+    default: ReviewType.Initial,
   })
   reviewType: ReviewType;
 
@@ -570,7 +747,9 @@ export class ModerationReview {
   createdAt: Date;
 
   // Relationships
-  @ManyToOne(() => PromptTemplate, template => template.moderationReviews, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PromptTemplate, template => template.moderationReviews, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'templateId' })
   template: PromptTemplate;
 
@@ -584,37 +763,41 @@ export class ModerationReview {
   }
 
   get requiresHumanReview(): boolean {
-    return !this.aiConfidenceScore || 
-           this.aiConfidenceScore < 0.95 || 
-           this.aiFlags.length > 0 ||
-           this.requiresSecondReview;
+    return (
+      !this.aiConfidenceScore ||
+      this.aiConfidenceScore < 0.95 ||
+      this.aiFlags.length > 0 ||
+      this.requiresSecondReview
+    );
   }
 
   get processingTimeHours(): number {
     if (!this.reviewedAt) return 0;
-    return (this.reviewedAt.getTime() - this.createdAt.getTime()) / (1000 * 60 * 60);
+    return (
+      (this.reviewedAt.getTime() - this.createdAt.getTime()) / (1000 * 60 * 60)
+    );
   }
 }
 
 export enum ReviewType {
-  Initial = 'INITIAL',           // First review of new template
-  Update = 'UPDATE',             // Review after template modification
-  Appeal = 'APPEAL',             // Review after rejection appeal
-  Community = 'COMMUNITY',       // Review triggered by community report
-  Periodic = 'PERIODIC'          // Scheduled re-review of approved content
+  Initial = 'INITIAL', // First review of new template
+  Update = 'UPDATE', // Review after template modification
+  Appeal = 'APPEAL', // Review after rejection appeal
+  Community = 'COMMUNITY', // Review triggered by community report
+  Periodic = 'PERIODIC', // Scheduled re-review of approved content
 }
 
 export interface AIAnalysisResult {
-  contentQuality: number;        // 0-1 overall quality score
-  appropriateness: number;       // 0-1 content appropriateness score
-  originalityScore: number;      // 0-1 estimated originality
-  coherenceScore: number;        // 0-1 prompt coherence and clarity
-  detectedLanguage: string;      // Primary language detected
-  readabilityScore: number;      // 0-1 readability assessment
-  technicalQuality: number;     // 0-1 technical specification quality
-  commercialViability: number;  // 0-1 estimated commercial value
-  flaggedTerms: string[];       // Specific terms that triggered flags
-  suggestedTags: string[];      // AI-suggested tags for better categorization
+  contentQuality: number; // 0-1 overall quality score
+  appropriateness: number; // 0-1 content appropriateness score
+  originalityScore: number; // 0-1 estimated originality
+  coherenceScore: number; // 0-1 prompt coherence and clarity
+  detectedLanguage: string; // Primary language detected
+  readabilityScore: number; // 0-1 readability assessment
+  technicalQuality: number; // 0-1 technical specification quality
+  commercialViability: number; // 0-1 estimated commercial value
+  flaggedTerms: string[]; // Specific terms that triggered flags
+  suggestedTags: string[]; // AI-suggested tags for better categorization
   improvementSuggestions: string[]; // Suggestions for content improvement
 }
 ```
@@ -622,7 +805,15 @@ export interface AIAnalysisResult {
 ### Template Usage Tracking
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  Index,
+} from 'typeorm';
 import { PromptTemplate } from './prompt-template.entity';
 import { User } from './user.entity';
 
@@ -644,7 +835,7 @@ export class TemplateUsage {
   @Column({
     type: 'enum',
     enum: UsageType,
-    default: UsageType.Generation
+    default: UsageType.Generation,
   })
   usageType: UsageType;
 
@@ -664,7 +855,9 @@ export class TemplateUsage {
   createdAt: Date;
 
   // Relationships
-  @ManyToOne(() => PromptTemplate, template => template.usageHistory, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PromptTemplate, template => template.usageHistory, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'templateId' })
   template: PromptTemplate;
 
@@ -674,30 +867,39 @@ export class TemplateUsage {
 }
 
 export enum UsageType {
-  View = 'VIEW',                 // Template viewed/accessed
-  Generation = 'GENERATION',     // Used for image generation
-  Copy = 'COPY',                 // Template copied/forked
-  Purchase = 'PURCHASE',         // Template purchased
-  Favorite = 'FAVORITE',         // Added to favorites
-  Share = 'SHARE'               // Template shared
+  View = 'VIEW', // Template viewed/accessed
+  Generation = 'GENERATION', // Used for image generation
+  Copy = 'COPY', // Template copied/forked
+  Purchase = 'PURCHASE', // Template purchased
+  Favorite = 'FAVORITE', // Added to favorites
+  Share = 'SHARE', // Template shared
 }
 
 export interface UsageMetadata {
-  sessionId: string;            // User session identifier
-  userAgent: string;           // Browser/client information
-  referrer?: string;           // How user found the template
-  duration?: number;           // Time spent using template (seconds)
-  generationParams?: any;      // Parameters used for generation
-  outputQuality?: number;      // User-rated output quality (0-1)
+  sessionId: string; // User session identifier
+  userAgent: string; // Browser/client information
+  referrer?: string; // How user found the template
+  duration?: number; // Time spent using template (seconds)
+  generationParams?: any; // Parameters used for generation
+  outputQuality?: number; // User-rated output quality (0-1)
   deviceType: 'desktop' | 'mobile' | 'tablet';
-  location?: string;           // Geographic location (if available)
+  location?: string; // Geographic location (if available)
 }
 ```
 
 ### Template Rating System
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 import { PromptTemplate } from './prompt-template.entity';
 import { User } from './user.entity';
 
@@ -741,7 +943,9 @@ export class TemplateRating {
   updatedAt: Date;
 
   // Relationships
-  @ManyToOne(() => PromptTemplate, template => template.ratings, { onDelete: 'CASCADE' })
+  @ManyToOne(() => PromptTemplate, template => template.ratings, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'templateId' })
   template: PromptTemplate;
 
@@ -751,19 +955,27 @@ export class TemplateRating {
 }
 
 export interface RatingCriteria {
-  quality: number;              // Output quality (1-5)
-  easeOfUse: number;           // How easy to use (1-5)
-  versatility: number;         // How versatile the template is (1-5)
-  value: number;               // Value for money (1-5)
-  originality: number;         // How original/unique (1-5)
-  documentation: number;       // Quality of instructions (1-5)
+  quality: number; // Output quality (1-5)
+  easeOfUse: number; // How easy to use (1-5)
+  versatility: number; // How versatile the template is (1-5)
+  value: number; // Value for money (1-5)
+  originality: number; // How original/unique (1-5)
+  documentation: number; // Quality of instructions (1-5)
 }
 ```
 
 ### Category Entity
 
 ```typescript
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
 import { PromptTemplate } from './prompt-template.entity';
 
 @Entity('categories')
@@ -809,11 +1021,11 @@ export class Category {
 }
 
 export interface CategoryMetadata {
-  popularTags: string[];        // Most used tags in this category
-  averageRating: number;        // Average rating of templates in category
-  featuredTemplates: string[];  // IDs of featured templates
-  relatedCategories: string[];  // IDs of related categories
-  searchKeywords: string[];     // Additional search terms
+  popularTags: string[]; // Most used tags in this category
+  averageRating: number; // Average rating of templates in category
+  featuredTemplates: string[]; // IDs of featured templates
+  relatedCategories: string[]; // IDs of related categories
+  searchKeywords: string[]; // Additional search terms
 }
 ```
 
@@ -822,27 +1034,45 @@ export interface CategoryMetadata {
 ### Template Creation and Update DTOs
 
 ```typescript
-import { IsString, IsOptional, IsArray, IsNumber, IsBoolean, IsUUID, IsEnum, ValidateNested, IsObject, Min, Max, ArrayMaxSize } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsArray,
+  IsNumber,
+  IsBoolean,
+  IsUUID,
+  IsEnum,
+  ValidateNested,
+  IsObject,
+  Min,
+  Max,
+  ArrayMaxSize,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateTemplateDto {
-  @ApiProperty({ example: 'Cyberpunk Character Portrait', description: 'Template title' })
+  @ApiProperty({
+    example: 'Cyberpunk Character Portrait',
+    description: 'Template title',
+  })
   @IsString()
   @Length(5, 200)
   title: string;
 
-  @ApiProperty({ 
-    example: 'Creates stunning cyberpunk character portraits with neon lighting',
-    description: 'Template description' 
+  @ApiProperty({
+    example:
+      'Creates stunning cyberpunk character portraits with neon lighting',
+    description: 'Template description',
   })
   @IsString()
   @Length(20, 1000)
   description: string;
 
-  @ApiProperty({ 
-    example: 'A highly detailed portrait of a [character] in cyberpunk style...',
-    description: 'The actual prompt text' 
+  @ApiProperty({
+    example:
+      'A highly detailed portrait of a [character] in cyberpunk style...',
+    description: 'The actual prompt text',
   })
   @IsString()
   @Length(10, 5000)
@@ -856,7 +1086,7 @@ export class CreateTemplateDto {
   @ApiPropertyOptional({
     example: TemplateVisibility.Public,
     enum: TemplateVisibility,
-    description: 'Template visibility level'
+    description: 'Template visibility level',
   })
   @IsOptional()
   @IsEnum(TemplateVisibility)
@@ -871,7 +1101,7 @@ export class CreateTemplateDto {
 
   @ApiPropertyOptional({
     example: ['midjourney', 'dall-e-3'],
-    description: 'Compatible AI models'
+    description: 'Compatible AI models',
   })
   @IsOptional()
   @IsArray()
@@ -881,7 +1111,7 @@ export class CreateTemplateDto {
 
   @ApiPropertyOptional({
     type: 'object',
-    description: 'Generation parameters'
+    description: 'Generation parameters',
   })
   @IsOptional()
   @IsObject()
@@ -889,7 +1119,7 @@ export class CreateTemplateDto {
 
   @ApiPropertyOptional({
     type: 'object',
-    description: 'Template metadata including tags'
+    description: 'Template metadata including tags',
   })
   @IsOptional()
   @ValidateNested()
@@ -900,7 +1130,7 @@ export class CreateTemplateDto {
 export class TemplateMetadataDto {
   @ApiPropertyOptional({
     type: 'object',
-    description: '7-dimensional tag system'
+    description: '7-dimensional tag system',
   })
   @IsOptional()
   @ValidateNested()
@@ -909,7 +1139,7 @@ export class TemplateMetadataDto {
 
   @ApiPropertyOptional({
     type: 'object',
-    description: 'Permission settings'
+    description: 'Permission settings',
   })
   @IsOptional()
   @ValidateNested()
@@ -925,7 +1155,7 @@ export class TemplateMetadataDto {
 
   @ApiPropertyOptional({
     example: ['family-friendly'],
-    description: 'Content flags'
+    description: 'Content flags',
   })
   @IsOptional()
   @IsArray()
@@ -934,7 +1164,7 @@ export class TemplateMetadataDto {
 
   @ApiPropertyOptional({
     example: ['portrait', 'character', 'cyberpunk'],
-    description: 'Additional search keywords'
+    description: 'Additional search keywords',
   })
   @IsOptional()
   @IsArray()
@@ -944,7 +1174,7 @@ export class TemplateMetadataDto {
 
   @ApiPropertyOptional({
     example: 'Use high strength settings for best results',
-    description: 'Private notes for creator'
+    description: 'Private notes for creator',
   })
   @IsOptional()
   @IsString()
@@ -953,7 +1183,7 @@ export class TemplateMetadataDto {
 
   @ApiPropertyOptional({
     example: 'Works best with strength 0.8-1.0, CFG scale 7-12',
-    description: 'Usage instructions for users'
+    description: 'Usage instructions for users',
   })
   @IsOptional()
   @IsString()
@@ -962,7 +1192,7 @@ export class TemplateMetadataDto {
 
   @ApiPropertyOptional({
     example: ['https://example.com/image1.jpg'],
-    description: 'Example output images'
+    description: 'Example output images',
   })
   @IsOptional()
   @IsArray()
@@ -974,7 +1204,7 @@ export class TemplateMetadataDto {
 export class TagDimensionsDto {
   @ApiPropertyOptional({
     example: ['gaming', 'entertainment'],
-    description: 'Industry domains'
+    description: 'Industry domains',
   })
   @IsOptional()
   @IsArray()
@@ -984,7 +1214,7 @@ export class TagDimensionsDto {
 
   @ApiPropertyOptional({
     example: ['character-design', 'concept-art'],
-    description: 'Application scenarios'
+    description: 'Application scenarios',
   })
   @IsOptional()
   @IsArray()
@@ -994,7 +1224,7 @@ export class TagDimensionsDto {
 
   @ApiPropertyOptional({
     example: ['person', 'fantasy-creature'],
-    description: 'Subject content types'
+    description: 'Subject content types',
   })
   @IsOptional()
   @IsArray()
@@ -1004,7 +1234,7 @@ export class TagDimensionsDto {
 
   @ApiPropertyOptional({
     example: ['cyberpunk', 'realistic'],
-    description: 'Artistic styles'
+    description: 'Artistic styles',
   })
   @IsOptional()
   @IsArray()
@@ -1014,7 +1244,7 @@ export class TagDimensionsDto {
 
   @ApiPropertyOptional({
     example: ['4k', 'dramatic-lighting'],
-    description: 'Technical parameters'
+    description: 'Technical parameters',
   })
   @IsOptional()
   @IsArray()
@@ -1024,7 +1254,7 @@ export class TagDimensionsDto {
 
   @ApiPropertyOptional({
     example: ['dramatic', 'futuristic'],
-    description: 'Emotional atmosphere'
+    description: 'Emotional atmosphere',
   })
   @IsOptional()
   @IsArray()
@@ -1034,7 +1264,7 @@ export class TagDimensionsDto {
 
   @ApiPropertyOptional({
     example: ['midjourney', 'dall-e-3'],
-    description: 'Compatible generation models'
+    description: 'Compatible generation models',
   })
   @IsOptional()
   @IsArray()
@@ -1046,7 +1276,7 @@ export class TagDimensionsDto {
 export class TemplatePermissionsDto {
   @ApiPropertyOptional({
     example: [UserRole.User, UserRole.Moderator],
-    description: 'Roles that can view this template'
+    description: 'Roles that can view this template',
   })
   @IsOptional()
   @IsArray()
@@ -1055,7 +1285,7 @@ export class TemplatePermissionsDto {
 
   @ApiPropertyOptional({
     example: [],
-    description: 'Roles that can edit this template (empty = creator only)'
+    description: 'Roles that can edit this template (empty = creator only)',
   })
   @IsOptional()
   @IsArray()
@@ -1064,7 +1294,7 @@ export class TemplatePermissionsDto {
 
   @ApiPropertyOptional({
     example: true,
-    description: 'Whether template can be purchased'
+    description: 'Whether template can be purchased',
   })
   @IsOptional()
   @IsBoolean()
@@ -1072,7 +1302,7 @@ export class TemplatePermissionsDto {
 
   @ApiPropertyOptional({
     example: [MembershipTier.Professional],
-    description: 'Required membership tiers'
+    description: 'Required membership tiers',
   })
   @IsOptional()
   @IsArray()
@@ -1094,7 +1324,7 @@ export class TemplatePermissionsDto {
 export class TemplateSearchDto {
   @ApiPropertyOptional({
     example: 'cyberpunk character',
-    description: 'Search query text'
+    description: 'Search query text',
   })
   @IsOptional()
   @IsString()
@@ -1108,7 +1338,7 @@ export class TemplateSearchDto {
 
   @ApiPropertyOptional({
     type: 'object',
-    description: 'Tag-based filtering'
+    description: 'Tag-based filtering',
   })
   @IsOptional()
   @ValidateNested()
@@ -1117,7 +1347,7 @@ export class TemplateSearchDto {
 
   @ApiPropertyOptional({
     example: ['midjourney', 'dall-e-3'],
-    description: 'Compatible models filter'
+    description: 'Compatible models filter',
   })
   @IsOptional()
   @IsArray()
@@ -1146,7 +1376,7 @@ export class TemplateSearchDto {
   @ApiPropertyOptional({
     example: TemplateVisibility.Public,
     enum: TemplateVisibility,
-    description: 'Visibility filter'
+    description: 'Visibility filter',
   })
   @IsOptional()
   @IsEnum(TemplateVisibility)
@@ -1168,7 +1398,7 @@ export class TemplateSearchDto {
   @ApiPropertyOptional({
     example: 'relevance',
     enum: ['relevance', 'rating', 'usage', 'created_at', 'updated_at', 'price'],
-    description: 'Sort criteria'
+    description: 'Sort criteria',
   })
   @IsOptional()
   @IsEnum(['relevance', 'rating', 'usage', 'created_at', 'updated_at', 'price'])
@@ -1177,7 +1407,7 @@ export class TemplateSearchDto {
   @ApiPropertyOptional({
     example: 'desc',
     enum: ['asc', 'desc'],
-    description: 'Sort order'
+    description: 'Sort order',
   })
   @IsOptional()
   @IsEnum(['asc', 'desc'])
@@ -1185,7 +1415,7 @@ export class TemplateSearchDto {
 
   @ApiPropertyOptional({
     example: 0.8,
-    description: 'Minimum similarity threshold for semantic search'
+    description: 'Minimum similarity threshold for semantic search',
   })
   @IsOptional()
   @IsNumber()
@@ -1195,7 +1425,7 @@ export class TemplateSearchDto {
 
   @ApiPropertyOptional({
     example: true,
-    description: 'Include embedding-based semantic search'
+    description: 'Include embedding-based semantic search',
   })
   @IsOptional()
   @IsBoolean()
@@ -1205,13 +1435,16 @@ export class TemplateSearchDto {
 export class SimilarTemplatesDto {
   @ApiProperty({
     example: 'A detailed portrait of a cyberpunk character...',
-    description: 'Prompt text to find similar templates for'
+    description: 'Prompt text to find similar templates for',
   })
   @IsString()
   @Length(10, 5000)
   promptText: string;
 
-  @ApiPropertyOptional({ example: 10, description: 'Maximum number of results' })
+  @ApiPropertyOptional({
+    example: 10,
+    description: 'Maximum number of results',
+  })
   @IsOptional()
   @IsNumber()
   @Min(1)
@@ -1220,7 +1453,7 @@ export class SimilarTemplatesDto {
 
   @ApiPropertyOptional({
     example: 0.7,
-    description: 'Minimum similarity threshold'
+    description: 'Minimum similarity threshold',
   })
   @IsOptional()
   @IsNumber()
@@ -1230,7 +1463,7 @@ export class SimilarTemplatesDto {
 
   @ApiPropertyOptional({
     example: true,
-    description: 'Include tag-based similarity'
+    description: 'Include tag-based similarity',
   })
   @IsOptional()
   @IsBoolean()
@@ -1339,7 +1572,7 @@ export class TemplateSearchResultDto {
 
   @ApiPropertyOptional({
     type: 'object',
-    description: 'Search performance metrics'
+    description: 'Search performance metrics',
   })
   searchMetrics?: {
     queryTime: number;
@@ -1355,7 +1588,7 @@ export class SimilarTemplateDto extends TemplateResponseDto {
 
   @ApiProperty({
     type: 'object',
-    description: 'Details about what made this template similar'
+    description: 'Details about what made this template similar',
   })
   matchDetails: {
     embeddingSimilarity: number;
@@ -1366,4 +1599,7 @@ export class SimilarTemplateDto extends TemplateResponseDto {
 }
 ```
 
-This comprehensive data model provides the foundation for the Template Management System with complete TypeScript typing, database relationships, validation rules, and integration with OpenAI embeddings. All entities follow NestJS best practices and include proper indexing for optimal performance.
+This comprehensive data model provides the foundation for the Template
+Management System with complete TypeScript typing, database relationships,
+validation rules, and integration with OpenAI embeddings. All entities follow
+NestJS best practices and include proper indexing for optimal performance.

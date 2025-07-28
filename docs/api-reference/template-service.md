@@ -2,7 +2,8 @@
 
 ## 概述
 
-Template Service提供AI图像生成模板的管理功能，包括模板创建、编辑、分类、搜索、版本控制等核心功能。服务运行在端口8093，支持智能搜索和模板推荐系统。
+Template
+Service提供AI图像生成模板的管理功能，包括模板创建、编辑、分类、搜索、版本控制等核心功能。服务运行在端口8093，支持智能搜索和模板推荐系统。
 
 ## 服务信息
 
@@ -16,60 +17,61 @@ Template Service提供AI图像生成模板的管理功能，包括模板创建�
 ## 数据模型
 
 ### PromptTemplate 模板模型
+
 ```typescript
 interface PromptTemplate {
-  id: string;                    // 模板唯一标识
-  title: string;                 // 模板标题
-  description: string;           // 模板描述
-  content: string;               // 模板内容/提示词
-  
+  id: string; // 模板唯一标识
+  title: string; // 模板标题
+  description: string; // 模板描述
+  content: string; // 模板内容/提示词
+
   // 分类和标签
-  categoryId: string;            // 主分类ID
-  subcategoryId?: string;        // 子分类ID
-  tags: string[];                // 标签列表
-  
+  categoryId: string; // 主分类ID
+  subcategoryId?: string; // 子分类ID
+  tags: string[]; // 标签列表
+
   // 模板配置
   parameters: TemplateParameters; // 可配置参数
-  metadata: TemplateMetadata;    // 模板元数据
-  
+  metadata: TemplateMetadata; // 模板元数据
+
   // 权限和可见性
   visibility: 'public' | 'private' | 'shared'; // 可见性
-  authorId: string;              // 创建者ID
-  authorInfo: UserBasicInfo;     // 创建者信息
-  
+  authorId: string; // 创建者ID
+  authorInfo: UserBasicInfo; // 创建者信息
+
   // 使用统计
-  usage: TemplateUsage;          // 使用统计
-  rating: TemplateRating;        // 评分信息
-  
+  usage: TemplateUsage; // 使用统计
+  rating: TemplateRating; // 评分信息
+
   // 版本控制
-  version: string;               // 版本号
-  parentId?: string;             // 父模板ID（用于fork/衍生）
-  isActive: boolean;             // 是否激活
-  
+  version: string; // 版本号
+  parentId?: string; // 父模板ID（用于fork/衍生）
+  isActive: boolean; // 是否激活
+
   // 时间戳
-  createdAt: Date;               // 创建时间
-  updatedAt: Date;               // 更新时间
-  publishedAt?: Date;            // 发布时间
+  createdAt: Date; // 创建时间
+  updatedAt: Date; // 更新时间
+  publishedAt?: Date; // 发布时间
 }
 
 // 模板参数配置
 interface TemplateParameters {
   // 图像生成参数
   imageSettings: {
-    aspectRatio: string;         // 宽高比 (16:9, 1:1, 9:16等)
+    aspectRatio: string; // 宽高比 (16:9, 1:1, 9:16等)
     quality: 'draft' | 'standard' | 'high' | 'ultra'; // 质量等级
-    style: string[];             // 支持的风格列表
-    size: string[];              // 支持的尺寸
+    style: string[]; // 支持的风格列表
+    size: string[]; // 支持的尺寸
   };
-  
+
   // 可变参数
   variables: {
-    name: string;                // 参数名
+    name: string; // 参数名
     type: 'text' | 'number' | 'select' | 'boolean'; // 参数类型
-    label: string;               // 显示标签
-    description?: string;        // 参数说明
-    defaultValue?: any;          // 默认值
-    options?: string[];          // 选项（select类型）
+    label: string; // 显示标签
+    description?: string; // 参数说明
+    defaultValue?: any; // 默认值
+    options?: string[]; // 选项（select类型）
     validation?: {
       required?: boolean;
       min?: number;
@@ -77,41 +79,42 @@ interface TemplateParameters {
       pattern?: string;
     };
   }[];
-  
+
   // 高级设置
   advanced: {
-    negativePrompt?: string;     // 负面提示词
-    seed?: number;               // 随机种子
-    steps?: number;              // 生成步数
-    cfgScale?: number;           // CFG Scale
+    negativePrompt?: string; // 负面提示词
+    seed?: number; // 随机种子
+    steps?: number; // 生成步数
+    cfgScale?: number; // CFG Scale
   };
 }
 
 // 模板元数据
 interface TemplateMetadata {
   difficulty: 'beginner' | 'intermediate' | 'advanced'; // 难度等级
-  estimatedTime: number;       // 预估生成时间（秒）
-  requiredCredits: number;     // 所需积分
-  supportedEngines: string[];  // 支持的AI引擎
-  language: string;            // 语言
-  features: string[];          // 特性标签
+  estimatedTime: number; // 预估生成时间（秒）
+  requiredCredits: number; // 所需积分
+  supportedEngines: string[]; // 支持的AI引擎
+  language: string; // 语言
+  features: string[]; // 特性标签
 }
 
 // 使用统计
 interface TemplateUsage {
-  totalUses: number;           // 总使用次数
-  recentUses: number;          // 近期使用次数（30天）
-  successRate: number;         // 成功率
-  averageRating: number;       // 平均评分
-  bookmarks: number;           // 收藏次数
-  forks: number;               // 衍生次数
+  totalUses: number; // 总使用次数
+  recentUses: number; // 近期使用次数（30天）
+  successRate: number; // 成功率
+  averageRating: number; // 平均评分
+  bookmarks: number; // 收藏次数
+  forks: number; // 衍生次数
 }
 
 // 评分信息
 interface TemplateRating {
-  average: number;             // 平均分
-  total: number;               // 总评分数
-  distribution: {              // 评分分布
+  average: number; // 平均分
+  total: number; // 总评分数
+  distribution: {
+    // 评分分布
     1: number;
     2: number;
     3: number;
@@ -122,18 +125,19 @@ interface TemplateRating {
 ```
 
 ### Category 分类模型
+
 ```typescript
 interface Category {
-  id: string;                  // 分类ID
-  name: string;                // 分类名称
-  description?: string;        // 分类描述
-  icon?: string;               // 分类图标
-  color?: string;              // 分类颜色
-  parentId?: string;           // 父分类ID
-  children?: Category[];       // 子分类
-  templateCount: number;       // 模板数量
-  isActive: boolean;           // 是否激活
-  sortOrder: number;           // 排序权重
+  id: string; // 分类ID
+  name: string; // 分类名称
+  description?: string; // 分类描述
+  icon?: string; // 分类图标
+  color?: string; // 分类颜色
+  parentId?: string; // 父分类ID
+  children?: Category[]; // 子分类
+  templateCount: number; // 模板数量
+  isActive: boolean; // 是否激活
+  sortOrder: number; // 排序权重
   createdAt: Date;
   updatedAt: Date;
 }
@@ -142,6 +146,7 @@ interface Category {
 ## 模板管理接口
 
 ### 获取模板列表
+
 ```http
 GET /api/v1/templates
 Authorization: Bearer <access-token>
@@ -157,6 +162,7 @@ Query Parameters:
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -203,12 +209,14 @@ Query Parameters:
 ```
 
 ### 获取模板详情
+
 ```http
 GET /api/v1/templates/{templateId}
 Authorization: Bearer <access-token>
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -297,6 +305,7 @@ Authorization: Bearer <access-token>
 ```
 
 ### 创建模板
+
 ```http
 POST /api/v1/templates
 Authorization: Bearer <access-token>
@@ -342,6 +351,7 @@ Content-Type: application/json
 ```
 
 ### 更新模板
+
 ```http
 PUT /api/v1/templates/{templateId}
 Authorization: Bearer <access-token>
@@ -356,6 +366,7 @@ Content-Type: application/json
 ```
 
 ### 删除模板
+
 ```http
 DELETE /api/v1/templates/{templateId}
 Authorization: Bearer <access-token>
@@ -364,6 +375,7 @@ Authorization: Bearer <access-token>
 ## 模板分类接口
 
 ### 获取分类列表
+
 ```http
 GET /api/v1/templates/categories
 Query Parameters:
@@ -372,6 +384,7 @@ Query Parameters:
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -409,6 +422,7 @@ Query Parameters:
 ```
 
 ### 创建分类
+
 ```http
 POST /api/v1/templates/categories
 Authorization: Bearer <admin-token>
@@ -427,6 +441,7 @@ Content-Type: application/json
 ## 模板搜索接口
 
 ### 智能搜索
+
 ```http
 GET /api/v1/templates/search
 Authorization: Bearer <access-token>
@@ -441,11 +456,13 @@ Query Parameters:
 ```
 
 **示例请求**:
+
 ```http
 GET /api/v1/templates/search?q=urban photography&category=cat_photography&difficulty=intermediate&sortBy=rating
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -471,13 +488,13 @@ GET /api/v1/templates/search?q=urban photography&category=cat_photography&diffic
     ],
     "facets": {
       "categories": [
-        {"id": "cat_photography", "name": "摄影", "count": 23},
-        {"id": "cat_urban", "name": "城市", "count": 15}
+        { "id": "cat_photography", "name": "摄影", "count": 23 },
+        { "id": "cat_urban", "name": "城市", "count": 15 }
       ],
       "tags": [
-        {"name": "urban", "count": 18},
-        {"name": "photography", "count": 23},
-        {"name": "modern", "count": 12}
+        { "name": "urban", "count": 18 },
+        { "name": "photography", "count": 23 },
+        { "name": "modern", "count": 12 }
       ]
     }
   },
@@ -490,6 +507,7 @@ GET /api/v1/templates/search?q=urban photography&category=cat_photography&diffic
 ```
 
 ### 推荐模板
+
 ```http
 GET /api/v1/templates/recommendations
 Authorization: Bearer <access-token>
@@ -500,6 +518,7 @@ Query Parameters:
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -525,12 +544,14 @@ Query Parameters:
 ## 模板版本控制
 
 ### 获取版本历史
+
 ```http
 GET /api/v1/templates/{templateId}/versions
 Authorization: Bearer <access-token>
 ```
 
 ### 创建新版本
+
 ```http
 POST /api/v1/templates/{templateId}/versions
 Authorization: Bearer <access-token>
@@ -547,6 +568,7 @@ Content-Type: application/json
 ```
 
 ### Fork模板（创建衍生版本）
+
 ```http
 POST /api/v1/templates/{templateId}/fork
 Authorization: Bearer <access-token>
@@ -562,6 +584,7 @@ Content-Type: application/json
 ## 模板评价接口
 
 ### 评价模板
+
 ```http
 POST /api/v1/templates/{templateId}/ratings
 Authorization: Bearer <access-token>
@@ -575,6 +598,7 @@ Content-Type: application/json
 ```
 
 ### 获取模板评价
+
 ```http
 GET /api/v1/templates/{templateId}/ratings
 Query Parameters:
@@ -586,18 +610,21 @@ Query Parameters:
 ## 模板收藏接口
 
 ### 收藏模板
+
 ```http
 POST /api/v1/templates/{templateId}/bookmark
 Authorization: Bearer <access-token>
 ```
 
 ### 取消收藏
+
 ```http
 DELETE /api/v1/templates/{templateId}/bookmark
 Authorization: Bearer <access-token>
 ```
 
 ### 获取我的收藏
+
 ```http
 GET /api/v1/templates/bookmarks
 Authorization: Bearer <access-token>
@@ -610,6 +637,7 @@ Query Parameters:
 ## 模板统计接口
 
 ### 获取模板统计数据
+
 ```http
 GET /api/v1/templates/{templateId}/analytics
 Authorization: Bearer <creator-token>
@@ -619,6 +647,7 @@ Query Parameters:
 ```
 
 **响应示例**:
+
 ```json
 {
   "success": true,
@@ -633,12 +662,12 @@ Query Parameters:
     },
     "trends": {
       "usage": [
-        {"date": "2025-07-19", "count": 23},
-        {"date": "2025-07-18", "count": 34}
+        { "date": "2025-07-19", "count": 23 },
+        { "date": "2025-07-18", "count": 34 }
       ],
       "ratings": [
-        {"date": "2025-07-19", "average": 4.7, "count": 8},
-        {"date": "2025-07-18", "average": 4.5, "count": 12}
+        { "date": "2025-07-19", "average": 4.7, "count": 8 },
+        { "date": "2025-07-18", "average": 4.5, "count": 12 }
       ]
     },
     "demographics": {
@@ -660,6 +689,7 @@ Query Parameters:
 ## 管理员接口
 
 ### 审核模板
+
 ```http
 PUT /api/v1/templates/{templateId}/review
 Authorization: Bearer <admin-token>
@@ -673,6 +703,7 @@ Content-Type: application/json
 ```
 
 ### 获取待审核模板
+
 ```http
 GET /api/v1/templates/pending-review
 Authorization: Bearer <admin-token>
@@ -684,6 +715,7 @@ Query Parameters:
 ```
 
 ### 设置推荐模板
+
 ```http
 POST /api/v1/templates/{templateId}/feature
 Authorization: Bearer <admin-token>
@@ -698,36 +730,37 @@ Content-Type: application/json
 
 ## 错误代码说明
 
-| 错误代码 | HTTP状态 | 描述 | 解决方案 |
-|----------|----------|------|----------|
-| `TEMPLATE_NOT_FOUND` | 404 | 模板不存在 | 检查模板ID是否正确 |
-| `TEMPLATE_ACCESS_DENIED` | 403 | 无权限访问模板 | 检查模板可见性和用户权限 |
-| `TEMPLATE_INVALID_FORMAT` | 400 | 模板格式无效 | 检查模板结构和参数 |
-| `TEMPLATE_TITLE_EXISTS` | 409 | 模板标题已存在 | 使用不同的标题 |
-| `TEMPLATE_QUOTA_EXCEEDED` | 429 | 模板创建配额超限 | 等待配额重置或升级账户 |
-| `CATEGORY_NOT_FOUND` | 404 | 分类不存在 | 检查分类ID |
-| `RATING_ALREADY_EXISTS` | 409 | 已对此模板评价过 | 更新现有评价 |
-| `BOOKMARK_ALREADY_EXISTS` | 409 | 已收藏此模板 | 模板已在收藏列表中 |
+| 错误代码                  | HTTP状态 | 描述             | 解决方案                 |
+| ------------------------- | -------- | ---------------- | ------------------------ |
+| `TEMPLATE_NOT_FOUND`      | 404      | 模板不存在       | 检查模板ID是否正确       |
+| `TEMPLATE_ACCESS_DENIED`  | 403      | 无权限访问模板   | 检查模板可见性和用户权限 |
+| `TEMPLATE_INVALID_FORMAT` | 400      | 模板格式无效     | 检查模板结构和参数       |
+| `TEMPLATE_TITLE_EXISTS`   | 409      | 模板标题已存在   | 使用不同的标题           |
+| `TEMPLATE_QUOTA_EXCEEDED` | 429      | 模板创建配额超限 | 等待配额重置或升级账户   |
+| `CATEGORY_NOT_FOUND`      | 404      | 分类不存在       | 检查分类ID               |
+| `RATING_ALREADY_EXISTS`   | 409      | 已对此模板评价过 | 更新现有评价             |
+| `BOOKMARK_ALREADY_EXISTS` | 409      | 已收藏此模板     | 模板已在收藏列表中       |
 
 ## 速率限制
 
-| 端点类别 | 限制 | 时间窗口 | 说明 |
-|----------|------|----------|------|
-| 模板查询 | 1000次 | 小时 | 获取模板列表和详情 |
-| 模板创建 | 10次 | 小时 | 创建新模板 |
-| 模板更新 | 50次 | 小时 | 更新模板内容 |
-| 搜索查询 | 500次 | 小时 | 模板搜索 |
-| 评价操作 | 20次 | 小时 | 评价和收藏操作 |
+| 端点类别 | 限制   | 时间窗口 | 说明               |
+| -------- | ------ | -------- | ------------------ |
+| 模板查询 | 1000次 | 小时     | 获取模板列表和详情 |
+| 模板创建 | 10次   | 小时     | 创建新模板         |
+| 模板更新 | 50次   | 小时     | 更新模板内容       |
+| 搜索查询 | 500次  | 小时     | 模板搜索           |
+| 评价操作 | 20次   | 小时     | 评价和收藏操作     |
 
 ## 示例代码
 
 ### JavaScript/TypeScript客户端
+
 ```typescript
 import { TemplateServiceAPI } from '@imagine-creator/api-sdk';
 
 const templateAPI = new TemplateServiceAPI({
   baseURL: 'https://api.imagecreator.com',
-  apiKey: 'your-api-key'
+  apiKey: 'your-api-key',
 });
 
 // 搜索模板
@@ -735,7 +768,7 @@ const searchResults = await templateAPI.search({
   q: 'urban photography',
   category: 'cat_photography',
   difficulty: 'intermediate',
-  sortBy: 'rating'
+  sortBy: 'rating',
 });
 
 // 获取模板详情
@@ -746,7 +779,7 @@ const newTemplate = await templateAPI.create({
   title: '我的自定义模板',
   content: 'Custom prompt content...',
   categoryId: 'cat_fantasy',
-  visibility: 'public'
+  visibility: 'public',
 });
 
 // 收藏模板
@@ -755,11 +788,12 @@ await templateAPI.bookmark('template_abc123');
 // 评价模板
 await templateAPI.rate('template_abc123', {
   rating: 5,
-  comment: '非常好用的模板！'
+  comment: '非常好用的模板！',
 });
 ```
 
 ### cURL示例
+
 ```bash
 # 搜索模板
 curl -X GET "https://api.imagecreator.com/api/v1/templates/search?q=urban&category=cat_photography" \

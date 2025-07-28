@@ -2,11 +2,14 @@
 
 ## Overview
 
-This implementation guide provides step-by-step instructions for developing, deploying, and maintaining the API Gateway Service. Follow these phases to build a production-ready enterprise gateway for the ImagineCreator ecosystem.
+This implementation guide provides step-by-step instructions for developing,
+deploying, and maintaining the API Gateway Service. Follow these phases to build
+a production-ready enterprise gateway for the ImagineCreator ecosystem.
 
 ## Prerequisites
 
 ### Technical Requirements
+
 - Node.js 18+ with npm/yarn
 - TypeScript 5.8.3 (strict mode)
 - NestJS 11.1.3 framework knowledge
@@ -17,6 +20,7 @@ This implementation guide provides step-by-step instructions for developing, dep
 - Basic understanding of microservices architecture
 
 ### Development Tools
+
 - IDE with TypeScript support (VS Code recommended)
 - Postman or similar API testing tool
 - Docker Desktop
@@ -25,7 +29,10 @@ This implementation guide provides step-by-step instructions for developing, dep
 
 ### Environment Setup
 
-> **🔧 Complete Reference**: See [Technology Stack Guide](../../architecture/tech-stack.md) and [Environment Variables Best Practices](../../development/environment-variables-best-practices.md) for detailed configuration.
+> **🔧 Complete Reference**: See
+> [Technology Stack Guide](../../architecture/tech-stack.md) and
+> [Environment Variables Best Practices](../../development/environment-variables-best-practices.md)
+> for detailed configuration.
 
 ```env
 # Core Configuration
@@ -125,7 +132,7 @@ npm install \
   @opentelemetry/api \
   @opentelemetry/sdk-node
 
-# Install development dependencies  
+# Install development dependencies
 npm install -D \
   @types/node \
   @types/express \
@@ -159,7 +166,7 @@ import { HealthModule } from './health/health.module';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
-      validationSchema: configValidationSchema
+      validationSchema: configValidationSchema,
     }),
 
     // Rate Limiting
@@ -168,8 +175,8 @@ import { HealthModule } from './health/health.module';
       useFactory: (configService: ConfigService) => ({
         ttl: configService.get('RATE_LIMIT_TTL', 60),
         limit: configService.get('RATE_LIMIT_MAX', 1000),
-        storage: new ThrottlerStorageRedisService(redisClient)
-      })
+        storage: new ThrottlerStorageRedisService(redisClient),
+      }),
     }),
 
     // Monitoring
@@ -178,9 +185,9 @@ import { HealthModule } from './health/health.module';
       defaultMetrics: {
         enabled: true,
         config: {
-          prefix: 'gateway_'
-        }
-      }
+          prefix: 'gateway_',
+        },
+      },
     }),
 
     // Health Checks
@@ -191,8 +198,8 @@ import { HealthModule } from './health/health.module';
     GatewayModule,
     AuthModule,
     MonitoringModule,
-    HealthModule
-  ]
+    HealthModule,
+  ],
 })
 export class AppModule {}
 ```
@@ -223,15 +230,16 @@ export class RouterService {
 
   async route(request: RouteRequest): Promise<RouteDestination> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Find matching route
       const routeConfig = await this.findMatchingRoute(request);
-      
+
       // 2. Service discovery
-      const availableServices = await this.serviceDiscovery
-        .getHealthyServices(routeConfig.serviceId);
-      
+      const availableServices = await this.serviceDiscovery.getHealthyServices(
+        routeConfig.serviceId
+      );
+
       if (availableServices.length === 0) {
         throw new ServiceUnavailableException(
           `No healthy instances for service: ${routeConfig.serviceId}`
@@ -239,8 +247,10 @@ export class RouterService {
       }
 
       // 3. Load balancing
-      const selectedService = await this.loadBalancer
-        .selectService(availableServices, routeConfig.strategy);
+      const selectedService = await this.loadBalancer.selectService(
+        availableServices,
+        routeConfig.strategy
+      );
 
       // 4. Circuit breaker check
       await this.circuitBreaker.checkService(selectedService.id);
@@ -252,9 +262,8 @@ export class RouterService {
       return {
         service: selectedService,
         config: routeConfig,
-        routingTime: Date.now() - startTime
+        routingTime: Date.now() - startTime,
       };
-
     } catch (error) {
       this.logger.error(`Routing failed for ${request.path}:`, error);
       throw error;
@@ -284,7 +293,7 @@ export class RouterService {
       .replace(/\*\*/g, '.*')
       .replace(/\*/g, '[^/]*')
       .replace(/\//g, '\\/');
-    
+
     const regex = new RegExp(`^${regexPattern}$`);
     return regex.test(path);
   }
@@ -297,7 +306,7 @@ export class RouterService {
         targetUrl: this.configService.get('USER_SERVICE_URL'),
         strategy: LoadBalancingStrategy.ROUND_ROBIN,
         timeout: 5000,
-        retryPolicy: { maxRetries: 3, backoffMs: 1000 }
+        retryPolicy: { maxRetries: 3, backoffMs: 1000 },
       },
       {
         pattern: '/api/v1/templates/**',
@@ -305,7 +314,7 @@ export class RouterService {
         targetUrl: this.configService.get('TEMPLATE_SERVICE_URL'),
         strategy: LoadBalancingStrategy.LEAST_CONNECTIONS,
         timeout: 10000,
-        retryPolicy: { maxRetries: 2, backoffMs: 2000 }
+        retryPolicy: { maxRetries: 2, backoffMs: 2000 },
       },
       {
         pattern: '/api/v1/agents/**',
@@ -314,7 +323,7 @@ export class RouterService {
         strategy: LoadBalancingStrategy.WEIGHTED,
         timeout: 30000,
         retryPolicy: { maxRetries: 1, backoffMs: 5000 },
-        websocketSupport: true
+        websocketSupport: true,
       },
       {
         pattern: '/api/v1/generate/**',
@@ -322,7 +331,7 @@ export class RouterService {
         targetUrl: this.configService.get('GENERATION_SERVICE_URL'),
         strategy: LoadBalancingStrategy.RESOURCE_AWARE,
         timeout: 60000,
-        retryPolicy: { maxRetries: 0 } // No retries for generation
+        retryPolicy: { maxRetries: 0 }, // No retries for generation
       },
       {
         pattern: '/api/v1/analytics/**',
@@ -330,8 +339,8 @@ export class RouterService {
         targetUrl: this.configService.get('ANALYTICS_SERVICE_URL'),
         strategy: LoadBalancingStrategy.ROUND_ROBIN,
         timeout: 5000,
-        retryPolicy: { maxRetries: 3, backoffMs: 1000 }
-      }
+        retryPolicy: { maxRetries: 3, backoffMs: 1000 },
+      },
     ];
 
     routes.forEach(route => {
@@ -347,7 +356,11 @@ export class RouterService {
 
 ```typescript
 // src/auth/auth.middleware.ts
-import { Injectable, NestMiddleware, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  NestMiddleware,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Request, Response, NextFunction } from 'express';
 import { UserService } from './user.service';
@@ -391,25 +404,30 @@ export class AuthMiddleware implements NestMiddleware {
       // Handle token refresh
       await this.handleTokenRefresh(payload, res);
 
-      this.metricsService.recordAuthentication('success', Date.now() - startTime);
+      this.metricsService.recordAuthentication(
+        'success',
+        Date.now() - startTime
+      );
       next();
-
     } catch (error) {
-      this.metricsService.recordAuthentication('failure', Date.now() - startTime);
-      
+      this.metricsService.recordAuthentication(
+        'failure',
+        Date.now() - startTime
+      );
+
       if (error.name === 'TokenExpiredError') {
         throw new UnauthorizedException('Token expired');
       } else if (error.name === 'JsonWebTokenError') {
         throw new UnauthorizedException('Invalid token');
       }
-      
+
       throw error;
     }
   }
 
   private extractToken(req: Request): string | null {
     const authHeader = req.headers.authorization;
-    
+
     if (authHeader && authHeader.startsWith('Bearer ')) {
       return authHeader.substring(7);
     }
@@ -425,10 +443,10 @@ export class AuthMiddleware implements NestMiddleware {
 
   private async loadUserContext(userId: string): Promise<UserContext> {
     const cacheKey = `user_context:${userId}`;
-    
+
     // Try cache first
     let userContext = await this.cacheService.get<UserContext>(cacheKey);
-    
+
     if (!userContext) {
       // Load from database
       const user = await this.userService.findById(userId);
@@ -442,7 +460,7 @@ export class AuthMiddleware implements NestMiddleware {
         roles: user.roles,
         permissions: user.permissions,
         membershipTier: user.membershipTier,
-        preferences: user.preferences
+        preferences: user.preferences,
       };
 
       // Cache for 15 minutes
@@ -461,7 +479,7 @@ export class AuthMiddleware implements NestMiddleware {
     if (timeUntilExpiry < 300000) {
       try {
         const newTokens = await this.jwtService.refreshTokens(payload.sub);
-        
+
         res.setHeader('X-New-Access-Token', newTokens.accessToken);
         res.setHeader('X-New-Refresh-Token', newTokens.refreshToken);
       } catch (error) {
@@ -479,7 +497,7 @@ export class AuthMiddleware implements NestMiddleware {
       '/metrics',
       '/auth/login',
       '/auth/register',
-      '/auth/refresh'
+      '/auth/refresh',
     ];
 
     return publicPaths.some(publicPath => path.startsWith(publicPath));
@@ -516,16 +534,16 @@ export class RateLimitService {
     try {
       // Use Redis pipeline for atomic operations
       const pipeline = this.redisService.pipeline();
-      
+
       // Remove expired entries
       pipeline.zremrangebyscore(redisKey, '-inf', windowStart);
-      
+
       // Add current request
       pipeline.zadd(redisKey, now, `${now}-${Math.random()}`);
-      
+
       // Count current window
       pipeline.zcard(redisKey);
-      
+
       // Set expiration
       pipeline.expire(redisKey, windowSeconds + 1);
 
@@ -543,9 +561,8 @@ export class RateLimitService {
         allowed,
         remaining,
         resetTime,
-        retryAfter: allowed ? 0 : resetTime - now
+        retryAfter: allowed ? 0 : resetTime - now,
       };
-
     } catch (error) {
       // Fail open if Redis is down
       console.error('Rate limit check failed:', error);
@@ -553,18 +570,21 @@ export class RateLimitService {
         allowed: true,
         remaining: -1,
         resetTime: 0,
-        retryAfter: 0
+        retryAfter: 0,
       };
     }
   }
 
-  async getRateLimitConfig(path: string, userTier: string): Promise<RateLimitConfig> {
+  async getRateLimitConfig(
+    path: string,
+    userTier: string
+  ): Promise<RateLimitConfig> {
     const baseLimits = this.getBaseLimits(path);
     const multiplier = this.getTierMultiplier(userTier);
 
     return {
       maxRequests: Math.floor(baseLimits.maxRequests * multiplier),
-      windowSeconds: baseLimits.windowSeconds
+      windowSeconds: baseLimits.windowSeconds,
     };
   }
 
@@ -582,11 +602,11 @@ export class RateLimitService {
 
   private getTierMultiplier(tier: string): number {
     const multipliers = {
-      'free': 1,
-      'basic': 2,
-      'professional': 5,
-      'business': 10,
-      'enterprise': 50
+      free: 1,
+      basic: 2,
+      professional: 5,
+      business: 10,
+      enterprise: 50,
     };
     return multipliers[tier] || 1;
   }
@@ -613,12 +633,9 @@ export class CircuitBreakerService {
     this.initializeBreakers();
   }
 
-  async execute<T>(
-    serviceId: string,
-    operation: () => Promise<T>
-  ): Promise<T> {
+  async execute<T>(serviceId: string, operation: () => Promise<T>): Promise<T> {
     const breaker = this.getBreaker(serviceId);
-    
+
     // Check breaker state
     if (breaker.state === CircuitState.OPEN) {
       const now = Date.now();
@@ -638,10 +655,10 @@ export class CircuitBreakerService {
 
     try {
       const result = await operation();
-      
+
       // Operation succeeded
       this.recordSuccess(serviceId, Date.now() - startTime);
-      
+
       if (breaker.state === CircuitState.HALF_OPEN) {
         breaker.state = CircuitState.CLOSED;
         breaker.failureCount = 0;
@@ -649,11 +666,10 @@ export class CircuitBreakerService {
       }
 
       return result;
-
     } catch (error) {
       // Operation failed
       this.recordFailure(serviceId, error, Date.now() - startTime);
-      
+
       breaker.failureCount++;
       breaker.lastFailureTime = Date.now();
 
@@ -661,7 +677,9 @@ export class CircuitBreakerService {
       const errorRate = breaker.failureCount / breaker.totalRequests;
       if (errorRate >= breaker.config.errorThreshold / 100) {
         breaker.state = CircuitState.OPEN;
-        this.logger.warn(`Circuit breaker OPEN for ${serviceId} (error rate: ${errorRate})`);
+        this.logger.warn(
+          `Circuit breaker OPEN for ${serviceId} (error rate: ${errorRate})`
+        );
         this.metricsService.recordCircuitBreakerOpen(serviceId);
       }
 
@@ -673,14 +691,18 @@ export class CircuitBreakerService {
     const breaker = this.breakers.get(serviceId)!;
     breaker.totalRequests++;
     breaker.successCount++;
-    
+
     this.metricsService.recordServiceCall(serviceId, 'success', responseTime);
   }
 
-  private recordFailure(serviceId: string, error: Error, responseTime: number): void {
+  private recordFailure(
+    serviceId: string,
+    error: Error,
+    responseTime: number
+  ): void {
     const breaker = this.breakers.get(serviceId)!;
     breaker.totalRequests++;
-    
+
     this.metricsService.recordServiceCall(serviceId, 'failure', responseTime);
   }
 
@@ -688,7 +710,7 @@ export class CircuitBreakerService {
     if (!this.breakers.has(serviceId)) {
       this.initializeBreakerForService(serviceId);
     }
-    
+
     return this.breakers.get(serviceId)!;
   }
 
@@ -698,7 +720,7 @@ export class CircuitBreakerService {
       'template-service',
       'ai-agent-service',
       'generation-service',
-      'analytics-service'
+      'analytics-service',
     ];
 
     services.forEach(serviceId => {
@@ -708,8 +730,14 @@ export class CircuitBreakerService {
 
   private initializeBreakerForService(serviceId: string): void {
     const config = {
-      errorThreshold: this.configService.get('CIRCUIT_BREAKER_ERROR_THRESHOLD', 50),
-      resetTimeout: this.configService.get('CIRCUIT_BREAKER_RESET_TIMEOUT', 30000)
+      errorThreshold: this.configService.get(
+        'CIRCUIT_BREAKER_ERROR_THRESHOLD',
+        50
+      ),
+      resetTimeout: this.configService.get(
+        'CIRCUIT_BREAKER_RESET_TIMEOUT',
+        30000
+      ),
     };
 
     this.breakers.set(serviceId, {
@@ -719,7 +747,7 @@ export class CircuitBreakerService {
       failureCount: 0,
       successCount: 0,
       totalRequests: 0,
-      lastFailureTime: 0
+      lastFailureTime: 0,
     });
   }
 }
@@ -784,7 +812,7 @@ services:
   api-gateway:
     build: .
     ports:
-      - "8090:8090"
+      - '8090:8090'
     environment:
       - NODE_ENV=production
       - PORT=8090
@@ -807,7 +835,7 @@ services:
   redis:
     image: redis:8-alpine
     ports:
-      - "6379:6379"
+      - '6379:6379'
     command: redis-server --requirepass ${REDIS_PASSWORD}
     networks:
       - app-network
@@ -821,7 +849,7 @@ services:
       - POSTGRES_USER=${DATABASE_USERNAME}
       - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -861,48 +889,48 @@ spec:
         app: api-gateway
     spec:
       containers:
-      - name: api-gateway
-        image: imaginecreator/api-gateway:latest
-        ports:
-        - containerPort: 8090
-        env:
-        - name: NODE_ENV
-          value: "production"
-        - name: REDIS_HOST
-          valueFrom:
-            configMapKeyRef:
-              name: gateway-config
-              key: redis-host
-        - name: JWT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: gateway-secrets
-              key: jwt-secret
-        resources:
-          requests:
-            memory: "256Mi"
-            cpu: "200m"
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
-        livenessProbe:
-          httpGet:
-            path: /live
-            port: 8090
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: 8090
-          initialDelaySeconds: 5
-          periodSeconds: 5
-        startupProbe:
-          httpGet:
-            path: /health
-            port: 8090
-          failureThreshold: 30
-          periodSeconds: 10
+        - name: api-gateway
+          image: imaginecreator/api-gateway:latest
+          ports:
+            - containerPort: 8090
+          env:
+            - name: NODE_ENV
+              value: 'production'
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: gateway-config
+                  key: redis-host
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: gateway-secrets
+                  key: jwt-secret
+          resources:
+            requests:
+              memory: '256Mi'
+              cpu: '200m'
+            limits:
+              memory: '512Mi'
+              cpu: '500m'
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: 8090
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8090
+            failureThreshold: 30
+            periodSeconds: 10
 
 ---
 apiVersion: v1
@@ -913,9 +941,9 @@ spec:
   selector:
     app: api-gateway
   ports:
-  - protocol: TCP
-    port: 80
-    targetPort: 8090
+    - protocol: TCP
+      port: 80
+      targetPort: 8090
   type: LoadBalancer
 
 ---
@@ -931,18 +959,18 @@ spec:
   minReplicas: 3
   maxReplicas: 10
   metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 70
-  - type: Resource
-    resource:
-      name: memory
-      target:
-        type: Utilization
-        averageUtilization: 80
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
 ```
 
 #### 3.3 Monitoring Setup
@@ -954,7 +982,7 @@ global:
   evaluation_interval: 15s
 
 rule_files:
-  - "gateway_rules.yml"
+  - 'gateway_rules.yml'
 
 scrape_configs:
   - job_name: 'api-gateway'
@@ -967,29 +995,31 @@ alerting:
   alertmanagers:
     - static_configs:
         - targets:
-          - alertmanager:9093
+            - alertmanager:9093
 
 # gateway_rules.yml
 groups:
   - name: gateway_alerts
     rules:
-    - alert: GatewayHighErrorRate
-      expr: rate(gateway_requests_total{status_code=~"5.."}[5m]) > 0.1
-      for: 5m
-      labels:
-        severity: critical
-      annotations:
-        summary: "High error rate in API Gateway"
-        description: "Error rate is {{ $value }} errors per second"
+      - alert: GatewayHighErrorRate
+        expr: rate(gateway_requests_total{status_code=~"5.."}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'High error rate in API Gateway'
+          description: 'Error rate is {{ $value }} errors per second'
 
-    - alert: GatewayHighLatency
-      expr: histogram_quantile(0.95, rate(gateway_request_duration_seconds_bucket[5m])) > 1
-      for: 5m
-      labels:
-        severity: warning
-      annotations:
-        summary: "High latency in API Gateway"
-        description: "95th percentile latency is {{ $value }}s"
+      - alert: GatewayHighLatency
+        expr:
+          histogram_quantile(0.95,
+          rate(gateway_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High latency in API Gateway'
+          description: '95th percentile latency is {{ $value }}s'
 ```
 
 ```json
@@ -1070,16 +1100,16 @@ describe('RouterService', () => {
         {
           provide: ServiceDiscoveryService,
           useValue: {
-            getHealthyServices: jest.fn()
-          }
+            getHealthyServices: jest.fn(),
+          },
         },
         {
           provide: LoadBalancerService,
           useValue: {
-            selectService: jest.fn()
-          }
-        }
-      ]
+            selectService: jest.fn(),
+          },
+        },
+      ],
     }).compile();
 
     service = module.get<RouterService>(RouterService);
@@ -1102,7 +1132,9 @@ describe('RouterService', () => {
 
       // Assert
       expect(result.service).toBe(mockSelectedService);
-      expect(serviceDiscovery.getHealthyServices).toHaveBeenCalledWith('user-service');
+      expect(serviceDiscovery.getHealthyServices).toHaveBeenCalledWith(
+        'user-service'
+      );
     });
 
     it('should throw error when no healthy services available', async () => {
@@ -1111,7 +1143,9 @@ describe('RouterService', () => {
       serviceDiscovery.getHealthyServices.mockResolvedValue([]);
 
       // Act & Assert
-      await expect(service.route(request)).rejects.toThrow(ServiceUnavailableException);
+      await expect(service.route(request)).rejects.toThrow(
+        ServiceUnavailableException
+      );
     });
   });
 });
@@ -1131,7 +1165,7 @@ describe('API Gateway (e2e)', () => {
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule]
+      imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
@@ -1147,7 +1181,7 @@ describe('API Gateway (e2e)', () => {
       return request(app.getHttpServer())
         .get('/health')
         .expect(200)
-        .expect((res) => {
+        .expect(res => {
           expect(res.body.status).toBeDefined();
           expect(res.body.timestamp).toBeDefined();
         });
@@ -1163,7 +1197,7 @@ describe('API Gateway (e2e)', () => {
 
     it('should accept requests with valid token', async () => {
       const token = await getValidJwtToken();
-      
+
       return request(app.getHttpServer())
         .get('/api/v1/users/profile')
         .set('Authorization', `Bearer ${token}`)
@@ -1174,7 +1208,7 @@ describe('API Gateway (e2e)', () => {
   describe('Rate Limiting', () => {
     it('should enforce rate limits', async () => {
       const token = await getValidJwtToken();
-      
+
       // Make requests up to the limit
       for (let i = 0; i < 10; i++) {
         await request(app.getHttpServer())
@@ -1209,22 +1243,22 @@ export let options = {
     { duration: '5m', target: 100 }, // Stay at 100 users
     { duration: '2m', target: 200 }, // Ramp up to 200 users
     { duration: '5m', target: 200 }, // Stay at 200 users
-    { duration: '2m', target: 0 },   // Ramp down
+    { duration: '2m', target: 0 }, // Ramp down
   ],
   thresholds: {
     errors: ['rate<0.1'], // Error rate under 10%
     http_req_duration: ['p(95)<500'], // 95% under 500ms
-  }
+  },
 };
 
-export default function() {
+export default function () {
   let response = http.get('http://api-gateway:8090/health');
-  
+
   check(response, {
-    'status is 200': (r) => r.status === 200,
-    'response time < 500ms': (r) => r.timings.duration < 500,
+    'status is 200': r => r.status === 200,
+    'response time < 500ms': r => r.timings.duration < 500,
   }) || errorRate.add(1);
-  
+
   sleep(1);
 }
 ```
@@ -1332,4 +1366,6 @@ kubectl logs -f deployment/api-gateway
 kubectl top pods -l app=api-gateway
 ```
 
-This comprehensive implementation guide provides all the necessary steps and best practices to build and deploy a production-ready API Gateway for the ImagineCreator platform.
+This comprehensive implementation guide provides all the necessary steps and
+best practices to build and deploy a production-ready API Gateway for the
+ImagineCreator platform.

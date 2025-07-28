@@ -2,7 +2,10 @@
 
 ## System Architecture Overview
 
-The API Gateway Service implements a comprehensive enterprise-grade gateway pattern, serving as the unified entry point for all client requests in the ImagineCreator ecosystem. The architecture follows cloud-native principles with emphasis on scalability, security, and observability.
+The API Gateway Service implements a comprehensive enterprise-grade gateway
+pattern, serving as the unified entry point for all client requests in the
+ImagineCreator ecosystem. The architecture follows cloud-native principles with
+emphasis on scalability, security, and observability.
 
 ## Core Architecture Pattern
 
@@ -137,44 +140,48 @@ export class RouterEngine {
 
   async routeRequest(req: IncomingMessage): Promise<RouteDestination> {
     const startTime = Date.now();
-    
+
     try {
       // 1. Extract routing information
       const routingInfo = this.extractRoutingInfo(req);
-      
+
       // 2. Find matching route configuration
       const routeConfig = await this.findMatchingRoute(routingInfo);
-      
+
       // 3. Service discovery and health checking
       const availableServices = await this.serviceDiscovery.getHealthyServices(
         routeConfig.serviceId
       );
-      
+
       // 4. Load balancing decision
       const selectedService = await this.loadBalancer.selectService(
         availableServices,
         routeConfig.loadBalancingStrategy
       );
-      
+
       // 5. Circuit breaker check
       await this.circuitBreaker.checkServiceHealth(selectedService.id);
-      
+
       // 6. Record metrics
-      this.metricsCollector.recordRouting(routeConfig.serviceId, Date.now() - startTime);
-      
+      this.metricsCollector.recordRouting(
+        routeConfig.serviceId,
+        Date.now() - startTime
+      );
+
       return {
         service: selectedService,
         config: routeConfig,
-        routingTime: Date.now() - startTime
+        routingTime: Date.now() - startTime,
       };
-      
     } catch (error) {
       this.metricsCollector.recordRoutingError(error);
       throw new RoutingException(`Routing failed: ${error.message}`, error);
     }
   }
 
-  private async findMatchingRoute(routingInfo: RoutingInfo): Promise<RouteConfig> {
+  private async findMatchingRoute(
+    routingInfo: RoutingInfo
+  ): Promise<RouteConfig> {
     // Path-based routing
     for (const [pattern, config] of this.routes) {
       if (this.matchesPattern(routingInfo.path, pattern)) {
@@ -199,7 +206,7 @@ export class RouterEngine {
       loadBalancingStrategy: 'round-robin',
       timeout: 5000,
       retryPolicy: { maxRetries: 3, backoffMs: 1000 },
-      circuitBreakerConfig: { errorThreshold: 50, resetTimeout: 30000 }
+      circuitBreakerConfig: { errorThreshold: 50, resetTimeout: 30000 },
     });
 
     this.routes.set('/api/v1/templates/**', {
@@ -208,7 +215,7 @@ export class RouterEngine {
       loadBalancingStrategy: 'least-connections',
       timeout: 10000,
       retryPolicy: { maxRetries: 2, backoffMs: 2000 },
-      circuitBreakerConfig: { errorThreshold: 40, resetTimeout: 60000 }
+      circuitBreakerConfig: { errorThreshold: 40, resetTimeout: 60000 },
     });
 
     this.routes.set('/api/v1/agents/**', {
@@ -217,7 +224,7 @@ export class RouterEngine {
       loadBalancingStrategy: 'weighted',
       timeout: 30000,
       retryPolicy: { maxRetries: 1, backoffMs: 5000 },
-      circuitBreakerConfig: { errorThreshold: 30, resetTimeout: 120000 }
+      circuitBreakerConfig: { errorThreshold: 30, resetTimeout: 120000 },
     });
 
     this.routes.set('/api/v1/generate/**', {
@@ -226,7 +233,7 @@ export class RouterEngine {
       loadBalancingStrategy: 'resource-aware',
       timeout: 60000,
       retryPolicy: { maxRetries: 0 }, // No retries for generation requests
-      circuitBreakerConfig: { errorThreshold: 20, resetTimeout: 300000 }
+      circuitBreakerConfig: { errorThreshold: 20, resetTimeout: 300000 },
     });
 
     this.routes.set('/api/v1/analytics/**', {
@@ -235,7 +242,7 @@ export class RouterEngine {
       loadBalancingStrategy: 'round-robin',
       timeout: 5000,
       retryPolicy: { maxRetries: 3, backoffMs: 1000 },
-      circuitBreakerConfig: { errorThreshold: 50, resetTimeout: 30000 }
+      circuitBreakerConfig: { errorThreshold: 50, resetTimeout: 30000 },
     });
   }
 }
@@ -271,7 +278,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
       // 3. Validate token format and signature
       const tokenPayload = await this.jwtService.verifyAsync(token, {
         secret: process.env.JWT_SECRET,
-        algorithms: ['RS256', 'ES256']
+        algorithms: ['RS256', 'ES256'],
       });
 
       // 4. Check token expiration and refresh if needed
@@ -285,17 +292,22 @@ export class AuthenticationMiddleware implements NestMiddleware {
       req['tokenPayload'] = tokenPayload;
 
       // 7. Record authentication metrics
-      this.metricsCollector.recordAuthentication('success', Date.now() - startTime);
+      this.metricsCollector.recordAuthentication(
+        'success',
+        Date.now() - startTime
+      );
 
       next();
-
     } catch (error) {
-      this.metricsCollector.recordAuthentication('failure', Date.now() - startTime);
-      
+      this.metricsCollector.recordAuthentication(
+        'failure',
+        Date.now() - startTime
+      );
+
       if (error instanceof JsonWebTokenError) {
         throw new UnauthorizedException('Invalid authentication token');
       }
-      
+
       throw error;
     }
   }
@@ -304,7 +316,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
     // Try cache first
     const cacheKey = `user_context:${userId}`;
     const cachedContext = await this.cacheManager.get<UserContext>(cacheKey);
-    
+
     if (cachedContext) {
       return cachedContext;
     }
@@ -322,7 +334,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
       permissions: user.permissions,
       membershipTier: user.membershipTier,
       preferences: user.preferences,
-      lastActivity: new Date()
+      lastActivity: new Date(),
     };
 
     // Cache user context for 15 minutes
@@ -332,7 +344,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
   }
 
   private async validateTokenExpiration(
-    tokenPayload: any, 
+    tokenPayload: any,
     res: Response
   ): Promise<void> {
     const now = Math.floor(Date.now() / 1000);
@@ -343,7 +355,7 @@ export class AuthenticationMiddleware implements NestMiddleware {
       const refreshToken = await this.getRefreshToken(tokenPayload.sub);
       if (refreshToken) {
         const newTokens = await this.jwtService.refreshTokens(refreshToken);
-        
+
         // Set new tokens in response headers
         res.setHeader('X-New-Access-Token', newTokens.accessToken);
         res.setHeader('X-New-Refresh-Token', newTokens.refreshToken);
@@ -382,7 +394,7 @@ export class RateLimitingEngine {
         this.checkTimeWindow(limitKey, limitConfig.perSecond, 1),
         this.checkTimeWindow(limitKey, limitConfig.perMinute, 60),
         this.checkTimeWindow(limitKey, limitConfig.perHour, 3600),
-        this.checkTimeWindow(limitKey, limitConfig.perDay, 86400)
+        this.checkTimeWindow(limitKey, limitConfig.perDay, 86400),
       ]);
 
       // 4. Determine if request should be allowed
@@ -396,7 +408,7 @@ export class RateLimitingEngine {
 
       // 6. Record metrics
       this.metricsCollector.recordRateLimit(
-        membershipTier, 
+        membershipTier,
         blocked ? 'blocked' : 'allowed',
         Date.now() - startTime
       );
@@ -405,9 +417,8 @@ export class RateLimitingEngine {
         allowed: !blocked,
         remaining,
         resetTime: Math.max(...results.map(r => r.resetTime)),
-        retryAfter: blocked ? Math.min(...results.map(r => r.retryAfter)) : 0
+        retryAfter: blocked ? Math.min(...results.map(r => r.retryAfter)) : 0,
       };
-
     } catch (error) {
       // Fail open - allow request if rate limiting fails
       this.metricsCollector.recordRateLimitError(error);
@@ -416,8 +427,8 @@ export class RateLimitingEngine {
   }
 
   private async checkTimeWindow(
-    key: string, 
-    limit: number, 
+    key: string,
+    limit: number,
     windowSeconds: number
   ): Promise<WindowResult> {
     const now = Math.floor(Date.now() / 1000);
@@ -426,16 +437,16 @@ export class RateLimitingEngine {
 
     // Use Redis sorted set for sliding window
     const pipe = this.redisService.pipeline();
-    
+
     // Remove old entries
     pipe.zremrangebyscore(redisKey, '-inf', windowStart);
-    
+
     // Add current request
     pipe.zadd(redisKey, now, `${now}-${Math.random()}`);
-    
+
     // Count current window
     pipe.zcard(redisKey);
-    
+
     // Set expiration
     pipe.expire(redisKey, windowSeconds + 1);
 
@@ -450,11 +461,14 @@ export class RateLimitingEngine {
       allowed,
       remaining,
       resetTime,
-      retryAfter: allowed ? 0 : resetTime - now
+      retryAfter: allowed ? 0 : resetTime - now,
     };
   }
 
-  private getRateLimitConfig(path: string, tier: MembershipTier): RateLimitConfig {
+  private getRateLimitConfig(
+    path: string,
+    tier: MembershipTier
+  ): RateLimitConfig {
     const baseLimits = this.getBaseLimits(path);
     const tierMultiplier = this.getTierMultiplier(tier);
 
@@ -462,7 +476,7 @@ export class RateLimitingEngine {
       perSecond: Math.floor(baseLimits.perSecond * tierMultiplier),
       perMinute: Math.floor(baseLimits.perMinute * tierMultiplier),
       perHour: Math.floor(baseLimits.perHour * tierMultiplier),
-      perDay: Math.floor(baseLimits.perDay * tierMultiplier)
+      perDay: Math.floor(baseLimits.perDay * tierMultiplier),
     };
   }
 
@@ -481,12 +495,18 @@ export class RateLimitingEngine {
 
   private getTierMultiplier(tier: MembershipTier): number {
     switch (tier) {
-      case MembershipTier.FREE: return 1;
-      case MembershipTier.BASIC: return 2;
-      case MembershipTier.PROFESSIONAL: return 5;
-      case MembershipTier.BUSINESS: return 10;
-      case MembershipTier.ENTERPRISE: return 50;
-      default: return 1;
+      case MembershipTier.FREE:
+        return 1;
+      case MembershipTier.BASIC:
+        return 2;
+      case MembershipTier.PROFESSIONAL:
+        return 5;
+      case MembershipTier.BUSINESS:
+        return 10;
+      case MembershipTier.ENTERPRISE:
+        return 50;
+      default:
+        return 1;
     }
   }
 }
@@ -511,7 +531,7 @@ export class CircuitBreakerService {
     operation: () => Promise<T>
   ): Promise<T> {
     const breaker = this.getOrCreateBreaker(serviceId);
-    
+
     // Check circuit state
     if (breaker.state === CircuitState.OPEN) {
       if (Date.now() - breaker.lastFailureTime < breaker.config.resetTimeout) {
@@ -525,24 +545,23 @@ export class CircuitBreakerService {
     }
 
     const startTime = Date.now();
-    
+
     try {
       const result = await operation();
-      
+
       // Operation succeeded
       this.recordSuccess(serviceId, Date.now() - startTime);
-      
+
       if (breaker.state === CircuitState.HALF_OPEN) {
         breaker.state = CircuitState.CLOSED;
         breaker.failureCount = 0;
       }
 
       return result;
-
     } catch (error) {
       // Operation failed
       this.recordFailure(serviceId, error, Date.now() - startTime);
-      
+
       breaker.failureCount++;
       breaker.lastFailureTime = Date.now();
 
@@ -561,14 +580,18 @@ export class CircuitBreakerService {
     const breaker = this.circuitBreakers.get(serviceId)!;
     breaker.totalRequests++;
     breaker.successCount++;
-    
+
     this.metricsCollector.recordServiceCall(serviceId, 'success', responseTime);
   }
 
-  private recordFailure(serviceId: string, error: Error, responseTime: number): void {
+  private recordFailure(
+    serviceId: string,
+    error: Error,
+    responseTime: number
+  ): void {
     const breaker = this.circuitBreakers.get(serviceId)!;
     breaker.totalRequests++;
-    
+
     this.metricsCollector.recordServiceCall(serviceId, 'failure', responseTime);
     this.metricsCollector.recordServiceError(serviceId, error);
   }
@@ -583,20 +606,20 @@ export class CircuitBreakerService {
         failureCount: 0,
         successCount: 0,
         totalRequests: 0,
-        lastFailureTime: 0
+        lastFailureTime: 0,
       });
     }
-    
+
     return this.circuitBreakers.get(serviceId)!;
   }
 
   private initializeCircuitBreakers(): void {
     const services = [
       'user-service',
-      'template-service', 
+      'template-service',
       'ai-agent-service',
       'generation-service',
-      'analytics-service'
+      'analytics-service',
     ];
 
     services.forEach(serviceId => {
@@ -654,41 +677,41 @@ export class AuthenticationFlow {
   async processAuthentication(req: Request): Promise<AuthenticationResult> {
     // 1. Token Extraction
     const token = this.extractToken(req);
-    
+
     // 2. Multi-Algorithm JWT Validation
     const payload = await this.validateJWT(token);
-    
+
     // 3. User Context Loading (with caching)
     const userContext = await this.loadUserContext(payload.sub);
-    
+
     // 4. Permission Resolution
     const permissions = await this.resolvePermissions(userContext);
-    
+
     // 5. Session Management
     await this.updateUserSession(userContext);
-    
+
     return {
       user: userContext,
       permissions,
-      sessionId: payload.sessionId
+      sessionId: payload.sessionId,
     };
   }
 
   private async validateJWT(token: string): Promise<JWTPayload> {
     // Support multiple algorithms
     const algorithms = ['RS256', 'ES256', 'HS256'];
-    
+
     for (const algorithm of algorithms) {
       try {
         return await this.jwtService.verifyAsync(token, {
           secret: this.getSecretForAlgorithm(algorithm),
-          algorithms: [algorithm]
+          algorithms: [algorithm],
         });
       } catch (error) {
         continue; // Try next algorithm
       }
     }
-    
+
     throw new UnauthorizedException('Invalid token');
   }
 }
@@ -702,29 +725,29 @@ export class AuthenticationFlow {
 @Injectable()
 export class MetricsCollector {
   private readonly prometheus = client.register;
-  
+
   // Define metric types
   private readonly requestCounter = new client.Counter({
     name: 'gateway_requests_total',
     help: 'Total number of requests processed',
-    labelNames: ['method', 'path', 'status_code', 'user_tier']
+    labelNames: ['method', 'path', 'status_code', 'user_tier'],
   });
 
   private readonly requestDuration = new client.Histogram({
     name: 'gateway_request_duration_seconds',
     help: 'Request processing duration',
     labelNames: ['method', 'path', 'user_tier'],
-    buckets: [0.01, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]
+    buckets: [0.01, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10],
   });
 
   private readonly activeConnections = new client.Gauge({
     name: 'gateway_active_connections',
-    help: 'Number of active connections'
+    help: 'Number of active connections',
   });
 
   async recordRequest(
     method: string,
-    path: string, 
+    path: string,
     statusCode: number,
     duration: number,
     userTier: string
@@ -733,14 +756,17 @@ export class MetricsCollector {
       method,
       path: this.normalizePath(path),
       status_code: statusCode.toString(),
-      user_tier: userTier
+      user_tier: userTier,
     });
 
-    this.requestDuration.observe({
-      method,
-      path: this.normalizePath(path),
-      user_tier: userTier
-    }, duration);
+    this.requestDuration.observe(
+      {
+        method,
+        path: this.normalizePath(path),
+        user_tier: userTier,
+      },
+      duration
+    );
   }
 
   async recordCircuitBreakerState(
@@ -750,7 +776,7 @@ export class MetricsCollector {
     const circuitBreakerGauge = new client.Gauge({
       name: 'gateway_circuit_breaker_state',
       help: 'Circuit breaker state (0=closed, 1=half-open, 2=open)',
-      labelNames: ['service']
+      labelNames: ['service'],
     });
 
     circuitBreakerGauge.set({ service: serviceId }, state);
@@ -777,24 +803,23 @@ export class TracingService {
     return this.tracer.startActiveSpan(
       operationName,
       { parent: parentSpanContext },
-      async (span) => {
+      async span => {
         try {
           // Add standard attributes
           span.setAttributes({
             'service.name': 'api-gateway',
-            'service.version': process.env.SERVICE_VERSION || '1.0.0'
+            'service.version': process.env.SERVICE_VERSION || '1.0.0',
           });
 
           const result = await operation(span);
-          
+
           span.setStatus({ code: SpanStatusCode.OK });
           return result;
-
         } catch (error) {
           span.recordException(error);
           span.setStatus({
             code: SpanStatusCode.ERROR,
-            message: error.message
+            message: error.message,
           });
           throw error;
         } finally {
@@ -806,7 +831,7 @@ export class TracingService {
 
   createChildSpan(operationName: string, parentSpan?: Span): Span {
     return this.tracer.startSpan(operationName, {
-      parent: parentSpan
+      parent: parentSpan,
     });
   }
 }
@@ -842,51 +867,51 @@ spec:
         version: v1
     spec:
       containers:
-      - name: api-gateway
-        image: imaginecreator/api-gateway:latest
-        ports:
-        - containerPort: 8090
-          name: http
-        env:
-        - name: NODE_ENV
-          value: "production"
-        - name: PORT
-          value: "8090"
-        - name: REDIS_HOST
-          valueFrom:
-            configMapKeyRef:
-              name: gateway-config
-              key: redis-host
-        - name: JWT_SECRET
-          valueFrom:
-            secretKeyRef:
-              name: gateway-secrets
-              key: jwt-secret
-        resources:
-          requests:
-            memory: "256Mi"
-            cpu: "200m"
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8090
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: 8090
-          initialDelaySeconds: 5
-          periodSeconds: 5
-        startupProbe:
-          httpGet:
-            path: /health
-            port: 8090
-          failureThreshold: 30
-          periodSeconds: 10
+        - name: api-gateway
+          image: imaginecreator/api-gateway:latest
+          ports:
+            - containerPort: 8090
+              name: http
+          env:
+            - name: NODE_ENV
+              value: 'production'
+            - name: PORT
+              value: '8090'
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: gateway-config
+                  key: redis-host
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: gateway-secrets
+                  key: jwt-secret
+          resources:
+            requests:
+              memory: '256Mi'
+              cpu: '200m'
+            limits:
+              memory: '512Mi'
+              cpu: '500m'
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8090
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8090
+            failureThreshold: 30
+            periodSeconds: 10
 ```
 
 ### 2. High Availability Configuration
@@ -900,9 +925,9 @@ metadata:
 spec:
   type: LoadBalancer
   ports:
-  - port: 443
-    targetPort: 8090
-    protocol: TCP
+    - port: 443
+      targetPort: 8090
+      protocol: TCP
   selector:
     app: api-gateway
   sessionAffinity: ClientIP
@@ -924,31 +949,31 @@ spec:
   minReplicas: 3
   maxReplicas: 20
   metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 70
-  - type: Resource
-    resource:
-      name: memory
-      target:
-        type: Utilization
-        averageUtilization: 80
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 300
       policies:
-      - type: Pods
-        value: 2
-        periodSeconds: 60
+        - type: Pods
+          value: 2
+          periodSeconds: 60
     scaleUp:
       stabilizationWindowSeconds: 60
       policies:
-      - type: Pods
-        value: 4
-        periodSeconds: 60
+        - type: Pods
+          value: 4
+          periodSeconds: 60
 ```
 
 ## Performance Optimization Architecture
@@ -970,7 +995,7 @@ export class ConnectionManager {
       { id: 'template-service', url: 'http://template-service:8093' },
       { id: 'ai-agent-service', url: 'http://ai-agent-service:8092' },
       { id: 'generation-service', url: 'http://generation-service:8094' },
-      { id: 'analytics-service', url: 'http://analytics-service:8095' }
+      { id: 'analytics-service', url: 'http://analytics-service:8095' },
     ];
 
     services.forEach(service => {
@@ -983,8 +1008,8 @@ export class ConnectionManager {
           keepAlive: true,
           keepAliveMsecs: 30000,
           maxSockets: 100,
-          maxFreeSockets: 10
-        })
+          maxFreeSockets: 10,
+        }),
       });
     });
   }
@@ -1031,7 +1056,7 @@ export class CacheManager {
         // Store in both caches
         await Promise.all([
           this.memoryCacheService.set(key, result, Math.min(ttl, 60)),
-          this.redisService.setex(key, ttl, JSON.stringify(result))
+          this.redisService.setex(key, ttl, JSON.stringify(result)),
         ]);
       }
       return result;
@@ -1044,10 +1069,12 @@ export class CacheManager {
     // Invalidate both cache layers
     await Promise.all([
       this.invalidateMemoryCache(pattern),
-      this.invalidateRedisCache(pattern)
+      this.invalidateRedisCache(pattern),
     ]);
   }
 }
 ```
 
-This comprehensive architecture provides a robust, scalable, and secure API gateway that can handle enterprise-level traffic while maintaining high performance and reliability standards.
+This comprehensive architecture provides a robust, scalable, and secure API
+gateway that can handle enterprise-level traffic while maintaining high
+performance and reliability standards.

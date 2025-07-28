@@ -1,10 +1,16 @@
 # AI Agent System - API Specification
 
-> **📖 AG-UI Protocol Reference**: This API integrates with our custom AG-UI protocol for real-time AI agent interactions. See [AG-UI Developer Guide](../../specialized/ag-ui-guide/README.md) for complete understanding of the event system, types, and WebSocket implementation patterns.
+> **📖 AG-UI Protocol Reference**: This API integrates with our custom AG-UI
+> protocol for real-time AI agent interactions. See
+> [AG-UI Developer Guide](../../specialized/ag-ui-guide/README.md) for complete
+> understanding of the event system, types, and WebSocket implementation
+> patterns.
 
 ## Overview
 
-This document provides comprehensive API specification for the AI Agent System, including REST endpoints, WebSocket events, and AG-UI protocol integration. All APIs follow OpenAPI 3.0 specification and NestJS best practices.
+This document provides comprehensive API specification for the AI Agent System,
+including REST endpoints, WebSocket events, and AG-UI protocol integration. All
+APIs follow OpenAPI 3.0 specification and NestJS best practices.
 
 ## Base Configuration
 
@@ -13,7 +19,8 @@ openapi: 3.0.3
 info:
   title: ImagineCreator AI Agent System API
   version: 1.0.0
-  description: Intelligent AI agent orchestration for automated image creation workflows
+  description:
+    Intelligent AI agent orchestration for automated image creation workflows
   contact:
     name: Development Team
     url: https://github.com/imaginecreator/ai-agent-system
@@ -38,13 +45,15 @@ components:
       description: JWT token obtained from User Management System
 ```
 
-All API endpoints require valid JWT authentication. WebSocket connections authenticate during the handshake process.
+All API endpoints require valid JWT authentication. WebSocket connections
+authenticate during the handshake process.
 
 ## REST API Endpoints
 
 ### 1. Agent Management Endpoints
 
 #### Get Agent Status
+
 ```yaml
 /agents/{agentType}/status:
   get:
@@ -66,6 +75,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Get Agent Capabilities
+
 ```yaml
 /agents/{agentType}/capabilities:
   get:
@@ -87,6 +97,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Get Agent Health
+
 ```yaml
 /agents/health:
   get:
@@ -104,10 +115,12 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ### 2. Template Agent Endpoints
 
 #### Discover Templates
+
 ```yaml
 /template-agent/discover:
   post:
-    summary: Discover and recommend templates based on natural language description
+    summary:
+      Discover and recommend templates based on natural language description
     requestBody:
       required: true
       content:
@@ -118,18 +131,18 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
             basic_search:
               summary: Basic template search
               value:
-                description: "Create a professional logo for a tech startup"
+                description: 'Create a professional logo for a tech startup'
                 maxResults: 10
                 filters:
                   minRating: 4.0
-                  visibility: "public"
+                  visibility: 'public'
             advanced_search:
               summary: Advanced search with specific requirements
               value:
-                description: "Generate an artistic portrait with vintage style"
-                keywords: ["portrait", "vintage", "artistic"]
-                categories: ["art", "photography"]
-                complexity: "moderate"
+                description: 'Generate an artistic portrait with vintage style'
+                keywords: ['portrait', 'vintage', 'artistic']
+                categories: ['art', 'photography']
+                complexity: 'moderate'
                 maxResults: 15
     responses:
       200:
@@ -148,6 +161,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Optimize Template
+
 ```yaml
 /template-agent/optimize:
   post:
@@ -169,6 +183,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Analyze Template Quality
+
 ```yaml
 /template-agent/analyze-quality:
   post:
@@ -192,6 +207,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ### 3. Generation Agent Endpoints
 
 #### Generate Image
+
 ```yaml
 /generation-agent/generate:
   post:
@@ -206,21 +222,21 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
             basic_generation:
               summary: Basic image generation
               value:
-                prompt: "A futuristic city skyline at sunset"
-                model: "dall-e-3"
-                size: "1024x1024"
-                quality: "hd"
+                prompt: 'A futuristic city skyline at sunset'
+                model: 'dall-e-3'
+                size: '1024x1024'
+                quality: 'hd'
             template_based:
               summary: Template-based generation
               value:
-                prompt: "A professional headshot"
-                templateId: "template-123"
-                model: "dall-e-3"
-                size: "1024x1792"
-                style: "natural"
+                prompt: 'A professional headshot'
+                templateId: 'template-123'
+                model: 'dall-e-3'
+                size: '1024x1792'
+                style: 'natural'
                 qualityRequirements:
                   minimumScore: 0.8
-                  requiredElements: ["professional", "clean background"]
+                  requiredElements: ['professional', 'clean background']
     responses:
       200:
         description: Image generated successfully
@@ -244,6 +260,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Get Generation Status
+
 ```yaml
 /generation-agent/status/{generationId}:
   get:
@@ -266,6 +283,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Batch Generate
+
 ```yaml
 /generation-agent/batch-generate:
   post:
@@ -289,6 +307,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ### 4. Workflow Agent Endpoints
 
 #### Execute Workflow
+
 ```yaml
 /workflow-agent/execute:
   post:
@@ -303,16 +322,16 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
             logo_creation:
               summary: Logo creation workflow
               value:
-                workflowDefinitionId: "logo-creation-v1"
+                workflowDefinitionId: 'logo-creation-v1'
                 context:
                   variables:
-                    businessName: "TechCorp"
-                    industry: "technology"
-                    style: "modern"
+                    businessName: 'TechCorp'
+                    industry: 'technology'
+                    style: 'modern'
                   userInput:
-                    colors: ["blue", "white"]
-                    requirements: "Clean and professional"
-                priority: "high"
+                    colors: ['blue', 'white']
+                    requirements: 'Clean and professional'
+                priority: 'high'
     responses:
       200:
         description: Workflow execution completed
@@ -330,6 +349,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Get Workflow Status
+
 ```yaml
 /workflow-agent/status/{executionId}:
   get:
@@ -352,6 +372,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### List Workflow Definitions
+
 ```yaml
 /workflow-agent/definitions:
   get:
@@ -376,6 +397,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Pause/Resume Workflow
+
 ```yaml
 /workflow-agent/{executionId}/pause:
   post:
@@ -419,6 +441,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ### 5. Collaboration Agent Endpoints ⚠️ **Phase 2 Enhancement**
 
 #### Create Collaborative Session
+
 ```yaml
 /collaboration-agent/sessions:
   post:
@@ -440,6 +463,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Join Collaborative Session
+
 ```yaml
 /collaboration-agent/sessions/{sessionId}/join:
   post:
@@ -462,6 +486,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Get Session Participants
+
 ```yaml
 /collaboration-agent/sessions/{sessionId}/participants:
   get:
@@ -484,6 +509,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Update Session Permissions
+
 ```yaml
 /collaboration-agent/sessions/{sessionId}/permissions:
   put:
@@ -514,6 +540,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ### 6. Analytics Agent Endpoints ⚠️ **Phase 2 Enhancement**
 
 #### Get Performance Analytics
+
 ```yaml
 /analytics-agent/performance:
   post:
@@ -535,6 +562,7 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ```
 
 #### Get Usage Insights
+
 ```yaml
 /analytics-agent/insights:
   get:
@@ -563,17 +591,20 @@ All API endpoints require valid JWT authentication. WebSocket connections authen
 ## WebSocket API Specification
 
 ### Connection Endpoint
+
 ```
 ws://localhost:8092/ai-agents
 ```
 
 ### Authentication
+
 WebSocket connections must include JWT token in the connection headers:
+
 ```javascript
 const socket = io('ws://localhost:8092/ai-agents', {
   auth: {
-    token: 'your-jwt-token'
-  }
+    token: 'your-jwt-token',
+  },
 });
 ```
 
@@ -582,6 +613,7 @@ const socket = io('ws://localhost:8092/ai-agents', {
 #### 1. Agent Request Events
 
 ##### agent_request
+
 ```typescript
 // Client -> Server
 interface AgentRequestEvent {
@@ -613,6 +645,7 @@ interface AgentRequestEvent {
 ```
 
 ##### agent_response
+
 ```typescript
 // Server -> Client
 interface AgentResponseEvent {
@@ -630,6 +663,7 @@ interface AgentResponseEvent {
 ```
 
 ##### agent_error
+
 ```typescript
 // Server -> Client
 interface AgentErrorEvent {
@@ -651,6 +685,7 @@ interface AgentErrorEvent {
 #### 2. Progress Events
 
 ##### agent_progress
+
 ```typescript
 // Server -> Client
 interface AgentProgressEvent {
@@ -684,6 +719,7 @@ interface AgentProgressEvent {
 #### 3. Custom AG-UI Events
 
 ##### template_discovered
+
 ```typescript
 // Server -> Client
 interface TemplateDiscoveredEvent {
@@ -699,6 +735,7 @@ interface TemplateDiscoveredEvent {
 ```
 
 ##### generation_started
+
 ```typescript
 // Server -> Client
 interface GenerationStartedEvent {
@@ -715,6 +752,7 @@ interface GenerationStartedEvent {
 ```
 
 ##### generation_progress
+
 ```typescript
 // Server -> Client
 interface GenerationProgressEvent {
@@ -731,6 +769,7 @@ interface GenerationProgressEvent {
 ```
 
 ##### generation_completed
+
 ```typescript
 // Server -> Client
 interface GenerationCompletedEvent {
@@ -749,6 +788,7 @@ interface GenerationCompletedEvent {
 #### 4. Workflow Events
 
 ##### workflow_execute
+
 ```typescript
 // Client -> Server
 interface WorkflowExecuteEvent {
@@ -763,6 +803,7 @@ interface WorkflowExecuteEvent {
 ```
 
 ##### workflow_step_completed
+
 ```typescript
 // Server -> Client
 interface WorkflowStepCompletedEvent {
@@ -781,6 +822,7 @@ interface WorkflowStepCompletedEvent {
 ```
 
 ##### workflow_completed
+
 ```typescript
 // Server -> Client
 interface WorkflowCompletedEvent {
@@ -800,6 +842,7 @@ interface WorkflowCompletedEvent {
 #### 5. Collaboration Events
 
 ##### collaboration_join
+
 ```typescript
 // Client -> Server
 interface CollaborationJoinEvent {
@@ -812,6 +855,7 @@ interface CollaborationJoinEvent {
 ```
 
 ##### collaboration_update
+
 ```typescript
 // Server -> Client (broadcast to all participants) ⚠️ **Phase 2**
 interface CollaborationUpdateEvent {
@@ -829,6 +873,7 @@ interface CollaborationUpdateEvent {
 ```
 
 ##### collaboration_cursor
+
 ```typescript
 // Client -> Server & Server -> Client (broadcast) ⚠️ **Phase 2**
 interface CollaborationCursorEvent {
@@ -847,6 +892,7 @@ interface CollaborationCursorEvent {
 ```
 
 ##### collaboration_participant_joined
+
 ```typescript
 // Server -> Client (broadcast) ⚠️ **Phase 2**
 interface ParticipantJoinedEvent {
@@ -860,6 +906,7 @@ interface ParticipantJoinedEvent {
 ```
 
 ##### collaboration_participant_left
+
 ```typescript
 // Server -> Client (broadcast) ⚠️ **Phase 2**
 interface ParticipantLeftEvent {
@@ -875,6 +922,7 @@ interface ParticipantLeftEvent {
 #### 6. System Events
 
 ##### system_status
+
 ```typescript
 // Server -> Client
 interface SystemStatusEvent {
@@ -889,6 +937,7 @@ interface SystemStatusEvent {
 ```
 
 ##### rate_limit_warning
+
 ```typescript
 // Server -> Client
 interface RateLimitWarningEvent {
@@ -955,540 +1004,541 @@ components:
 ### 2. Template Agent Schemas
 
 ```yaml
-    TemplateDiscoveryRequest:
-      type: object
-      required: [description]
-      properties:
-        description:
-          type: string
-          minLength: 10
-          maxLength: 1000
-          description: Natural language description of desired template
-          example: "Create a professional logo for a tech startup"
-        keywords:
-          type: array
-          items:
-            type: string
-          maxItems: 10
-          example: ["logo", "tech", "startup", "professional"]
-        categories:
-          type: array
-          items:
-            type: string
-          maxItems: 5
-          example: ["business", "technology"]
-        complexity:
-          $ref: '#/components/schemas/ComplexityLevel'
-        maxResults:
-          type: integer
-          minimum: 1
-          maximum: 50
-          default: 10
-        filters:
-          $ref: '#/components/schemas/TemplateFilters'
+TemplateDiscoveryRequest:
+  type: object
+  required: [description]
+  properties:
+    description:
+      type: string
+      minLength: 10
+      maxLength: 1000
+      description: Natural language description of desired template
+      example: 'Create a professional logo for a tech startup'
+    keywords:
+      type: array
+      items:
+        type: string
+      maxItems: 10
+      example: ['logo', 'tech', 'startup', 'professional']
+    categories:
+      type: array
+      items:
+        type: string
+      maxItems: 5
+      example: ['business', 'technology']
+    complexity:
+      $ref: '#/components/schemas/ComplexityLevel'
+    maxResults:
+      type: integer
+      minimum: 1
+      maximum: 50
+      default: 10
+    filters:
+      $ref: '#/components/schemas/TemplateFilters'
 
-    TemplateFilters:
-      type: object
-      properties:
-        authorId:
-          type: string
-          format: uuid
-        minRating:
-          type: number
-          minimum: 0
-          maximum: 5
-        maxPrice:
-          type: number
-          minimum: 0
-        visibility:
-          type: string
-          enum: [public, private, premium]
-        dateRange:
-          $ref: '#/components/schemas/DateRange'
+TemplateFilters:
+  type: object
+  properties:
+    authorId:
+      type: string
+      format: uuid
+    minRating:
+      type: number
+      minimum: 0
+      maximum: 5
+    maxPrice:
+      type: number
+      minimum: 0
+    visibility:
+      type: string
+      enum: [public, private, premium]
+    dateRange:
+      $ref: '#/components/schemas/DateRange'
 
-    TemplateDiscoveryResponse:
-      type: object
-      properties:
-        templates:
-          type: array
-          items:
-            $ref: '#/components/schemas/DiscoveredTemplate'
-        optimizations:
-          type: array
-          items:
-            $ref: '#/components/schemas/TemplateOptimization'
-        searchMetrics:
-          $ref: '#/components/schemas/SearchMetrics'
-        recommendations:
-          type: array
-          items:
-            $ref: '#/components/schemas/Recommendation'
-        processingTime:
-          type: number
-          description: Processing time in milliseconds
+TemplateDiscoveryResponse:
+  type: object
+  properties:
+    templates:
+      type: array
+      items:
+        $ref: '#/components/schemas/DiscoveredTemplate'
+    optimizations:
+      type: array
+      items:
+        $ref: '#/components/schemas/TemplateOptimization'
+    searchMetrics:
+      $ref: '#/components/schemas/SearchMetrics'
+    recommendations:
+      type: array
+      items:
+        $ref: '#/components/schemas/Recommendation'
+    processingTime:
+      type: number
+      description: Processing time in milliseconds
 
-    DiscoveredTemplate:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        title:
-          type: string
-        description:
-          type: string
-        prompt:
-          type: string
-        author:
-          $ref: '#/components/schemas/AuthorInfo'
-        tags:
-          type: array
-          items:
-            $ref: '#/components/schemas/TagInfo'
-        rating:
-          type: number
-          minimum: 0
-          maximum: 5
-        usageCount:
-          type: integer
-          minimum: 0
-        relevanceScore:
-          type: number
-          minimum: 0
-          maximum: 1
-          description: How relevant this template is to the search query
-        qualityScore:
-          type: number
-          minimum: 0
-          maximum: 1
-          description: Overall quality assessment of the template
-        optimizations:
-          type: array
-          items:
-            type: string
-          description: Suggested optimizations for this template
-        examples:
-          type: array
-          items:
-            $ref: '#/components/schemas/GenerationExample'
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+DiscoveredTemplate:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    title:
+      type: string
+    description:
+      type: string
+    prompt:
+      type: string
+    author:
+      $ref: '#/components/schemas/AuthorInfo'
+    tags:
+      type: array
+      items:
+        $ref: '#/components/schemas/TagInfo'
+    rating:
+      type: number
+      minimum: 0
+      maximum: 5
+    usageCount:
+      type: integer
+      minimum: 0
+    relevanceScore:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: How relevant this template is to the search query
+    qualityScore:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: Overall quality assessment of the template
+    optimizations:
+      type: array
+      items:
+        type: string
+      description: Suggested optimizations for this template
+    examples:
+      type: array
+      items:
+        $ref: '#/components/schemas/GenerationExample'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
 ```
 
 ### 3. Generation Agent Schemas
 
 ```yaml
-    GenerationRequest:
-      type: object
-      required: [prompt, model, size]
-      properties:
-        prompt:
-          type: string
-          minLength: 10
-          maxLength: 4000
-          description: Text prompt for image generation
-        templateId:
-          type: string
-          format: uuid
-          description: Optional template to base generation on
-        model:
-          $ref: '#/components/schemas/AIModel'
-        size:
-          $ref: '#/components/schemas/ImageSize'
-        quality:
-          $ref: '#/components/schemas/QualityLevel'
-        style:
-          $ref: '#/components/schemas/ImageStyle'
-        seed:
-          type: integer
-          minimum: 0
-          maximum: 2147483647
-          description: Random seed for reproducible results
-        negativePrompt:
-          type: string
-          maxLength: 1000
-          description: Elements to avoid in the generation
-        qualityRequirements:
-          $ref: '#/components/schemas/QualityRequirements'
-
-    AIModel:
+GenerationRequest:
+  type: object
+  required: [prompt, model, size]
+  properties:
+    prompt:
       type: string
-      enum: [gpt-image-1, recraft, imagen-4]
-      description: AI model to use for generation
-
-    ImageSize:
+      minLength: 10
+      maxLength: 4000
+      description: Text prompt for image generation
+    templateId:
       type: string
-      enum: [1024x1024, 1024x1792, 1792x1024, 512x512, 512x768, 768x512]
-      description: Generated image dimensions
-
-    QualityLevel:
+      format: uuid
+      description: Optional template to base generation on
+    model:
+      $ref: '#/components/schemas/AIModel'
+    size:
+      $ref: '#/components/schemas/ImageSize'
+    quality:
+      $ref: '#/components/schemas/QualityLevel'
+    style:
+      $ref: '#/components/schemas/ImageStyle'
+    seed:
+      type: integer
+      minimum: 0
+      maximum: 2147483647
+      description: Random seed for reproducible results
+    negativePrompt:
       type: string
-      enum: [standard, hd, ultra_hd]
-      description: Quality level for generation
+      maxLength: 1000
+      description: Elements to avoid in the generation
+    qualityRequirements:
+      $ref: '#/components/schemas/QualityRequirements'
 
-    ImageStyle:
+AIModel:
+  type: string
+  enum: [gpt-image-1, recraft, imagen-4]
+  description: AI model to use for generation
+
+ImageSize:
+  type: string
+  enum: [1024x1024, 1024x1792, 1792x1024, 512x512, 512x768, 768x512]
+  description: Generated image dimensions
+
+QualityLevel:
+  type: string
+  enum: [standard, hd, ultra_hd]
+  description: Quality level for generation
+
+ImageStyle:
+  type: string
+  enum: [vivid, natural, artistic, photographic, illustration]
+  description: Visual style for the generated image
+
+GenerationResponse:
+  type: object
+  properties:
+    images:
+      type: array
+      items:
+        $ref: '#/components/schemas/GeneratedImage'
+    revisedPrompt:
       type: string
-      enum: [vivid, natural, artistic, photographic, illustration]
-      description: Visual style for the generated image
+      description: AI-optimized version of the original prompt
+    qualityAssessment:
+      $ref: '#/components/schemas/QualityAssessment'
+    optimizationSuggestions:
+      type: array
+      items:
+        $ref: '#/components/schemas/OptimizationSuggestion'
+    usage:
+      $ref: '#/components/schemas/UsageMetrics'
+    processingTime:
+      type: number
+      description: Total processing time in milliseconds
 
-    GenerationResponse:
-      type: object
-      properties:
-        images:
-          type: array
-          items:
-            $ref: '#/components/schemas/GeneratedImage'
-        revisedPrompt:
-          type: string
-          description: AI-optimized version of the original prompt
-        qualityAssessment:
-          $ref: '#/components/schemas/QualityAssessment'
-        optimizationSuggestions:
-          type: array
-          items:
-            $ref: '#/components/schemas/OptimizationSuggestion'
-        usage:
-          $ref: '#/components/schemas/UsageMetrics'
-        processingTime:
-          type: number
-          description: Total processing time in milliseconds
-
-    GeneratedImage:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        url:
-          type: string
-          format: uri
-          description: URL to access the generated image
-        thumbnailUrl:
-          type: string
-          format: uri
-          description: URL to access thumbnail version
-        parameters:
-          $ref: '#/components/schemas/GenerationParameters'
-        qualityScore:
-          type: number
-          minimum: 0
-          maximum: 1
-          description: AI-assessed quality score
-        fileSize:
-          type: integer
-          minimum: 0
-          description: File size in bytes
-        dimensions:
-          $ref: '#/components/schemas/ImageDimensions'
-        format:
-          type: string
-          enum: [png, jpg, webp]
-        generatedAt:
-          type: string
-          format: date-time
+GeneratedImage:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    url:
+      type: string
+      format: uri
+      description: URL to access the generated image
+    thumbnailUrl:
+      type: string
+      format: uri
+      description: URL to access thumbnail version
+    parameters:
+      $ref: '#/components/schemas/GenerationParameters'
+    qualityScore:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: AI-assessed quality score
+    fileSize:
+      type: integer
+      minimum: 0
+      description: File size in bytes
+    dimensions:
+      $ref: '#/components/schemas/ImageDimensions'
+    format:
+      type: string
+      enum: [png, jpg, webp]
+    generatedAt:
+      type: string
+      format: date-time
 ```
 
 ### 4. Workflow Agent Schemas
 
 ```yaml
-    WorkflowExecutionRequest:
-      type: object
-      required: [workflowDefinitionId]
-      properties:
-        workflowDefinitionId:
-          type: string
-          format: uuid
-          description: ID of the workflow definition to execute
-        context:
-          $ref: '#/components/schemas/WorkflowContext'
-        priority:
-          $ref: '#/components/schemas/RequestPriority'
-        timeout:
-          type: integer
-          minimum: 1000
-          maximum: 3600000
-          default: 300000
-          description: Maximum execution time in milliseconds
-
-    WorkflowContext:
-      type: object
-      properties:
-        variables:
-          type: object
-          additionalProperties: true
-          description: Variables to pass to workflow steps
-        userInput:
-          type: object
-          additionalProperties: true
-          description: User-provided input data
-        permissions:
-          $ref: '#/components/schemas/WorkflowPermissions'
-
-    WorkflowExecutionResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Unique execution ID
-        workflowId:
-          type: string
-          format: uuid
-        status:
-          $ref: '#/components/schemas/WorkflowStatus'
-        stepResults:
-          type: object
-          additionalProperties:
-            $ref: '#/components/schemas/StepResult'
-        metrics:
-          $ref: '#/components/schemas/ExecutionMetrics'
-        error:
-          $ref: '#/components/schemas/WorkflowError'
-        startedAt:
-          type: string
-          format: date-time
-        completedAt:
-          type: string
-          format: date-time
-
-    WorkflowStatus:
+WorkflowExecutionRequest:
+  type: object
+  required: [workflowDefinitionId]
+  properties:
+    workflowDefinitionId:
       type: string
-      enum: [pending, running, paused, completed, failed, cancelled]
-      description: Current status of workflow execution
+      format: uuid
+      description: ID of the workflow definition to execute
+    context:
+      $ref: '#/components/schemas/WorkflowContext'
+    priority:
+      $ref: '#/components/schemas/RequestPriority'
+    timeout:
+      type: integer
+      minimum: 1000
+      maximum: 3600000
+      default: 300000
+      description: Maximum execution time in milliseconds
 
-    WorkflowDefinitionsResponse:
+WorkflowContext:
+  type: object
+  properties:
+    variables:
       type: object
-      properties:
-        definitions:
-          type: array
-          items:
-            $ref: '#/components/schemas/WorkflowDefinitionSummary'
-        total:
-          type: integer
-        categories:
-          type: array
-          items:
-            type: string
+      additionalProperties: true
+      description: Variables to pass to workflow steps
+    userInput:
+      type: object
+      additionalProperties: true
+      description: User-provided input data
+    permissions:
+      $ref: '#/components/schemas/WorkflowPermissions'
 
-    WorkflowDefinitionSummary:
+WorkflowExecutionResponse:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: Unique execution ID
+    workflowId:
+      type: string
+      format: uuid
+    status:
+      $ref: '#/components/schemas/WorkflowStatus'
+    stepResults:
       type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        description:
-          type: string
-        version:
-          type: string
-        category:
-          type: string
-        complexity:
-          $ref: '#/components/schemas/ComplexityLevel'
-        estimatedTime:
-          type: integer
-          description: Estimated execution time in seconds
-        stepCount:
-          type: integer
-        tags:
-          type: array
-          items:
-            type: string
-        createdAt:
-          type: string
-          format: date-time
+      additionalProperties:
+        $ref: '#/components/schemas/StepResult'
+    metrics:
+      $ref: '#/components/schemas/ExecutionMetrics'
+    error:
+      $ref: '#/components/schemas/WorkflowError'
+    startedAt:
+      type: string
+      format: date-time
+    completedAt:
+      type: string
+      format: date-time
+
+WorkflowStatus:
+  type: string
+  enum: [pending, running, paused, completed, failed, cancelled]
+  description: Current status of workflow execution
+
+WorkflowDefinitionsResponse:
+  type: object
+  properties:
+    definitions:
+      type: array
+      items:
+        $ref: '#/components/schemas/WorkflowDefinitionSummary'
+    total:
+      type: integer
+    categories:
+      type: array
+      items:
+        type: string
+
+WorkflowDefinitionSummary:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    description:
+      type: string
+    version:
+      type: string
+    category:
+      type: string
+    complexity:
+      $ref: '#/components/schemas/ComplexityLevel'
+    estimatedTime:
+      type: integer
+      description: Estimated execution time in seconds
+    stepCount:
+      type: integer
+    tags:
+      type: array
+      items:
+        type: string
+    createdAt:
+      type: string
+      format: date-time
 ```
 
 ### 5. Collaboration Agent Schemas
 
 ```yaml
-    CreateCollaborationSessionRequest:
-      type: object
-      required: [workflowId, name]
-      properties:
-        workflowId:
-          type: string
-          format: uuid
-        name:
-          type: string
-          minLength: 3
-          maxLength: 100
-        description:
-          type: string
-          maxLength: 500
-        permissions:
-          $ref: '#/components/schemas/CollaborationPermissions'
-        initialParticipants:
-          type: array
-          items:
-            $ref: '#/components/schemas/InviteParticipant'
-          maxItems: 50
-
-    CollaborationSessionResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        workflowId:
-          type: string
-          format: uuid
-        ownerId:
-          type: string
-          format: uuid
-        name:
-          type: string
-        description:
-          type: string
-        participants:
-          type: array
-          items:
-            $ref: '#/components/schemas/SessionParticipant'
-        permissions:
-          $ref: '#/components/schemas/CollaborationPermissions'
-        status:
-          $ref: '#/components/schemas/SessionStatus'
-        websocketUrl:
-          type: string
-          format: uri
-          description: WebSocket URL for real-time communication
-        createdAt:
-          type: string
-          format: date-time
-        expiresAt:
-          type: string
-          format: date-time
-
-    SessionParticipant:
-      type: object
-      properties:
-        userId:
-          type: string
-          format: uuid
-        role:
-          $ref: '#/components/schemas/ParticipantRole'
-        permissions:
-          $ref: '#/components/schemas/ParticipantPermissions'
-        status:
-          $ref: '#/components/schemas/ParticipantStatus'
-        joinedAt:
-          type: string
-          format: date-time
-        lastActiveAt:
-          type: string
-          format: date-time
-
-    ParticipantRole:
+CreateCollaborationSessionRequest:
+  type: object
+  required: [workflowId, name]
+  properties:
+    workflowId:
       type: string
-      enum: [owner, editor, viewer, commenter]
-      description: Role of participant in collaborative session
-
-    SessionStatus:
+      format: uuid
+    name:
       type: string
-      enum: [active, paused, completed, archived]
-      description: Current status of collaborative session
+      minLength: 3
+      maxLength: 100
+    description:
+      type: string
+      maxLength: 500
+    permissions:
+      $ref: '#/components/schemas/CollaborationPermissions'
+    initialParticipants:
+      type: array
+      items:
+        $ref: '#/components/schemas/InviteParticipant'
+      maxItems: 50
+
+CollaborationSessionResponse:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+    workflowId:
+      type: string
+      format: uuid
+    ownerId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    description:
+      type: string
+    participants:
+      type: array
+      items:
+        $ref: '#/components/schemas/SessionParticipant'
+    permissions:
+      $ref: '#/components/schemas/CollaborationPermissions'
+    status:
+      $ref: '#/components/schemas/SessionStatus'
+    websocketUrl:
+      type: string
+      format: uri
+      description: WebSocket URL for real-time communication
+    createdAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+
+SessionParticipant:
+  type: object
+  properties:
+    userId:
+      type: string
+      format: uuid
+    role:
+      $ref: '#/components/schemas/ParticipantRole'
+    permissions:
+      $ref: '#/components/schemas/ParticipantPermissions'
+    status:
+      $ref: '#/components/schemas/ParticipantStatus'
+    joinedAt:
+      type: string
+      format: date-time
+    lastActiveAt:
+      type: string
+      format: date-time
+
+ParticipantRole:
+  type: string
+  enum: [owner, editor, viewer, commenter]
+  description: Role of participant in collaborative session
+
+SessionStatus:
+  type: string
+  enum: [active, paused, completed, archived]
+  description: Current status of collaborative session
 ```
 
 ### 6. Analytics Agent Schemas
 
 ```yaml
-    AnalyticsRequest:
-      type: object
-      required: [query, timeRange]
-      properties:
-        query:
-          $ref: '#/components/schemas/AnalyticsQuery'
-        timeRange:
-          $ref: '#/components/schemas/TimeRange'
-        aggregation:
-          $ref: '#/components/schemas/AggregationOptions'
-        filters:
-          $ref: '#/components/schemas/AnalyticsFilters'
+AnalyticsRequest:
+  type: object
+  required: [query, timeRange]
+  properties:
+    query:
+      $ref: '#/components/schemas/AnalyticsQuery'
+    timeRange:
+      $ref: '#/components/schemas/TimeRange'
+    aggregation:
+      $ref: '#/components/schemas/AggregationOptions'
+    filters:
+      $ref: '#/components/schemas/AnalyticsFilters'
 
-    AnalyticsQuery:
-      type: object
-      required: [metrics]
-      properties:
-        metrics:
-          type: array
-          items:
-            $ref: '#/components/schemas/MetricType'
-          minItems: 1
-        dimensions:
-          type: array
-          items:
-            $ref: '#/components/schemas/DimensionType'
-        segments:
-          type: array
-          items:
-            $ref: '#/components/schemas/SegmentDefinition'
+AnalyticsQuery:
+  type: object
+  required: [metrics]
+  properties:
+    metrics:
+      type: array
+      items:
+        $ref: '#/components/schemas/MetricType'
+      minItems: 1
+    dimensions:
+      type: array
+      items:
+        $ref: '#/components/schemas/DimensionType'
+    segments:
+      type: array
+      items:
+        $ref: '#/components/schemas/SegmentDefinition'
 
-    MetricType:
+MetricType:
+  type: string
+  enum:
+    [
+      agent_requests,
+      response_time,
+      success_rate,
+      error_rate,
+      user_satisfaction,
+      quality_score,
+      usage_frequency,
+      conversion_rate,
+      collaboration_activity,
+    ]
+  description: Type of metric to analyze
+
+AnalyticsResponse:
+  type: object
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/components/schemas/AnalyticsDataPoint'
+    insights:
+      type: array
+      items:
+        $ref: '#/components/schemas/AnalyticsInsight'
+    trends:
+      type: array
+      items:
+        $ref: '#/components/schemas/TrendAnalysis'
+    recommendations:
+      type: array
+      items:
+        $ref: '#/components/schemas/AnalyticsRecommendation'
+    metadata:
+      $ref: '#/components/schemas/AnalyticsMetadata'
+
+UsageInsightsResponse:
+  type: object
+  properties:
+    summary:
+      $ref: '#/components/schemas/UsageSummary'
+    patterns:
+      type: array
+      items:
+        $ref: '#/components/schemas/UsagePattern'
+    anomalies:
+      type: array
+      items:
+        $ref: '#/components/schemas/UsageAnomaly'
+    forecasts:
+      type: array
+      items:
+        $ref: '#/components/schemas/UsageForecast'
+    recommendations:
+      type: array
+      items:
+        type: string
+    generatedAt:
       type: string
-      enum: [
-        agent_requests,
-        response_time,
-        success_rate,
-        error_rate,
-        user_satisfaction,
-        quality_score,
-        usage_frequency,
-        conversion_rate,
-        collaboration_activity
-      ]
-      description: Type of metric to analyze
-
-    AnalyticsResponse:
-      type: object
-      properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnalyticsDataPoint'
-        insights:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnalyticsInsight'
-        trends:
-          type: array
-          items:
-            $ref: '#/components/schemas/TrendAnalysis'
-        recommendations:
-          type: array
-          items:
-            $ref: '#/components/schemas/AnalyticsRecommendation'
-        metadata:
-          $ref: '#/components/schemas/AnalyticsMetadata'
-
-    UsageInsightsResponse:
-      type: object
-      properties:
-        summary:
-          $ref: '#/components/schemas/UsageSummary'
-        patterns:
-          type: array
-          items:
-            $ref: '#/components/schemas/UsagePattern'
-        anomalies:
-          type: array
-          items:
-            $ref: '#/components/schemas/UsageAnomaly'
-        forecasts:
-          type: array
-          items:
-            $ref: '#/components/schemas/UsageForecast'
-        recommendations:
-          type: array
-          items:
-            type: string
-        generatedAt:
-          type: string
-          format: date-time
+      format: date-time
 ```
 
 ## Error Responses
@@ -1507,13 +1557,13 @@ components:
               summary: Validation error
               value:
                 error:
-                  code: "VALIDATION_ERROR"
-                  message: "Request validation failed"
+                  code: 'VALIDATION_ERROR'
+                  message: 'Request validation failed'
                   details:
-                    - field: "prompt"
-                      message: "Prompt must be at least 10 characters long"
-                timestamp: "2024-01-15T10:30:00Z"
-                requestId: "req-123"
+                    - field: 'prompt'
+                      message: 'Prompt must be at least 10 characters long'
+                timestamp: '2024-01-15T10:30:00Z'
+                requestId: 'req-123'
 
     Unauthorized:
       description: Authentication required
@@ -1523,10 +1573,10 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "UNAUTHORIZED"
-              message: "Valid JWT token required"
-            timestamp: "2024-01-15T10:30:00Z"
-            requestId: "req-123"
+              code: 'UNAUTHORIZED'
+              message: 'Valid JWT token required'
+            timestamp: '2024-01-15T10:30:00Z'
+            requestId: 'req-123'
 
     Forbidden:
       description: Insufficient permissions
@@ -1536,13 +1586,13 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "FORBIDDEN"
-              message: "Insufficient permissions for this operation"
+              code: 'FORBIDDEN'
+              message: 'Insufficient permissions for this operation'
               details:
-                required: "premium_subscription"
-                current: "basic_subscription"
-            timestamp: "2024-01-15T10:30:00Z"
-            requestId: "req-123"
+                required: 'premium_subscription'
+                current: 'basic_subscription'
+            timestamp: '2024-01-15T10:30:00Z'
+            requestId: 'req-123'
 
     PaymentRequired:
       description: Payment or subscription upgrade required
@@ -1552,14 +1602,14 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "PAYMENT_REQUIRED"
-              message: "This operation requires a premium subscription"
+              code: 'PAYMENT_REQUIRED'
+              message: 'This operation requires a premium subscription'
               details:
-                upgradeUrl: "https://imaginecreator.com/upgrade"
-                currentTier: "basic"
-                requiredTier: "professional"
-            timestamp: "2024-01-15T10:30:00Z"
-            requestId: "req-123"
+                upgradeUrl: 'https://imaginecreator.com/upgrade'
+                currentTier: 'basic'
+                requiredTier: 'professional'
+            timestamp: '2024-01-15T10:30:00Z'
+            requestId: 'req-123'
 
     RateLimited:
       description: Rate limit exceeded
@@ -1569,15 +1619,15 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "RATE_LIMIT_EXCEEDED"
-              message: "Rate limit exceeded for this operation"
+              code: 'RATE_LIMIT_EXCEEDED'
+              message: 'Rate limit exceeded for this operation'
               details:
                 limit: 100
                 remaining: 0
-                resetTime: "2024-01-15T11:00:00Z"
+                resetTime: '2024-01-15T11:00:00Z'
                 retryAfter: 1800
-            timestamp: "2024-01-15T10:30:00Z"
-            requestId: "req-123"
+            timestamp: '2024-01-15T10:30:00Z'
+            requestId: 'req-123'
 
     InternalServerError:
       description: Internal server error
@@ -1587,10 +1637,10 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error:
-              code: "INTERNAL_SERVER_ERROR"
-              message: "An unexpected error occurred"
-            timestamp: "2024-01-15T10:30:00Z"
-            requestId: "req-123"
+              code: 'INTERNAL_SERVER_ERROR'
+              message: 'An unexpected error occurred'
+            timestamp: '2024-01-15T10:30:00Z'
+            requestId: 'req-123'
 
   schemas:
     ErrorResponse:
@@ -1617,17 +1667,19 @@ components:
 
 ## Rate Limiting
 
-All API endpoints implement tiered rate limiting based on user membership levels:
+All API endpoints implement tiered rate limiting based on user membership
+levels:
 
 | Membership Tier | Requests/Min | Requests/Hour | Requests/Day |
-|------------------|--------------|---------------|--------------|
-| Free             | 60           | 1,000         | 10,000       |
-| Basic            | 120          | 2,000         | 20,000       |
-| Professional     | 300          | 5,000         | 50,000       |
-| Business         | 600          | 10,000        | 100,000      |
-| Enterprise       | 3,000        | 50,000        | 500,000      |
+| --------------- | ------------ | ------------- | ------------ |
+| Free            | 60           | 1,000         | 10,000       |
+| Basic           | 120          | 2,000         | 20,000       |
+| Professional    | 300          | 5,000         | 50,000       |
+| Business        | 600          | 10,000        | 100,000      |
+| Enterprise      | 3,000        | 50,000        | 500,000      |
 
 Rate limit headers are included in all responses:
+
 - `X-RateLimit-Limit`: Request limit per time window
 - `X-RateLimit-Remaining`: Remaining requests in current window
 - `X-RateLimit-Reset`: Time when rate limit resets (Unix timestamp)
@@ -1642,38 +1694,38 @@ import io from 'socket.io-client';
 // WebSocket connection with authentication
 const socket = io('ws://localhost:8092/ai-agents', {
   auth: {
-    token: localStorage.getItem('jwt_token')
-  }
+    token: localStorage.getItem('jwt_token'),
+  },
 });
 
 // Template discovery example
 async function discoverTemplates(description: string) {
   const requestId = generateUUID();
-  
+
   // Send request via WebSocket
   socket.emit('agent_request', {
     requestId,
     agentType: 'template',
     operation: 'discover_templates',
-    payload: { description, maxResults: 10 }
+    payload: { description, maxResults: 10 },
   });
 
   // Listen for response
   return new Promise((resolve, reject) => {
-    socket.on('agent_response', (data) => {
+    socket.on('agent_response', data => {
       if (data.requestId === requestId) {
         resolve(data.result);
       }
     });
 
-    socket.on('agent_error', (data) => {
+    socket.on('agent_error', data => {
       if (data.requestId === requestId) {
         reject(new Error(data.error.message));
       }
     });
 
     // Listen for progress updates
-    socket.on('agent_progress', (data) => {
+    socket.on('agent_progress', data => {
       if (data.requestId === requestId) {
         console.log(`Progress: ${data.progress}%`);
       }
@@ -1687,12 +1739,12 @@ async function generateImage(prompt: string, options: GenerationOptions) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+      Authorization: `Bearer ${localStorage.getItem('jwt_token')}`,
     },
     body: JSON.stringify({
       prompt,
-      ...options
-    })
+      ...options,
+    }),
   });
 
   if (!response.ok) {
@@ -1714,14 +1766,14 @@ class CollaborationManager {
 
   async joinSession() {
     this.socket.emit('collaboration_join', {
-      sessionId: this.sessionId
+      sessionId: this.sessionId,
     });
 
-    this.socket.on('collaboration_update', (data) => {
+    this.socket.on('collaboration_update', data => {
       this.handleCollaborativeUpdate(data);
     });
 
-    this.socket.on('collaboration_participant_joined', (data) => {
+    this.socket.on('collaboration_participant_joined', data => {
       this.handleParticipantJoined(data);
     });
   }
@@ -1733,9 +1785,9 @@ class CollaborationManager {
       operation: {
         type: 'replace',
         path: '/workflow/steps/0/parameters',
-        value: data
+        value: data,
       },
-      data
+      data,
     });
   }
 
@@ -1766,13 +1818,13 @@ class ImagineCreatorAIClient:
         self.session = aiohttp.ClientSession(
             headers={'Authorization': f'Bearer {jwt_token}'}
         )
-    
+
     async def connect_websocket(self):
         """Connect to WebSocket for real-time communication"""
-        await self.sio.connect(f'{self.base_url}/ai-agents', 
+        await self.sio.connect(f'{self.base_url}/ai-agents',
                              auth={'token': self.jwt_token})
-    
-    async def discover_templates(self, description: str, 
+
+    async def discover_templates(self, description: str,
                                max_results: int = 10) -> Dict[str, Any]:
         """Discover templates using natural language description"""
         async with self.session.post(
@@ -1786,30 +1838,30 @@ class ImagineCreatorAIClient:
                 return await response.json()
             else:
                 raise Exception(f'Template discovery failed: {response.status}')
-    
+
     async def generate_image(self, prompt: str, model: str = 'dall-e-3',
                            size: str = '1024x1024') -> Dict[str, Any]:
         """Generate image with progress tracking via WebSocket"""
         generation_id = None
-        
+
         # Set up WebSocket listeners
         @self.sio.on('generation_started')
         async def on_generation_started(data):
             nonlocal generation_id
             generation_id = data['generationId']
             print(f"Generation started: {generation_id}")
-        
+
         @self.sio.on('generation_progress')
         async def on_generation_progress(data):
             if data['generationId'] == generation_id:
                 print(f"Progress: {data['progress']}% - {data.get('message', '')}")
-        
+
         @self.sio.on('generation_completed')
         async def on_generation_completed(data):
             if data['generationId'] == generation_id:
                 print(f"Generation completed: {len(data['images'])} images")
                 return data
-        
+
         # Start generation
         async with self.session.post(
             f'{self.base_url}/generation-agent/generate',
@@ -1823,7 +1875,7 @@ class ImagineCreatorAIClient:
                 return await response.json()
             else:
                 raise Exception(f'Generation failed: {response.status}')
-    
+
     async def execute_workflow(self, workflow_definition_id: str,
                              context: Optional[Dict[str, Any]] = None) -> str:
         """Execute a workflow and return execution ID"""
@@ -1839,7 +1891,7 @@ class ImagineCreatorAIClient:
                 return result['id']
             else:
                 raise Exception(f'Workflow execution failed: {response.status}')
-    
+
     async def create_collaboration_session(self, workflow_id: str,
                                          name: str) -> str:
         """Create a collaborative session"""
@@ -1855,7 +1907,7 @@ class ImagineCreatorAIClient:
                 return result['id']
             else:
                 raise Exception(f'Session creation failed: {response.status}')
-    
+
     async def close(self):
         """Clean up connections"""
         await self.sio.disconnect()
@@ -1867,29 +1919,29 @@ async def main():
         base_url='http://localhost:8092',
         jwt_token='your-jwt-token'
     )
-    
+
     try:
         await client.connect_websocket()
-        
+
         # Discover templates
         templates = await client.discover_templates(
             "Create a modern business card design"
         )
         print(f"Found {len(templates['templates'])} templates")
-        
+
         # Generate image
         generation = await client.generate_image(
             "A professional business card with modern design"
         )
         print(f"Generation started: {generation}")
-        
+
         # Execute workflow
         execution_id = await client.execute_workflow(
             'business-card-workflow-v1',
             context={'businessName': 'TechCorp', 'industry': 'technology'}
         )
         print(f"Workflow execution: {execution_id}")
-        
+
     finally:
         await client.close()
 
@@ -1897,4 +1949,7 @@ if __name__ == '__main__':
     asyncio.run(main())
 ```
 
-This comprehensive API specification provides complete documentation for both REST and WebSocket APIs, enabling developers to integrate with the AI Agent System effectively while following OpenAPI 3.0 standards and NestJS best practices.
+This comprehensive API specification provides complete documentation for both
+REST and WebSocket APIs, enabling developers to integrate with the AI Agent
+System effectively while following OpenAPI 3.0 standards and NestJS best
+practices.

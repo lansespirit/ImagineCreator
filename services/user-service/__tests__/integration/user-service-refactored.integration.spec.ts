@@ -1,10 +1,10 @@
 import { UserService } from '../../user.service';
 import { User } from '@imagine-creator/database';
-import { 
+import {
   setupIntegrationTest,
   TestDataFactory,
   TestDatabaseSeeder,
-  testSetup
+  testSetup,
 } from '@imagine-creator/shared/testing';
 import { UserAlreadyExistsException, UserNotFoundException } from '@imagine-creator/shared';
 
@@ -16,7 +16,7 @@ describe('UserService Integration Tests', () => {
   beforeAll(async () => {
     // Centralized setup with automatic database management
     testSetup = await setupIntegrationTest('user-service');
-    
+
     // Get service from the testing module
     userService = testSetup.module.get<UserService>(UserService);
     seeder = new TestDatabaseSeeder();
@@ -37,14 +37,14 @@ describe('UserService Integration Tests', () => {
       const userData = TestDataFactory.createUserData({
         email: 'newuser@test.com',
         firstName: 'New',
-        lastName: 'User'
+        lastName: 'User',
       });
 
       const result = await userService.createUser(userData);
 
       // Use centralized assertions
       testSetup.assert.assertUserProperties(result, userData);
-      
+
       // Verify user exists in database
       await testSetup.assert.assertRecordExists(
         User,
@@ -55,16 +55,14 @@ describe('UserService Integration Tests', () => {
 
     it('should throw exception for duplicate email', async () => {
       const userData = TestDataFactory.createUserData({
-        email: 'duplicate@test.com'
+        email: 'duplicate@test.com',
       });
 
       // Create first user
       await userService.createUser(userData);
 
       // Attempt to create duplicate should fail
-      await expect(userService.createUser(userData))
-        .rejects
-        .toThrow(UserAlreadyExistsException);
+      await expect(userService.createUser(userData)).rejects.toThrow(UserAlreadyExistsException);
 
       // Verify only one user exists
       await testSetup.assert.assertRecordCount(User, 1, testSetup.dbManager);
@@ -85,9 +83,7 @@ describe('UserService Integration Tests', () => {
     it('should throw exception for non-existent ID', async () => {
       const nonExistentId = 'non-existent-id';
 
-      await expect(userService.findById(nonExistentId))
-        .rejects
-        .toThrow(UserNotFoundException);
+      await expect(userService.findById(nonExistentId)).rejects.toThrow(UserNotFoundException);
     });
   });
 
@@ -96,14 +92,14 @@ describe('UserService Integration Tests', () => {
       // Create user with known password
       const userData = TestDataFactory.createUserData({
         email: 'test@login.com',
-        password: 'plainPassword123'
+        password: 'plainPassword123',
       });
-      
+
       await userService.createUser(userData);
 
       const result = await userService.login({
         email: 'test@login.com',
-        password: 'plainPassword123'
+        password: 'plainPassword123',
       });
 
       expect(result.user.email).toBe('test@login.com');
@@ -113,25 +109,27 @@ describe('UserService Integration Tests', () => {
 
     it('should reject invalid credentials', async () => {
       const userData = TestDataFactory.createUserData({
-        email: 'test@login.com'
+        email: 'test@login.com',
       });
-      
+
       await userService.createUser(userData);
 
-      await expect(userService.login({
-        email: 'test@login.com',
-        password: 'wrongPassword'
-      })).rejects.toThrow();
+      await expect(
+        userService.login({
+          email: 'test@login.com',
+          password: 'wrongPassword',
+        })
+      ).rejects.toThrow();
     });
   });
 
   describe('updateUser', () => {
     it('should update user properties', async () => {
       const [testUser] = await seeder.seedUsers(1);
-      
+
       const updates = {
         firstName: 'Updated',
-        lastName: 'Name'
+        lastName: 'Name',
       };
 
       const result = await userService.updateUser(testUser.id, updates);
@@ -142,9 +140,9 @@ describe('UserService Integration Tests', () => {
     });
 
     it('should throw exception for non-existent user', async () => {
-      await expect(userService.updateUser('non-existent', { firstName: 'Test' }))
-        .rejects
-        .toThrow(UserNotFoundException);
+      await expect(userService.updateUser('non-existent', { firstName: 'Test' })).rejects.toThrow(
+        UserNotFoundException
+      );
     });
   });
 });

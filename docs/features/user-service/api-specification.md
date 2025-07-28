@@ -2,9 +2,13 @@
 
 ## Overview
 
-The User Service provides comprehensive REST and GraphQL APIs for user lifecycle management, authentication, authorization, and subscription services. Operating on port 8091, it serves as the foundational authentication and user context provider for all microservices in the ImagineCreator platform.
+The User Service provides comprehensive REST and GraphQL APIs for user lifecycle
+management, authentication, authorization, and subscription services. Operating
+on port 8091, it serves as the foundational authentication and user context
+provider for all microservices in the ImagineCreator platform.
 
-**Service Port**: 8091 (Reserved to avoid conflicts with other projects on shared servers)
+**Service Port**: 8091 (Reserved to avoid conflicts with other projects on
+shared servers)
 
 ## OpenAPI Specification
 
@@ -12,7 +16,8 @@ The User Service provides comprehensive REST and GraphQL APIs for user lifecycle
 openapi: 3.0.3
 info:
   title: User Service API
-  description: Comprehensive user management, authentication, and subscription APIs
+  description:
+    Comprehensive user management, authentication, and subscription APIs
   version: 1.0.0
   contact:
     name: ImagineCreator Development Team
@@ -31,18 +36,19 @@ security:
 ## Authentication Endpoints
 
 ### POST /auth/register
+
 Create a new user account with email verification.
 
 ```typescript
 // Request
 interface RegisterRequest {
-  email: string;                    // Valid email address (unique)
-  password: string;                 // Min 8 chars, mixed case, numbers, symbols
-  firstName: string;                // 1-100 characters
-  lastName: string;                 // 1-100 characters
-  acceptTerms: boolean;             // Must be true
-  marketingConsent?: boolean;       // Optional marketing emails consent
-  initialTier?: MembershipTier;     // Optional initial membership tier
+  email: string; // Valid email address (unique)
+  password: string; // Min 8 chars, mixed case, numbers, symbols
+  firstName: string; // 1-100 characters
+  lastName: string; // 1-100 characters
+  acceptTerms: boolean; // Must be true
+  marketingConsent?: boolean; // Optional marketing emails consent
+  initialTier?: MembershipTier; // Optional initial membership tier
 }
 
 // Response (201 Created)
@@ -60,12 +66,14 @@ interface RegisterResponse {
 ```
 
 **Business Rules:**
+
 - Maximum 3 registration attempts per email per hour
 - Email verification required before account activation
 - Default Free tier assigned unless otherwise specified
 - Marketing consent tracked for GDPR compliance
 
 **Validation:**
+
 ```typescript
 email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
@@ -74,16 +82,17 @@ lastName: 1-100 characters, no special chars
 ```
 
 ### POST /auth/login
+
 Authenticate user and create session with JWT tokens.
 
 ```typescript
 // Request
 interface LoginRequest {
-  email: string;                    // User email address
-  password: string;                 // User password
-  rememberMe?: boolean;             // Extended session duration
-  clientId?: string;                // Client application identifier
-  deviceId?: string;                // Device identifier for tracking
+  email: string; // User email address
+  password: string; // User password
+  rememberMe?: boolean; // Extended session duration
+  clientId?: string; // Client application identifier
+  deviceId?: string; // Device identifier for tracking
 }
 
 // Response (200 OK)
@@ -91,22 +100,22 @@ interface LoginResponse {
   user: UserResponseDto;
   tokens: AuthTokensDto;
   sessionInfo: SessionInfoDto;
-  requiresTwoFactor?: boolean;      // If 2FA enabled (future)
+  requiresTwoFactor?: boolean; // If 2FA enabled (future)
 }
 
 interface AuthTokensDto {
-  accessToken: string;              // JWT access token (15min expiry)
-  refreshToken: string;             // Refresh token (7 days expiry)
-  expiresIn: number;                // Seconds until access token expires
-  tokenType: string;                // "Bearer"
+  accessToken: string; // JWT access token (15min expiry)
+  refreshToken: string; // Refresh token (7 days expiry)
+  expiresIn: number; // Seconds until access token expires
+  tokenType: string; // "Bearer"
 }
 
 interface SessionInfoDto {
-  sessionId: string;                // Unique session identifier
-  deviceInfo: string;               // Parsed device information
-  ipAddress: string;                // Client IP address
-  location?: string;                // Geolocation if available
-  expiresAt: Date;                  // Session expiration time
+  sessionId: string; // Unique session identifier
+  deviceInfo: string; // Parsed device information
+  ipAddress: string; // Client IP address
+  location?: string; // Geolocation if available
+  expiresAt: Date; // Session expiration time
 }
 
 // Error Responses
@@ -117,6 +126,7 @@ interface SessionInfoDto {
 ```
 
 **Session Management:**
+
 - Concurrent session limits based on membership tier:
   - Free: 1 session
   - Starter: 2 sessions
@@ -125,25 +135,27 @@ interface SessionInfoDto {
   - Enterprise: Unlimited
 
 **Security Features:**
+
 - Failed login tracking (5 attempts = 15min lockout)
 - Device fingerprinting for security monitoring
 - IP-based rate limiting
 - Automatic session cleanup for expired sessions
 
 ### POST /auth/refresh
+
 Refresh access token using valid refresh token.
 
 ```typescript
 // Request
 interface RefreshRequest {
-  refreshToken: string;             // Valid refresh token
+  refreshToken: string; // Valid refresh token
 }
 
 // Response (200 OK)
 interface RefreshResponse {
-  accessToken: string;              // New JWT access token
-  refreshToken: string;             // New refresh token (rotated)
-  expiresIn: number;                // Seconds until expiration
+  accessToken: string; // New JWT access token
+  refreshToken: string; // New refresh token (rotated)
+  expiresIn: number; // Seconds until expiration
 }
 
 // Error Responses
@@ -152,22 +164,24 @@ interface RefreshResponse {
 ```
 
 **Token Rotation:**
+
 - Refresh tokens are rotated on each use
 - Old refresh tokens immediately invalidated
 - Access tokens expire after 15 minutes
 - Refresh tokens expire after 7 days
 
 ### POST /auth/logout
+
 Terminate current user session.
 
 ```typescript
 // Request Headers
-Authorization: Bearer <access_token>
+Authorization: Bearer<access_token>;
 
 // Request (Optional body for specific session)
 interface LogoutRequest {
-  sessionId?: string;               // Specific session to terminate
-  logoutAllSessions?: boolean;      // Terminate all user sessions
+  sessionId?: string; // Specific session to terminate
+  logoutAllSessions?: boolean; // Terminate all user sessions
 }
 
 // Response (204 No Content)
@@ -178,19 +192,21 @@ interface LogoutRequest {
 ```
 
 **Session Cleanup:**
+
 - Current session immediately invalidated
 - Refresh token blacklisted
 - Optional bulk session termination
 - Audit log entry created
 
 ### POST /auth/verify-email
+
 Verify user email address using verification token.
 
 ```typescript
 // Request
 interface VerifyEmailRequest {
-  token: string;                    // Email verification token
-  email: string;                    // User email for validation
+  token: string; // Email verification token
+  email: string; // User email for validation
 }
 
 // Response (200 OK)
@@ -198,7 +214,7 @@ interface VerifyEmailResponse {
   success: boolean;
   message: string;
   user: UserResponseDto;
-  autoLogin?: boolean;              // If user automatically logged in
+  autoLogin?: boolean; // If user automatically logged in
 }
 
 // Error Responses
@@ -208,19 +224,20 @@ interface VerifyEmailResponse {
 ```
 
 ### POST /auth/resend-verification
+
 Resend email verification token.
 
 ```typescript
 // Request
 interface ResendVerificationRequest {
-  email: string;                    // User email address
+  email: string; // User email address
 }
 
 // Response (200 OK)
 interface ResendVerificationResponse {
   success: boolean;
   message: string;
-  rateLimitRemaining: number;       // Remaining resend attempts
+  rateLimitRemaining: number; // Remaining resend attempts
 }
 
 // Error Responses
@@ -230,12 +247,13 @@ interface ResendVerificationResponse {
 ```
 
 ### POST /auth/forgot-password
+
 Initiate password reset flow.
 
 ```typescript
 // Request
 interface ForgotPasswordRequest {
-  email: string;                    // User email address
+  email: string; // User email address
 }
 
 // Response (200 OK) - Always returns success for security
@@ -246,14 +264,15 @@ interface ForgotPasswordResponse {
 ```
 
 ### POST /auth/reset-password
+
 Reset password using reset token.
 
 ```typescript
 // Request
 interface ResetPasswordRequest {
-  token: string;                    // Password reset token
-  newPassword: string;              // New password (meets requirements)
-  confirmPassword: string;          // Password confirmation
+  token: string; // Password reset token
+  newPassword: string; // New password (meets requirements)
+  confirmPassword: string; // Password confirmation
 }
 
 // Response (200 OK)
@@ -271,11 +290,12 @@ interface ResetPasswordResponse {
 ## User Management Endpoints
 
 ### GET /users/profile
+
 Get current user profile information.
 
 ```typescript
 // Request Headers
-Authorization: Bearer <access_token>
+Authorization: Bearer<access_token>;
 
 // Response (200 OK)
 interface UserProfileResponse {
@@ -318,24 +338,25 @@ interface UserSessionSummary {
 ```
 
 ### PUT /users/profile
+
 Update user profile information.
 
 ```typescript
 // Request
 interface UpdateProfileRequest {
-  firstName?: string;               // 1-100 characters
-  lastName?: string;                // 1-100 characters
-  avatar?: string;                  // Valid URL
+  firstName?: string; // 1-100 characters
+  lastName?: string; // 1-100 characters
+  avatar?: string; // Valid URL
   preferences?: UpdatePreferencesRequest;
 }
 
 interface UpdatePreferencesRequest {
-  language?: string;                // ISO language code
-  timezone?: string;                // IANA timezone
-  theme?: Theme;                    // UI theme preference
+  language?: string; // ISO language code
+  timezone?: string; // IANA timezone
+  theme?: Theme; // UI theme preference
   notifications?: NotificationSettings;
   privacy?: PrivacySettings;
-  currency?: string;                // ISO currency code
+  currency?: string; // ISO currency code
 }
 
 // Response (200 OK)
@@ -350,22 +371,23 @@ interface UpdateProfileResponse {
 ```
 
 ### POST /users/change-password
+
 Change user password.
 
 ```typescript
 // Request
 interface ChangePasswordRequest {
-  currentPassword: string;          // Current password for verification
-  newPassword: string;              // New password (meets requirements)
-  confirmPassword: string;          // Password confirmation
-  logoutOtherSessions?: boolean;    // Terminate other sessions
+  currentPassword: string; // Current password for verification
+  newPassword: string; // New password (meets requirements)
+  confirmPassword: string; // Password confirmation
+  logoutOtherSessions?: boolean; // Terminate other sessions
 }
 
 // Response (200 OK)
 interface ChangePasswordResponse {
   success: boolean;
   message: string;
-  sessionsTerminated?: number;      // Number of other sessions terminated
+  sessionsTerminated?: number; // Number of other sessions terminated
 }
 
 // Error Responses
@@ -374,6 +396,7 @@ interface ChangePasswordResponse {
 ```
 
 ### GET /users/sessions
+
 Get all active user sessions.
 
 ```typescript
@@ -404,11 +427,12 @@ interface UserSessionDetailDto {
 ```
 
 ### DELETE /users/sessions/{sessionId}
+
 Terminate specific user session.
 
 ```typescript
 // Path Parameters
-sessionId: string                   // Session ID to terminate
+sessionId: string; // Session ID to terminate
 
 // Response (204 No Content)
 // No response body
@@ -420,6 +444,7 @@ sessionId: string                   // Session ID to terminate
 ```
 
 ### DELETE /users/sessions
+
 Terminate all user sessions except current.
 
 ```typescript
@@ -433,6 +458,7 @@ interface TerminateSessionsResponse {
 ## Subscription Management Endpoints
 
 ### GET /users/subscription
+
 Get current user subscription details.
 
 ```typescript
@@ -479,16 +505,17 @@ interface UsageMetricsResponseDto {
 ```
 
 ### POST /users/subscription/upgrade
+
 Upgrade user subscription tier.
 
 ```typescript
 // Request
 interface UpgradeSubscriptionRequest {
-  planId: string;                   // Target subscription plan
+  planId: string; // Target subscription plan
   paymentProvider: PaymentProvider; // Stripe or PayPal
-  paymentMethodId?: string;         // Existing payment method
+  paymentMethodId?: string; // Existing payment method
   billingInterval: BillingInterval; // Monthly or Annual
-  promoCode?: string;               // Optional promotional code
+  promoCode?: string; // Optional promotional code
 }
 
 // Response (200 OK)
@@ -500,7 +527,7 @@ interface UpgradeResponse {
 }
 
 interface PaymentIntentDto {
-  clientSecret: string;             // For Stripe integration
+  clientSecret: string; // For Stripe integration
   paymentIntentId: string;
   amount: number;
   currency: string;
@@ -514,21 +541,22 @@ interface PaymentIntentDto {
 ```
 
 ### POST /users/subscription/cancel
+
 Cancel user subscription.
 
 ```typescript
 // Request
 interface CancelSubscriptionRequest {
-  reason?: string;                  // Cancellation reason
-  feedback?: string;                // User feedback
-  cancelImmediately?: boolean;      // Cancel now vs. end of period
+  reason?: string; // Cancellation reason
+  feedback?: string; // User feedback
+  cancelImmediately?: boolean; // Cancel now vs. end of period
 }
 
 // Response (200 OK)
 interface CancelResponse {
   subscription: UserSubscriptionResponseDto;
   effectiveDate: Date;
-  refundAmount?: number;            // If applicable
+  refundAmount?: number; // If applicable
   message: string;
 }
 
@@ -538,15 +566,16 @@ interface CancelResponse {
 ```
 
 ### GET /users/billing/history
+
 Get user billing history and invoices.
 
 ```typescript
 // Query Parameters
 interface BillingHistoryQuery {
-  limit?: number;                   // Max 100, default 20
-  offset?: number;                  // For pagination
-  startDate?: string;               // ISO date
-  endDate?: string;                 // ISO date
+  limit?: number; // Max 100, default 20
+  offset?: number; // For pagination
+  startDate?: string; // ISO date
+  endDate?: string; // ISO date
 }
 
 // Response (200 OK)
@@ -586,13 +615,14 @@ interface PaymentDto {
 ```
 
 ### POST /users/billing/payment-methods
+
 Add new payment method.
 
 ```typescript
 // Request
 interface AddPaymentMethodRequest {
   provider: PaymentProvider;
-  providerPaymentMethodId: string;  // From Stripe/PayPal
+  providerPaymentMethodId: string; // From Stripe/PayPal
   setAsDefault?: boolean;
 }
 
@@ -611,6 +641,7 @@ interface PaymentMethodResponse {
 ```
 
 ### GET /users/usage
+
 Get detailed usage metrics and analytics.
 
 ```typescript
@@ -618,7 +649,7 @@ Get detailed usage metrics and analytics.
 interface UsageQuery {
   period?: 'current' | 'last_month' | 'last_3_months' | 'last_year';
   granularity?: 'daily' | 'weekly' | 'monthly';
-  metrics?: string[];               // Specific metrics to include
+  metrics?: string[]; // Specific metrics to include
 }
 
 // Response (200 OK)
@@ -630,12 +661,12 @@ interface UsageResponse {
 }
 
 interface HistoricalUsageDto {
-  period: string;                   // Date or month
+  period: string; // Date or month
   imagesGenerated: number;
   templatesCreated: number;
   storageUsed: number;
   apiCalls: number;
-  cost?: number;                    // If applicable
+  cost?: number; // If applicable
 }
 
 interface UsageTrendsDto {
@@ -655,21 +686,22 @@ interface TrendData {
 ## Admin Endpoints
 
 ### GET /admin/users
+
 Get paginated list of users (Admin/SuperAdmin only).
 
 ```typescript
 // Query Parameters
 interface AdminUserQuery {
-  page?: number;                    // Default 1
-  limit?: number;                   // Max 100, default 20
-  search?: string;                  // Email or name search
-  status?: UserStatus;              // Filter by status
-  role?: UserRole;                  // Filter by role
-  tier?: MembershipTier;            // Filter by membership
+  page?: number; // Default 1
+  limit?: number; // Max 100, default 20
+  search?: string; // Email or name search
+  status?: UserStatus; // Filter by status
+  role?: UserRole; // Filter by role
+  tier?: MembershipTier; // Filter by membership
   sortBy?: 'created_at' | 'last_login_at' | 'email';
   sortOrder?: 'asc' | 'desc';
-  registeredAfter?: string;         // ISO date
-  registeredBefore?: string;        // ISO date
+  registeredAfter?: string; // ISO date
+  registeredBefore?: string; // ISO date
 }
 
 // Response (200 OK)
@@ -701,17 +733,18 @@ interface AdminUserDto {
 ```
 
 ### PUT /admin/users/{userId}/role
+
 Update user role (Admin/SuperAdmin only).
 
 ```typescript
 // Path Parameters
-userId: string
+userId: string;
 
 // Request
 interface UpdateUserRoleRequest {
   role: UserRole;
-  reason: string;                   // Required for audit trail
-  notifyUser?: boolean;             // Send notification
+  reason: string; // Required for audit trail
+  notifyUser?: boolean; // Send notification
 }
 
 // Response (200 OK)
@@ -729,15 +762,16 @@ interface UpdateRoleResponse {
 ```
 
 ### PUT /admin/users/{userId}/status
+
 Update user account status.
 
 ```typescript
 // Request
 interface UpdateUserStatusRequest {
   status: UserStatus;
-  reason: string;                   // Required for audit
+  reason: string; // Required for audit
   notifyUser?: boolean;
-  temporaryUntil?: Date;            // For temporary suspensions
+  temporaryUntil?: Date; // For temporary suspensions
 }
 
 // Response (200 OK)
@@ -745,18 +779,19 @@ interface UpdateStatusResponse {
   user: AdminUserDto;
   previousStatus: UserStatus;
   auditLogId: string;
-  affectedSessions: number;         // Sessions terminated if suspended
+  affectedSessions: number; // Sessions terminated if suspended
 }
 ```
 
 ### GET /admin/analytics/users
+
 Get user analytics and metrics.
 
 ```typescript
 // Query Parameters
 interface UserAnalyticsQuery {
   period: 'last_7_days' | 'last_30_days' | 'last_3_months' | 'last_year';
-  metrics?: string[];               // Specific metrics
+  metrics?: string[]; // Specific metrics
   groupBy?: 'day' | 'week' | 'month';
 }
 
@@ -779,14 +814,15 @@ interface UserAnalyticsResponse {
 ## WebSocket Events
 
 ### Real-time User Updates
+
 The service publishes real-time events via WebSocket for immediate UI updates.
 
 ```typescript
 // Connection
 const socket = io('ws://localhost:8091/users', {
   auth: {
-    token: accessToken
-  }
+    token: accessToken,
+  },
 });
 
 // Event Types
@@ -844,12 +880,12 @@ socket.on('usage:alert', (event: UsageEvent) => {
 ```typescript
 interface ErrorResponse {
   error: {
-    code: string;                   // Machine-readable error code
-    message: string;                // Human-readable error message
-    details?: any;                  // Additional error details
-    field?: string;                 // Field name for validation errors
-    timestamp: Date;                // Error timestamp
-    requestId: string;              // Request tracking ID
+    code: string; // Machine-readable error code
+    message: string; // Human-readable error message
+    details?: any; // Additional error details
+    field?: string; // Field name for validation errors
+    timestamp: Date; // Error timestamp
+    requestId: string; // Request tracking ID
   };
 }
 
@@ -878,41 +914,41 @@ enum ErrorCodes {
   DATABASE_ERROR = 'SYS_001',
   EXTERNAL_SERVICE_ERROR = 'SYS_002',
   RATE_LIMIT_EXCEEDED = 'SYS_003',
-  MAINTENANCE_MODE = 'SYS_004'
+  MAINTENANCE_MODE = 'SYS_004',
 }
 ```
 
 ### HTTP Status Codes
 
-| Status Code | Description | Usage |
-|-------------|-------------|-------|
-| 200 | OK | Successful operation |
-| 201 | Created | Resource created successfully |
-| 204 | No Content | Successful operation with no response body |
-| 400 | Bad Request | Invalid request data or business rule violation |
-| 401 | Unauthorized | Invalid or missing authentication |
-| 403 | Forbidden | Insufficient permissions |
-| 404 | Not Found | Requested resource not found |
-| 409 | Conflict | Resource conflict (e.g., email already exists) |
-| 422 | Unprocessable Entity | Validation errors |
-| 423 | Locked | Account temporarily locked |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | Unexpected server error |
-| 502 | Bad Gateway | External service error |
-| 503 | Service Unavailable | Service temporarily unavailable |
+| Status Code | Description           | Usage                                           |
+| ----------- | --------------------- | ----------------------------------------------- |
+| 200         | OK                    | Successful operation                            |
+| 201         | Created               | Resource created successfully                   |
+| 204         | No Content            | Successful operation with no response body      |
+| 400         | Bad Request           | Invalid request data or business rule violation |
+| 401         | Unauthorized          | Invalid or missing authentication               |
+| 403         | Forbidden             | Insufficient permissions                        |
+| 404         | Not Found             | Requested resource not found                    |
+| 409         | Conflict              | Resource conflict (e.g., email already exists)  |
+| 422         | Unprocessable Entity  | Validation errors                               |
+| 423         | Locked                | Account temporarily locked                      |
+| 429         | Too Many Requests     | Rate limit exceeded                             |
+| 500         | Internal Server Error | Unexpected server error                         |
+| 502         | Bad Gateway           | External service error                          |
+| 503         | Service Unavailable   | Service temporarily unavailable                 |
 
 ## Rate Limiting
 
 ### Default Rate Limits
 
-| Endpoint Category | Limit | Window | Scope |
-|-------------------|-------|---------|-------|
-| Authentication | 10 requests | 1 minute | IP address |
-| Registration | 3 requests | 1 hour | Email |
-| Password Reset | 5 requests | 1 hour | Email |
-| Profile Updates | 20 requests | 1 minute | User |
-| Admin Operations | 100 requests | 1 minute | User |
-| General API | 1000 requests | 1 hour | User |
+| Endpoint Category | Limit         | Window   | Scope      |
+| ----------------- | ------------- | -------- | ---------- |
+| Authentication    | 10 requests   | 1 minute | IP address |
+| Registration      | 3 requests    | 1 hour   | Email      |
+| Password Reset    | 5 requests    | 1 hour   | Email      |
+| Profile Updates   | 20 requests   | 1 minute | User       |
+| Admin Operations  | 100 requests  | 1 minute | User       |
+| General API       | 1000 requests | 1 hour   | User       |
 
 ### Rate Limit Headers
 
@@ -933,14 +969,14 @@ enum UserStatus {
   Active = 'ACTIVE',
   Inactive = 'INACTIVE',
   Suspended = 'SUSPENDED',
-  Deleted = 'DELETED'
+  Deleted = 'DELETED',
 }
 
 enum UserRole {
   User = 'USER',
   Moderator = 'MODERATOR',
   Admin = 'ADMIN',
-  SuperAdmin = 'SUPER_ADMIN'
+  SuperAdmin = 'SUPER_ADMIN',
 }
 
 enum MembershipTier {
@@ -948,7 +984,7 @@ enum MembershipTier {
   Starter = 'STARTER',
   Professional = 'PROFESSIONAL',
   Business = 'BUSINESS',
-  Enterprise = 'ENTERPRISE'
+  Enterprise = 'ENTERPRISE',
 }
 
 enum SubscriptionStatus {
@@ -956,13 +992,15 @@ enum SubscriptionStatus {
   PastDue = 'PAST_DUE',
   Canceled = 'CANCELED',
   Unpaid = 'UNPAID',
-  Trialing = 'TRIALING'
+  Trialing = 'TRIALING',
 }
 
 enum PaymentProvider {
   Stripe = 'STRIPE',
-  PayPal = 'PAYPAL'
+  PayPal = 'PAYPAL',
 }
 ```
 
-This comprehensive API specification provides all endpoints and data structures needed for complete user lifecycle management, authentication, and subscription services within the ImagineCreator platform.
+This comprehensive API specification provides all endpoints and data structures
+needed for complete user lifecycle management, authentication, and subscription
+services within the ImagineCreator platform.

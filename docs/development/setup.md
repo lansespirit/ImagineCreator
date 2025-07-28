@@ -1,15 +1,20 @@
 # Development Setup Guide
-*Complete Environment Configuration*
+
+_Complete Environment Configuration_
 
 ## Overview
 
-This comprehensive guide provides all environment setup requirements for ImagineCreator development. Follow this guide for a complete, production-ready development environment.
+This comprehensive guide provides all environment setup requirements for
+ImagineCreator development. Follow this guide for a complete, production-ready
+development environment.
 
-**Quick Start**: If you just want to get running immediately, see [01-quick-start/README.md](../01-quick-start/README.md).
+**Quick Start**: If you just want to get running immediately, see
+[01-quick-start/README.md](../01-quick-start/README.md).
 
 ## Prerequisites
 
 ### System Requirements
+
 - **Operating System**: macOS, Linux, or Windows 10/11 with WSL2
 - **Memory**: Minimum 16GB RAM (32GB recommended for full stack development)
 - **Storage**: 20GB free space minimum
@@ -19,6 +24,7 @@ This comprehensive guide provides all environment setup requirements for Imagine
 - **Git**: Version 2.30 or higher
 
 ### Required Tools
+
 ```bash
 # Verify installed versions
 node --version        # Should be 22.17.0+
@@ -30,6 +36,7 @@ git --version         # Should be 2.30+
 ## Quick Start (5 Minutes) | 快速开始（5分钟）
 
 ### 1. Clone and Install | 克隆和安装
+
 ```bash
 # Clone the repository
 git clone https://github.com/your-org/ImagineCreator.git
@@ -43,6 +50,7 @@ npm install -g @nx/cli typescript
 ```
 
 ### 2. Environment Configuration | 环境配置
+
 ```bash
 # Copy environment template
 cp .env.example .env.local
@@ -52,6 +60,7 @@ nano .env.local
 ```
 
 **Essential Environment Variables | 关键环境变量**:
+
 ```bash
 # Required for development
 NODE_ENV=development
@@ -83,6 +92,7 @@ ANALYTICS_SERVICE_PORT=8095
 ```
 
 ### 3. Start Infrastructure Services | 启动基础设施服务
+
 ```bash
 # Start PostgreSQL, Redis, Kafka, MinIO
 npm run dev:services
@@ -92,6 +102,7 @@ npm run health:check
 ```
 
 ### 4. Initialize Database | 初始化数据库
+
 ```bash
 # Run database migrations
 npm run db:migrate
@@ -104,6 +115,7 @@ npm run db:verify
 ```
 
 ### 5. Start Development Server | 启动开发服务器
+
 ```bash
 # Start all services (frontend + backend)
 npm run dev
@@ -114,7 +126,9 @@ npm run dev:web         # Frontend only
 ```
 
 ### 6. Verify Installation | 验证安装
+
 Open these URLs to verify everything is working:
+
 - **Frontend**: http://localhost:3010
 - **API Gateway**: http://localhost:8090/health
 - **API Documentation**: http://localhost:8090/api-docs
@@ -124,6 +138,7 @@ Open these URLs to verify everything is working:
 ### Database Setup
 
 #### PostgreSQL Configuration
+
 The development environment uses PostgreSQL 17 with pgvector extension:
 
 ```bash
@@ -138,6 +153,7 @@ npm run db:reset
 ```
 
 #### Database Commands Reference
+
 ```bash
 # Migration commands
 npm run db:migrate              # Run pending migrations
@@ -188,6 +204,7 @@ npm run kafka:console
 ## IDE Configuration
 
 ### VS Code Setup
+
 Recommended VS Code extensions for ImagineCreator development:
 
 ```json
@@ -205,7 +222,9 @@ Recommended VS Code extensions for ImagineCreator development:
 ```
 
 ### VS Code Settings
+
 Create `.vscode/settings.json`:
+
 ```json
 {
   "typescript.preferences.importModuleSpecifier": "relative",
@@ -222,7 +241,9 @@ Create `.vscode/settings.json`:
 ```
 
 ### Debug Configuration
+
 Create `.vscode/launch.json` for debugging:
+
 ```json
 {
   "version": "0.2.0",
@@ -244,6 +265,7 @@ Create `.vscode/launch.json` for debugging:
 ## Development Workflow
 
 ### Daily Development Commands
+
 ```bash
 # Start your development day
 npm run dev                     # Start all services
@@ -264,6 +286,7 @@ npm run test:coverage        # Generate coverage report
 ```
 
 ### Git Workflow
+
 ```bash
 # Create feature branch
 git checkout -b feature/your-feature-name
@@ -279,6 +302,7 @@ git push origin feature/your-feature-name
 ```
 
 ### Nx Monorepo Commands
+
 ```bash
 # Show project dependencies
 npm run graph
@@ -301,6 +325,7 @@ npm run clean
 ## Environment-Specific Configuration
 
 ### Development Environment
+
 ```bash
 # Development-specific settings
 NODE_ENV=development
@@ -311,6 +336,7 @@ ENABLE_SWAGGER=true
 ```
 
 ### Testing Environment
+
 ```bash
 # Testing configuration
 NODE_ENV=testing
@@ -321,6 +347,7 @@ DISABLE_RATE_LIMITING=true
 ```
 
 ### Local Production Simulation
+
 ```bash
 # Production-like settings
 NODE_ENV=production
@@ -334,6 +361,7 @@ ENABLE_SECURITY_HEADERS=true
 ### Common Issues and Solutions
 
 #### Port Conflicts
+
 ```bash
 # Check what's using ports
 lsof -i :8090  # Check API Gateway port
@@ -344,6 +372,7 @@ kill -9 $(lsof -t -i:8090)
 ```
 
 #### Database Connection Issues
+
 ```bash
 # Check database status
 docker ps | grep postgres
@@ -357,6 +386,7 @@ npm run db:reset && npm run db:migrate && npm run db:seed
 ```
 
 #### Docker Issues
+
 ```bash
 # Stop all containers
 docker-compose down
@@ -371,6 +401,7 @@ docker-compose logs postgres
 ```
 
 #### Node.js/NPM Issues
+
 ```bash
 # Clear npm cache
 npm cache clean --force
@@ -384,6 +415,7 @@ npx nx reset
 ```
 
 #### TypeScript Issues
+
 ```bash
 # Clean TypeScript build cache
 npm run clean
@@ -396,6 +428,7 @@ Cmd/Ctrl + Shift + P > "TypeScript: Restart TS Server"
 ```
 
 ### Performance Issues
+
 ```bash
 # Check system resources
 npm run system:check
@@ -408,6 +441,7 @@ npm run dev:profile
 ```
 
 ### Testing Issues
+
 ```bash
 # Clear test cache
 npm run test:clear-cache
@@ -424,13 +458,16 @@ npm run test:update-snapshots
 ### 指标系统开发配置 | Metrics System Development
 
 #### Metrics System Overview | 指标系统概述
+
 新实现的指标系统提供全面的分析和监控功能：
+
 - **使用指标** | Usage Metrics: 跟踪用户交互和功能使用情况
 - **性能指标** | Performance Metrics: 监控API响应时间和系统性能
 - **用户活动指标** | User Activity Metrics: 分析用户行为和会话数据
 - **系统指标** | System Metrics: 监控CPU、内存等系统级指标
 
 #### Metrics Dependencies | 指标系统依赖
+
 ```bash
 # Install metrics system dependencies | 安装指标系统依赖
 cd services/user-service
@@ -439,6 +476,7 @@ npm install @types/socket.io@^3.0.1 @types/xlsx@^0.0.35 --save-dev
 ```
 
 #### Metrics API Testing | 指标API测试
+
 ```bash
 # Test usage metrics | 测试使用指标
 curl -X POST http://localhost:8091/api/metrics/usage \
@@ -452,7 +490,9 @@ curl "http://localhost:8091/api/metrics/query?startDate=2024-01-01T00:00:00Z&end
 ```
 
 ### Custom Environment Variables
+
 Create `.env.local` for personal overrides:
+
 ```bash
 # Personal development preferences
 PREFERRED_EDITOR=code
@@ -465,7 +505,9 @@ GENERATION_SERVICE_GPU_ENABLED=false
 ```
 
 ### Development Aliases
+
 Add to your shell profile (`.bashrc`, `.zshrc`):
+
 ```bash
 # ImagineCreator development shortcuts
 alias ic-dev='cd ~/projects/ImagineCreator && npm run dev'
@@ -475,7 +517,9 @@ alias ic-clean='cd ~/projects/ImagineCreator && npm run clean && docker-compose 
 ```
 
 ### Docker Development
+
 For Docker-based development (optional):
+
 ```bash
 # Use development Docker environment
 docker-compose -f docker-compose.dev.yml up
@@ -491,8 +535,10 @@ npm run docker:dev
 
 After completing setup:
 
-1. **Explore the codebase**: Start with [Architecture Overview](../technical/ARCHITECTURE.md)
-2. **Review coding standards**: See [Best Practices](../best-practices/README.md)
+1. **Explore the codebase**: Start with
+   [Architecture Overview](../technical/ARCHITECTURE.md)
+2. **Review coding standards**: See
+   [Best Practices](../best-practices/README.md)
 3. **Learn the API**: Explore [API Documentation](../api/README.md)
 4. **Understand testing**: Read [Testing Strategy](./testing-strategy.md)
 5. **Set up debugging**: Configure [Debugging Tools](./debugging-guide.md)
@@ -500,15 +546,19 @@ After completing setup:
 ## Getting Help
 
 ### Documentation Resources
+
 - **Quick questions**: Check [Terminology Guide](../TERMINOLOGY.md)
 - **API issues**: See service-specific documentation in [/docs/api/](../api/)
 - **Deployment**: See [Deployment Guides](../deployment/)
-- **Troubleshooting**: Check [Testing Troubleshooting](../testing-troubleshooting-guide.md)
+- **Troubleshooting**: Check
+  [Testing Troubleshooting](../testing-troubleshooting-guide.md)
 
 ### Team Resources
+
 - **Technical questions**: Check with team leads
 - **Architecture decisions**: Review [CLAUDE.md](../../CLAUDE.md)
-- **New features**: See [Development Plan](../business/DEVELOPMENT_PLAN_AND_PROGRESS.md)
+- **New features**: See
+  [Development Plan](../business/DEVELOPMENT_PLAN_AND_PROGRESS.md)
 
 ---
 

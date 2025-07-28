@@ -2,7 +2,10 @@
 
 ## System Architecture Overview
 
-The Template Management System is designed as a microservice within the ImagineCreator platform, following domain-driven design principles with clear separation of concerns, event-driven communication, and scalable data management patterns.
+The Template Management System is designed as a microservice within the
+ImagineCreator platform, following domain-driven design principles with clear
+separation of concerns, event-driven communication, and scalable data management
+patterns.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -39,28 +42,31 @@ The Template Management System is designed as a microservice within the ImagineC
 ### 1. API Controllers
 
 #### TemplateController
+
 **Responsibilities**:
+
 - Handle HTTP requests for template CRUD operations
 - Input validation and sanitization
 - Authentication and authorization checks
 - Response formatting and error handling
 
 **Key Endpoints**:
+
 ```typescript
 @Controller('api/templates')
 export class TemplateController {
   @Post()
   @UseGuards(JwtAuthGuard)
   async createTemplate(@Body() createTemplateDto: CreateTemplateDto)
-  
+
   @Get(':id')
   @UseGuards(OptionalAuthGuard)
   async getTemplate(@Param('id') id: string, @User() user: UserDto)
-  
+
   @Put(':id')
   @UseGuards(JwtAuthGuard, OwnershipGuard)
   async updateTemplate(@Param('id') id: string, @Body() updateDto: UpdateTemplateDto)
-  
+
   @Delete(':id')
   @UseGuards(JwtAuthGuard, OwnershipGuard)
   async deleteTemplate(@Param('id') id: string)
@@ -68,32 +74,37 @@ export class TemplateController {
 ```
 
 #### SearchController
+
 **Responsibilities**:
+
 - Advanced search with semantic similarity
 - Tag-based filtering and discovery
 - Search suggestions and auto-completion
 - Performance metrics collection
 
 **Key Features**:
+
 ```typescript
 @Controller('api/templates/search')
 export class SearchController {
   @Post()
   async advancedSearch(@Body() searchDto: TemplateSearchDto)
-  
+
   @Post('similar')
   async findSimilarTemplates(@Body() similarDto: SimilarTemplatesDto)
-  
+
   @Get('suggestions')
   async getSearchSuggestions(@Query('query') query: string)
-  
+
   @Get('trending')
   async getTrendingTemplates(@Query() paginationDto: PaginationDto)
 }
 ```
 
 #### ModerationController
+
 **Responsibilities**:
+
 - Content moderation workflow management
 - AI-powered content analysis
 - Human review queue operations
@@ -102,11 +113,16 @@ export class SearchController {
 ### 2. Business Logic Services
 
 #### TemplateService
+
 **Core Business Logic**:
+
 ```typescript
 @Injectable()
 export class TemplateService {
-  async createTemplate(userId: string, createDto: CreateTemplateDto): Promise<PromptTemplate> {
+  async createTemplate(
+    userId: string,
+    createDto: CreateTemplateDto
+  ): Promise<PromptTemplate> {
     // 1. Validate input data
     // 2. Apply business rules
     // 3. Generate initial embedding
@@ -114,8 +130,12 @@ export class TemplateService {
     // 5. Save to database
     // 6. Emit creation event
   }
-  
-  async updateTemplate(id: string, userId: string, updateDto: UpdateTemplateDto): Promise<PromptTemplate> {
+
+  async updateTemplate(
+    id: string,
+    userId: string,
+    updateDto: UpdateTemplateDto
+  ): Promise<PromptTemplate> {
     // 1. Verify ownership
     // 2. Create new version
     // 3. Update embeddings if content changed
@@ -123,8 +143,11 @@ export class TemplateService {
     // 5. Update database
     // 6. Emit update event
   }
-  
-  async getTemplateWithPermissions(id: string, user?: UserDto): Promise<TemplateResponseDto> {
+
+  async getTemplateWithPermissions(
+    id: string,
+    user?: UserDto
+  ): Promise<TemplateResponseDto> {
     // 1. Fetch template from database
     // 2. Check access permissions
     // 3. Track usage analytics
@@ -134,19 +157,26 @@ export class TemplateService {
 ```
 
 #### IntelligentSearchService
+
 **Search Architecture**:
+
 ```typescript
 @Injectable()
 export class IntelligentSearchService {
-  async semanticSearch(query: string, options: SearchOptions): Promise<SearchResult[]> {
+  async semanticSearch(
+    query: string,
+    options: SearchOptions
+  ): Promise<SearchResult[]> {
     // 1. Generate query embedding
     // 2. Perform vector similarity search
     // 3. Apply filters and permissions
     // 4. Rank by relevance and popularity
     // 5. Cache results for performance
   }
-  
-  async multiDimensionalFilter(criteria: SearchCriteriaDto): Promise<SearchResult[]> {
+
+  async multiDimensionalFilter(
+    criteria: SearchCriteriaDto
+  ): Promise<SearchResult[]> {
     // 1. Build JSONB queries for tag dimensions
     // 2. Combine with other filters
     // 3. Execute optimized database query
@@ -157,22 +187,29 @@ export class IntelligentSearchService {
 ```
 
 #### EmbeddingService
+
 **Embedding Management**:
+
 ```typescript
 @Injectable()
 export class EmbeddingService {
-  async generateEmbeddings(template: PromptTemplate): Promise<TemplateEmbedding[]> {
+  async generateEmbeddings(
+    template: PromptTemplate
+  ): Promise<TemplateEmbedding[]> {
     // 1. Extract text content (title, description, prompt)
     // 2. Call OpenAI embedding API
     // 3. Store embeddings with metadata
     // 4. Cache for performance
     // 5. Update search indices
   }
-  
-  async calculateSimilarity(embedding1: number[], embedding2: number[]): Promise<number> {
+
+  async calculateSimilarity(
+    embedding1: number[],
+    embedding2: number[]
+  ): Promise<number> {
     // Cosine similarity calculation optimized for performance
   }
-  
+
   async batchProcessEmbeddings(templates: PromptTemplate[]): Promise<void> {
     // Batch processing for efficiency and cost optimization
   }
@@ -180,7 +217,9 @@ export class EmbeddingService {
 ```
 
 #### ModerationService
+
 **Content Quality Assurance**:
+
 ```typescript
 @Injectable()
 export class ModerationService {
@@ -191,8 +230,11 @@ export class ModerationService {
     // 4. Auto-approval or human queue
     // 5. Decision tracking
   }
-  
-  async processHumanReview(reviewId: string, decision: ModerationDecision): Promise<void> {
+
+  async processHumanReview(
+    reviewId: string,
+    decision: ModerationDecision
+  ): Promise<void> {
     // 1. Update template status
     // 2. Record reviewer decision
     // 3. Notify template creator
@@ -206,6 +248,7 @@ export class ModerationService {
 #### Database Schema Design
 
 **Primary Tables**:
+
 ```sql
 -- Core template table with JSONB for flexible metadata
 CREATE TABLE prompt_templates (
@@ -267,6 +310,7 @@ CREATE TABLE template_versions (
 ```
 
 **Performance Indexes**:
+
 ```sql
 -- Core template queries
 CREATE INDEX idx_templates_creator_id ON prompt_templates(creator_id);
@@ -295,6 +339,7 @@ CREATE INDEX idx_versions_created_at ON template_versions(created_at);
 #### Caching Strategy
 
 **Redis Cache Architecture**:
+
 ```typescript
 interface CacheStrategy {
   // Template caching for frequently accessed content
@@ -303,21 +348,21 @@ interface CacheStrategy {
     ttl: 3600; // 1 hour
     invalidation: 'on_update';
   };
-  
+
   // Embedding cache for search performance
   embeddingCache: {
     key: `embedding:${templateId}:${type}`;
     ttl: 86400; // 24 hours
     invalidation: 'on_content_change';
   };
-  
+
   // Search result caching
   searchCache: {
     key: `search:${hashOfCriteria}`;
     ttl: 1800; // 30 minutes
     invalidation: 'time_based';
   };
-  
+
   // User permission cache
   permissionCache: {
     key: `permissions:${userId}:${templateId}`;
@@ -330,13 +375,14 @@ interface CacheStrategy {
 ### 4. External Integrations
 
 #### OpenAI Integration Architecture
+
 ```typescript
 @Injectable()
 export class OpenAIIntegrationService {
   private readonly client: OpenAI;
   private readonly rateLimiter: RateLimiter;
   private readonly costTracker: CostTracker;
-  
+
   async generateEmbedding(text: string): Promise<number[]> {
     // 1. Rate limit check
     // 2. Token count validation
@@ -344,11 +390,11 @@ export class OpenAIIntegrationService {
     // 4. Cost tracking
     // 5. Result validation
   }
-  
+
   async batchGenerateEmbeddings(texts: string[]): Promise<number[][]> {
     // Batch processing for cost efficiency
   }
-  
+
   async analyzeContent(content: string): Promise<ContentAnalysis> {
     // Content quality and appropriateness analysis
   }
@@ -356,6 +402,7 @@ export class OpenAIIntegrationService {
 ```
 
 #### Event-Driven Architecture
+
 ```typescript
 // Kafka event patterns
 interface TemplateEvents {
@@ -364,19 +411,19 @@ interface TemplateEvents {
     creatorId: string;
     metadata: TemplateMetadata;
   };
-  
+
   'template.updated': {
     templateId: string;
     changes: FieldChange[];
     newVersion: string;
   };
-  
+
   'template.moderated': {
     templateId: string;
     status: ModerationStatus;
     reviewerId?: string;
   };
-  
+
   'template.purchased': {
     templateId: string;
     buyerId: string;
@@ -396,6 +443,7 @@ async handleTemplateCreated(data: TemplateEvents['template.created']) {
 ## Data Flow Patterns
 
 ### 1. Template Creation Flow
+
 ```mermaid
 sequenceDiagram
     User->>+TemplateController: POST /api/templates
@@ -413,6 +461,7 @@ sequenceDiagram
 ```
 
 ### 2. Semantic Search Flow
+
 ```mermaid
 sequenceDiagram
     User->>+SearchController: POST /api/templates/search
@@ -435,6 +484,7 @@ sequenceDiagram
 ```
 
 ### 3. Moderation Workflow
+
 ```mermaid
 stateDiagram-v2
     [*] --> Pending
@@ -457,6 +507,7 @@ stateDiagram-v2
 ## Scalability Architecture
 
 ### 1. Horizontal Scaling Strategy
+
 ```typescript
 interface ScalabilityConfig {
   // Service instances
@@ -469,7 +520,7 @@ interface ScalabilityConfig {
       requestRate: 1000; // per minute
     };
   };
-  
+
   // Database scaling
   database: {
     readReplicas: 3;
@@ -480,7 +531,7 @@ interface ScalabilityConfig {
       acquireTimeout: 30000;
     };
   };
-  
+
   // Cache scaling
   cache: {
     redisCluster: true;
@@ -494,9 +545,10 @@ interface ScalabilityConfig {
 ### 2. Performance Optimization
 
 **Query Optimization**:
+
 ```sql
 -- Optimized search query with proper indexing
-EXPLAIN (ANALYZE, BUFFERS) 
+EXPLAIN (ANALYZE, BUFFERS)
 SELECT t.*, e.embedding
 FROM prompt_templates t
 LEFT JOIN template_embeddings e ON t.id = e.template_id
@@ -509,6 +561,7 @@ LIMIT 20;
 ```
 
 **Connection Pooling**:
+
 ```typescript
 // TypeORM configuration for high performance
 const dataSourceConfig: DataSourceOptions = {
@@ -535,6 +588,7 @@ const dataSourceConfig: DataSourceOptions = {
 ## Security Architecture
 
 ### 1. Authentication & Authorization
+
 ```typescript
 // JWT-based authentication with role-based access control
 @Injectable()
@@ -560,6 +614,7 @@ export class OwnershipGuard implements CanActivate {
 ```
 
 ### 2. Data Protection
+
 ```typescript
 // Input sanitization and validation
 export class SecurityService {
@@ -570,11 +625,11 @@ export class SecurityService {
       allowedAttributes: {},
     });
   }
-  
+
   validateContentSafety(content: string): Promise<SafetyCheck> {
     // Content analysis for inappropriate material
   }
-  
+
   encryptSensitiveData(data: any): string {
     // AES-256 encryption for sensitive template data
   }
@@ -582,6 +637,7 @@ export class SecurityService {
 ```
 
 ### 3. Rate Limiting
+
 ```typescript
 // Multi-tier rate limiting strategy
 const rateLimitConfig = {
@@ -607,6 +663,7 @@ const rateLimitConfig = {
 ## Monitoring and Observability
 
 ### 1. Metrics Collection
+
 ```typescript
 // Prometheus metrics for system monitoring
 export class MetricsService {
@@ -615,13 +672,13 @@ export class MetricsService {
     help: 'Total number of templates created',
     labelNames: ['creator_tier', 'category'],
   });
-  
+
   private readonly searchLatencyHistogram = new Histogram({
     name: 'search_duration_seconds',
     help: 'Template search duration',
     buckets: [0.1, 0.5, 1.0, 2.0, 5.0],
   });
-  
+
   private readonly embeddingCostGauge = new Gauge({
     name: 'embedding_cost_usd',
     help: 'Total cost of OpenAI embeddings',
@@ -630,6 +687,7 @@ export class MetricsService {
 ```
 
 ### 2. Health Checks
+
 ```typescript
 @Injectable()
 export class HealthService {
@@ -651,7 +709,6 @@ export class HealthService {
 
 ---
 
-**Architecture Status**: Production Ready
-**Scalability Target**: 10,000 concurrent users
-**Performance Target**: 99.9% availability, <500ms response time
-**Security Level**: Enterprise grade with comprehensive audit logging
+**Architecture Status**: Production Ready **Scalability Target**: 10,000
+concurrent users **Performance Target**: 99.9% availability, <500ms response
+time **Security Level**: Enterprise grade with comprehensive audit logging

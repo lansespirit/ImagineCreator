@@ -2,13 +2,17 @@
 
 ## API Overview
 
-The Notification Service provides comprehensive multi-channel communication capabilities through RESTful APIs, GraphQL queries, and WebSocket connections. The service supports email, SMS, push notifications, in-app messaging, and webhook delivery with advanced templating, user preference management, and real-time analytics.
+The Notification Service provides comprehensive multi-channel communication
+capabilities through RESTful APIs, GraphQL queries, and WebSocket connections.
+The service supports email, SMS, push notifications, in-app messaging, and
+webhook delivery with advanced templating, user preference management, and
+real-time analytics.
 
 **Base URL**: `https://api.imaginecreator.com/notifications/v1`  
 **Service Port**: `8096`  
 **Protocol**: HTTPS with TLS 1.3  
 **Authentication**: JWT Bearer tokens  
-**Rate Limiting**: 1000 requests per minute per user  
+**Rate Limiting**: 1000 requests per minute per user
 
 ## Core API Endpoints
 
@@ -42,6 +46,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -110,6 +115,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 202 Accepted
 Content-Type: application/json
@@ -139,6 +145,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -203,6 +210,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -296,6 +304,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
@@ -337,6 +346,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -390,6 +400,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -433,6 +444,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -530,6 +542,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -616,6 +629,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
@@ -635,7 +649,7 @@ Content-Type: application/json
         "estimatedRecipients": 4125
       },
       {
-        "name": "discount_50", 
+        "name": "discount_50",
         "estimatedRecipients": 4125
       },
       {
@@ -660,6 +674,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -749,6 +764,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -837,6 +853,7 @@ Authorization: Bearer {jwt_token}
 ```
 
 **Response:**
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -905,30 +922,30 @@ type Query {
     pagination: PaginationInput
     sort: NotificationSort
   ): NotificationConnection!
-  
+
   # Template queries
   template(id: ID!): Template
   templates(
     filter: TemplateFilter
     pagination: PaginationInput
   ): TemplateConnection!
-  
+
   # User preference queries
   userPreferences(userId: ID!): UserPreferences
-  
+
   # Campaign queries
   campaign(id: ID!): Campaign
   campaigns(
     filter: CampaignFilter
     pagination: PaginationInput
   ): CampaignConnection!
-  
+
   # Analytics queries
   notificationAnalytics(
     filter: AnalyticsFilter
     groupBy: GroupByOption
   ): NotificationAnalytics!
-  
+
   realTimeMetrics: RealTimeMetrics!
 }
 
@@ -937,19 +954,19 @@ type Mutation {
   sendNotification(input: SendNotificationInput!): SendNotificationResult!
   sendBulkNotification(input: BulkNotificationInput!): BulkNotificationResult!
   cancelNotification(id: ID!, reason: String): CancelNotificationResult!
-  
+
   # Template mutations
   createTemplate(input: CreateTemplateInput!): Template!
   updateTemplate(id: ID!, input: UpdateTemplateInput!): Template!
   deleteTemplate(id: ID!): DeleteResult!
   testTemplate(id: ID!, input: TestTemplateInput!): TemplateTestResult!
-  
+
   # Preference mutations
   updateUserPreferences(
     userId: ID!
     input: UpdatePreferencesInput!
   ): UserPreferences!
-  
+
   # Campaign mutations
   createCampaign(input: CreateCampaignInput!): Campaign!
   updateCampaign(id: ID!, input: UpdateCampaignInput!): Campaign!
@@ -961,13 +978,13 @@ type Mutation {
 type Subscription {
   # Real-time notification status updates
   notificationStatusUpdated(notificationId: ID!): NotificationStatusUpdate!
-  
+
   # Campaign progress updates
   campaignProgressUpdated(campaignId: ID!): CampaignProgress!
-  
+
   # Real-time metrics
   realTimeMetricsUpdated: RealTimeMetrics!
-  
+
   # Template test results
   templateTestCompleted(testId: ID!): TemplateTestResult!
 }
@@ -1224,28 +1241,32 @@ query GetUserPreferences($userId: ID!) {
 const ws = new WebSocket('wss://api.imaginecreator.com/notifications/ws');
 
 // Authentication
-ws.onopen = function() {
-  ws.send(JSON.stringify({
-    type: 'auth',
-    token: 'your_jwt_token_here'
-  }));
+ws.onopen = function () {
+  ws.send(
+    JSON.stringify({
+      type: 'auth',
+      token: 'your_jwt_token_here',
+    })
+  );
 };
 
 // Handle authentication response
-ws.onmessage = function(event) {
+ws.onmessage = function (event) {
   const message = JSON.parse(event.data);
-  
+
   if (message.type === 'auth_success') {
     console.log('WebSocket authenticated successfully');
-    
+
     // Subscribe to notification updates
-    ws.send(JSON.stringify({
-      type: 'subscribe',
-      channel: 'notification_updates',
-      filter: {
-        userId: 'user_123'
-      }
-    }));
+    ws.send(
+      JSON.stringify({
+        type: 'subscribe',
+        channel: 'notification_updates',
+        filter: {
+          userId: 'user_123',
+        },
+      })
+    );
   }
 };
 ```
@@ -1254,16 +1275,18 @@ ws.onmessage = function(event) {
 
 ```javascript
 // Subscribe to specific notification updates
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'notification_status',
-  notificationId: 'notif_1234567890_xyz789'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'notification_status',
+    notificationId: 'notif_1234567890_xyz789',
+  })
+);
 
 // Handle notification status updates
-ws.onmessage = function(event) {
+ws.onmessage = function (event) {
   const message = JSON.parse(event.data);
-  
+
   if (message.type === 'notification_status_update') {
     console.log('Notification update:', message.data);
     // {
@@ -1281,16 +1304,18 @@ ws.onmessage = function(event) {
 
 ```javascript
 // Subscribe to campaign progress
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'campaign_progress',
-  campaignId: 'camp_1234567890_holiday'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'campaign_progress',
+    campaignId: 'camp_1234567890_holiday',
+  })
+);
 
 // Handle campaign progress updates
-ws.onmessage = function(event) {
+ws.onmessage = function (event) {
   const message = JSON.parse(event.data);
-  
+
   if (message.type === 'campaign_progress_update') {
     console.log('Campaign progress:', message.data);
     // {
@@ -1312,15 +1337,17 @@ ws.onmessage = function(event) {
 
 ```javascript
 // Subscribe to real-time metrics
-ws.send(JSON.stringify({
-  type: 'subscribe',
-  channel: 'realtime_metrics'
-}));
+ws.send(
+  JSON.stringify({
+    type: 'subscribe',
+    channel: 'realtime_metrics',
+  })
+);
 
 // Handle metrics updates (sent every 30 seconds)
-ws.onmessage = function(event) {
+ws.onmessage = function (event) {
   const message = JSON.parse(event.data);
-  
+
   if (message.type === 'metrics_update') {
     console.log('Real-time metrics:', message.data);
     // {
@@ -1345,7 +1372,7 @@ import { NotificationClient } from '@imaginecreator/notification-sdk';
 const client = new NotificationClient({
   baseUrl: 'https://api.imaginecreator.com/notifications/v1',
   apiKey: 'your_api_key_here',
-  timeout: 30000
+  timeout: 30000,
 });
 
 // Send notification
@@ -1357,9 +1384,9 @@ const result = await client.notifications.send({
   variables: {
     userName: 'John Doe',
     imageName: 'Sunset Landscape',
-    imageUrl: 'https://cdn.imaginecreator.com/images/abc123.jpg'
+    imageUrl: 'https://cdn.imaginecreator.com/images/abc123.jpg',
   },
-  priority: 'normal'
+  priority: 'normal',
 });
 
 console.log('Notification sent:', result.notificationId);
@@ -1370,11 +1397,15 @@ console.log('Status:', status.overallStatus);
 
 // Subscribe to real-time updates
 client.websocket.connect();
-client.websocket.subscribe('notification_updates', {
-  userId: 'user_123'
-}, (update) => {
-  console.log('Notification update:', update);
-});
+client.websocket.subscribe(
+  'notification_updates',
+  {
+    userId: 'user_123',
+  },
+  update => {
+    console.log('Notification update:', update);
+  }
+);
 
 // Create template
 const template = await client.templates.create({
@@ -1384,13 +1415,13 @@ const template = await client.templates.create({
     email: {
       subject: 'Welcome to {{companyName}}!',
       html: '<h1>Welcome {{userName}}!</h1>',
-      from: 'welcome@imaginecreator.com'
-    }
+      from: 'welcome@imaginecreator.com',
+    },
   },
   variables: [
     { name: 'userName', type: 'string', required: true },
-    { name: 'companyName', type: 'string', required: true }
-  ]
+    { name: 'companyName', type: 'string', required: true },
+  ],
 });
 
 // Test template
@@ -1398,9 +1429,9 @@ const testResult = await client.templates.test(template.templateId, {
   channel: 'email',
   variables: {
     userName: 'Test User',
-    companyName: 'ImagineCreator'
+    companyName: 'ImagineCreator',
   },
-  testRecipient: 'test@example.com'
+  testRecipient: 'test@example.com',
 });
 
 console.log('Template test result:', testResult.validation);
@@ -1523,21 +1554,21 @@ curl -X POST https://api.imaginecreator.com/notifications/v1/templates \
 
 ### HTTP Status Codes
 
-| Status Code | Description | Example Response |
-|-------------|-------------|------------------|
-| 200 | Success | Request completed successfully |
-| 201 | Created | Resource created successfully |
-| 202 | Accepted | Request accepted for processing |
-| 400 | Bad Request | Invalid request parameters |
-| 401 | Unauthorized | Invalid or missing authentication |
-| 403 | Forbidden | Insufficient permissions |
-| 404 | Not Found | Resource not found |
-| 409 | Conflict | Resource already exists |
-| 422 | Unprocessable Entity | Validation errors |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | Server error |
-| 502 | Bad Gateway | External service error |
-| 503 | Service Unavailable | Service temporarily unavailable |
+| Status Code | Description           | Example Response                  |
+| ----------- | --------------------- | --------------------------------- |
+| 200         | Success               | Request completed successfully    |
+| 201         | Created               | Resource created successfully     |
+| 202         | Accepted              | Request accepted for processing   |
+| 400         | Bad Request           | Invalid request parameters        |
+| 401         | Unauthorized          | Invalid or missing authentication |
+| 403         | Forbidden             | Insufficient permissions          |
+| 404         | Not Found             | Resource not found                |
+| 409         | Conflict              | Resource already exists           |
+| 422         | Unprocessable Entity  | Validation errors                 |
+| 429         | Too Many Requests     | Rate limit exceeded               |
+| 500         | Internal Server Error | Server error                      |
+| 502         | Bad Gateway           | External service error            |
+| 503         | Service Unavailable   | Service temporarily unavailable   |
 
 ### Error Response Format
 
@@ -1564,16 +1595,16 @@ curl -X POST https://api.imaginecreator.com/notifications/v1/templates \
 
 ### Common Error Codes
 
-| Error Code | Description | Resolution |
-|------------|-------------|------------|
-| `AUTHENTICATION_FAILED` | Invalid JWT token | Refresh token or re-authenticate |
-| `PERMISSION_DENIED` | Insufficient permissions | Check user role and permissions |
-| `RATE_LIMIT_EXCEEDED` | Too many requests | Implement exponential backoff |
-| `TEMPLATE_NOT_FOUND` | Template doesn't exist | Verify template ID |
-| `INVALID_RECIPIENT` | Recipient validation failed | Check recipient format |
-| `PROVIDER_ERROR` | External provider failure | Retry with backoff |
-| `QUOTA_EXCEEDED` | Account limits reached | Upgrade plan or reduce usage |
-| `VALIDATION_ERROR` | Request validation failed | Fix request parameters |
+| Error Code              | Description                 | Resolution                       |
+| ----------------------- | --------------------------- | -------------------------------- |
+| `AUTHENTICATION_FAILED` | Invalid JWT token           | Refresh token or re-authenticate |
+| `PERMISSION_DENIED`     | Insufficient permissions    | Check user role and permissions  |
+| `RATE_LIMIT_EXCEEDED`   | Too many requests           | Implement exponential backoff    |
+| `TEMPLATE_NOT_FOUND`    | Template doesn't exist      | Verify template ID               |
+| `INVALID_RECIPIENT`     | Recipient validation failed | Check recipient format           |
+| `PROVIDER_ERROR`        | External provider failure   | Retry with backoff               |
+| `QUOTA_EXCEEDED`        | Account limits reached      | Upgrade plan or reduce usage     |
+| `VALIDATION_ERROR`      | Request validation failed   | Fix request parameters           |
 
 ## Rate Limiting
 
@@ -1588,12 +1619,12 @@ X-RateLimit-Window: 60
 
 ### Rate Limit Tiers
 
-| Endpoint Category | Free Tier | Premium Tier | Enterprise |
-|-------------------|-----------|--------------|------------|
-| Send Notification | 100/hour | 1000/hour | 10000/hour |
-| Bulk Operations | 10/day | 100/day | 1000/day |
-| Template Operations | 50/hour | 500/hour | 2000/hour |
-| Analytics Queries | 100/hour | 1000/hour | 5000/hour |
+| Endpoint Category   | Free Tier | Premium Tier | Enterprise |
+| ------------------- | --------- | ------------ | ---------- |
+| Send Notification   | 100/hour  | 1000/hour    | 10000/hour |
+| Bulk Operations     | 10/day    | 100/day      | 1000/day   |
+| Template Operations | 50/hour   | 500/hour     | 2000/hour  |
+| Analytics Queries   | 100/hour  | 1000/hour    | 5000/hour  |
 
 ## Security
 
@@ -1613,4 +1644,8 @@ X-RateLimit-Window: 60
 - **GDPR compliance** with right to deletion
 - **SOC 2 Type II** certified infrastructure
 
-This comprehensive API specification provides complete coverage of the Notification Service's capabilities, including RESTful APIs, GraphQL queries, WebSocket connections, and client SDKs. The specification supports enterprise-level multi-channel communication with advanced features like A/B testing, real-time analytics, and comprehensive template management.
+This comprehensive API specification provides complete coverage of the
+Notification Service's capabilities, including RESTful APIs, GraphQL queries,
+WebSocket connections, and client SDKs. The specification supports
+enterprise-level multi-channel communication with advanced features like A/B
+testing, real-time analytics, and comprehensive template management.
