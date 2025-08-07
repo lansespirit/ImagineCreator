@@ -23,17 +23,24 @@ pnpm-debug.log*
 
 # Frontend Build Outputs
 dist/
+**/dist/
 build/
+**/build/
 .next/
+**/.next/
 out/
+**/out/
 .svelte-kit/
+**/.svelte-kit/
 .nuxt/
+**/.nuxt/
 .vuepress/dist/
 
 # Backend Build Outputs
 backend/dist/
 backend/build/
 backend/lib/
+**/lib/
 
 # Coverage & Testing Artifacts
 coverage/
