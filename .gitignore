@@ -1,84 +1,233 @@
-# Dependencies
+# =============================================================================
+# ImagineCreator - Modular Monolith Architecture .gitignore
+# =============================================================================
+
+# =============================================================================
+# Dependencies & Package Managers
+# =============================================================================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
-package-lock.json
+.yarn/
+.yarnrc.yml
 
-# Production builds
+# Lock files (keep for dependency consistency)
+# Note: Lock files are kept in version control for reproducible builds
+
+# =============================================================================
+# Build Outputs & Artifacts
+# =============================================================================
+
+# Frontend Build Outputs
 dist/
 build/
 .next/
 out/
+.svelte-kit/
+.nuxt/
+.vuepress/dist/
 
-# Nx monorepo specific
+# Backend Build Outputs
+backend/dist/
+backend/build/
+backend/lib/
+
+# Coverage & Testing Artifacts
+coverage/
+.nyc_output/
+.jest/
+jest-cache/
+test-results/
+playwright-report/
+
+# TypeScript Build Info
+*.tsbuildinfo
+.tsc-cache/
+
+# =============================================================================
+# Nx Monorepo Specific
+# =============================================================================
 .nx/cache/
 .nx/workspace-data/
+.nx/installation/
+
+# Application-specific outputs
 apps/**/dist/
 apps/**/.next/
 apps/**/out/
 apps/**/build/
 apps/**/coverage/
-services/**/dist/
-services/**/coverage/
-packages/**/dist/
-packages/**/coverage/
 
-# Environment variables
+# Backend-specific outputs (legacy patterns for safety)
+backend/**/dist/
+backend/**/coverage/
+backend/**/*.tsbuildinfo
+
+# =============================================================================
+# Environment Variables & Secrets
+# =============================================================================
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*.local
 
-# IDE
-.vscode/
+# Environment templates (keep for documentation)
+!.env.template
+!.env.example
+!.env.prod.template
+
+# Security keys and certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+.secrets/
+
+# =============================================================================
+# Development Environment
+# =============================================================================
+
+# IDE & Editor files
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
 .idea/
 *.swp
 *.swo
 *~
+.project
+.classpath
+.settings/
 
-# OS
+# Keep useful VSCode files
+!.vscode/tasks.json
+!.vscode/recommended-extensions.json
+
+# =============================================================================
+# Operating System Files
+# =============================================================================
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+Desktop.ini
 
-# Logs
-*.log
+# =============================================================================
+# Logs & Runtime Data
+# =============================================================================
 logs/
-*.tgz
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
 
 # Runtime data
-pids
+pids/
 *.pid
 *.seed
 *.pid.lock
 
-# Coverage directory used by tools like istanbul
-coverage/
-.nyc_output/
+# Archive files
+*.tgz
+*.tar.gz
+*.zip
+*.rar
 
-# TypeScript
-*.tsbuildinfo
+# =============================================================================
+# Database Files
+# =============================================================================
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
 
-# Testing
-.jest/
-jest-cache/
+# Database data directories
+pg_data/
+postgresql_data/
+mysql_data/
+redis_data/
+mongodb_data/
 
-# Optional npm cache directory
-.npm
+# Database dumps and backups
+*.sql.backup
+*.dump
+*.backup
 
-# Optional eslint cache
+# =============================================================================
+# Infrastructure & Docker
+# =============================================================================
+# Docker override files
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Docker volumes and data
+docker-volumes/
+data/
+volumes/
+
+# Container data
+minio_data/
+.minio/
+elasticsearch_data/
+prometheus_data/
+grafana_data/
+
+# Kubernetes
+*.kubeconfig
+kubeconfig.*
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+terraform.tfvars.json
+
+# =============================================================================
+# Caching & Temporary Files
+# =============================================================================
+# General cache directories
+.cache/
+.tmp/
+tmp/
+temp/
+.parcel-cache/
+
+# ESLint cache
 .eslintcache
 
-# Cache directories
-.cache
-.parcel-cache
+# Prettier cache
+.prettierignore.cache
+
+# Next.js cache
+.next/
+
+# Storybook
+storybook-static/
+
+# React Testing Library
+.rtl-cache/
+
+# Webpack cache
 .rpt2_cache/
 .rts2_cache_cjs/
 .rts2_cache_es/
 .rts2_cache_umd/
+
+# Optional npm cache directory
+.npm
 
 # Optional REPL history
 .node_repl_history
@@ -86,15 +235,44 @@ jest-cache/
 # Yarn Integrity file
 .yarn-integrity
 
-# Next.js specific
-.next
+# =============================================================================
+# Application Specific
+# =============================================================================
 
-# Other framework builds
-.nuxt
-.vuepress/dist
+# File uploads and user content
+uploads/
+user-content/
+static-files/
+media/
+public/uploads/
 
-# Serverless directories
+# Generated files
+generated/
+schema.graphql
+openapi.json
+swagger.json
+
+# AI/ML models and data
+models/
+*.model
+*.pkl
+*.h5
+*.onnx
+training-data/
+
+# =============================================================================
+# Development Tools & Services
+# =============================================================================
+
+# Storybook files (keep source, ignore build)
+storybook-static/
+
+# Bundle analyzer
+.webpack-bundle-analyzer/
+
+# Serverless framework
 .serverless/
+.sls/
 
 # FuseBox cache
 .fusebox/
@@ -105,57 +283,106 @@ jest-cache/
 # TernJS port file
 .tern-port
 
-# Stores VSCode versions used for testing VSCode extensions
-.vscode-test
+# VSCode extension testing
+.vscode-test/
+.vscode-test-web/
 
-# Docker & Infrastructure
-docker-compose.override.yml
-docker-volumes/
-data/
+# =============================================================================
+# Monitoring & Analytics
+# =============================================================================
+# Performance monitoring
+performance-data/
+metrics/
+traces/
 
-# Database files
-*.db
-*.sqlite
-pg_data/
-postgresql_data/
-redis_data/
+# Error tracking
+error-logs/
+crash-reports/
 
-# MinIO/S3 storage
-minio_data/
-.minio/
+# =============================================================================
+# Documentation Build Artifacts
+# =============================================================================
+# Docusaurus
+.docusaurus/
+docs/build/
 
-# Kafka logs
+# GitBook
+_book/
+.gitbook/
+
+# VuePress
+.vuepress/dist/
+
+# =============================================================================
+# Miscellaneous
+# =============================================================================
+# Archives and compressed files
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.war
+*.ear
+*.sar
+*.class
+
+# Temporary package files
+*.tmp
+
+# Backup files
+*.bak
+*.old
+*.orig
+*~
+
+# Lock files for services
+*.lock
+
+# PID files
+*.pid
+
+# =============================================================================
+# Legacy Patterns (from microservices architecture)
+# =============================================================================
+# Keep these for safety during transition
+services/**/dist/
+services/**/coverage/
+packages/**/dist/
+packages/**/coverage/
+
+# Kafka data (legacy - now simplified)
 kafka_data/
 kafka-logs/
 zookeeper_data/
 
-# Monitoring data
-prometheus_data/
-grafana_data/
+# =============================================================================
+# IMPORTANT: Keep these files in version control
+# =============================================================================
+# Configuration templates
+!*.template
+!*.example
+!**/README.md
+!**/CHANGELOG.md
 
-# Terraform
-*.tfstate
-*.tfstate.backup
-.terraform/
+# Infrastructure as Code
+!infrastructure/**/*.yml
+!infrastructure/**/*.yaml
+!infrastructure/**/*.json
+!docker-compose.*.yml
 
-# Kubernetes
-*.kubeconfig
+# Documentation
+!docs/**/*.md
+!docs/**/*.json
+!docs/**/*.yml
 
-# Temporary files
-tmp/
-temp/
-
-# Upload files
-uploads/
-
-# Certificate files
-*.pem
-*.key
-*.crt
-
-# Backup files
-*.backup
-
-# Generated files
-generated/
-schema.graphql
+# Project configuration
+!nx.json
+!package.json
+!tsconfig*.json
+!jest.config*
+!tailwind.config*
+!next.config*
+!vite.config*
+!rollup.config*
+!webpack.config*
