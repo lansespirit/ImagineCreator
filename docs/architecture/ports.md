@@ -26,6 +26,7 @@ other running services or frameworks.
 | **Template Service**   | 8083          | **8093**         | Internal only         | ✅ Template management |
 | **Generation Service** | 8084          | **8094**         | Internal only         | ✅ Image generation    |
 | **Analytics Service**  | 8085          | **8095**         | Internal only         | ✅ Metrics & analytics |
+| **Notification Service** | 8086       | **8098**         | Internal only         | ✅ Email & push notifications |
 
 ### Infrastructure Services
 
@@ -287,6 +288,7 @@ static_configs:
       - 'localhost:8093' # Template service metrics
       - 'localhost:8094' # Generation service metrics
       - 'localhost:8095' # Analytics service metrics
+      - 'localhost:8098' # Notification service metrics
 ```
 
 ## Migration Notes

@@ -20,7 +20,6 @@ module.exports = {
   moduleNameMapping: {
     '^@imagine-creator/shared$': '<rootDir>/../../packages/shared/src/index.ts',
     '^@imagine-creator/database$': '<rootDir>/../../packages/database/src/index.ts',
-    '^@imagine-creator/server-shared$': '<rootDir>/../../packages/server-shared/src/index.ts',
     '^@imagine-creator/config$': '<rootDir>/../../packages/config/src/index.ts',
     '^@imagine-creator/ui$': '<rootDir>/../../apps/ui/src/index.ts',
   },

@@ -9,10 +9,7 @@
 
 // Example: User Controller with i18n support import { Controller, Get, Post,
 Body, UseGuards, UseInterceptors } from '@nestjs/common'; import { I18nService }
-from 'nestjs-i18n'; import { Locale, LocalizedResponse, I18nCtx } from
-'@imagine-creator/server-shared/i18n'; import { I18nResponseInterceptor,
-I18nErrorInterceptor } from '@imagine-creator/server-shared/i18n'; import {
-I18nGuard, SupportedLocales } from '@imagine-creator/server-shared/i18n';
+from 'nestjs-i18n';
 
 @Controller('users') @UseInterceptors(I18nResponseInterceptor,
 I18nErrorInterceptor) export class UserController { constructor(private readonly

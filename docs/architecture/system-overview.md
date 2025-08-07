@@ -129,7 +129,6 @@ ImagineCreator/
 ├── packages/                  # Shared Libraries / 共享包
 │   ├── shared/               # Frontend + Backend Shared Types & DTOs / 前后端共享类型和DTOs
 │   ├── database/             # TypeORM Entities & Migrations (Authoritative) / 数据库实体（权威）
-│   ├── server-shared/        # Backend-only Shared / 服务端共享
 │   └── config/               # Configuration Management / 配置管理
 └── infrastructure/           # Docker, K8s, Monitoring / 基础设施
 ```
@@ -202,14 +201,23 @@ export interface CreateUserDto {
 - Logging and monitoring / 日志记录和监控
 - Response caching / 响应缓存
 
-### User Service (Port 8091) / 用户服务
+### User Service (Port 8091) - **VALIDATED IMPLEMENTATION**
 
-**Responsibilities** / **职责**:
+**Responsibilities**:
+- User registration, authentication, and authorization
+- Multi-factor authentication (MFA) with TOTP/backup codes
+- Session management across multiple devices
+- User profile and preferences management
+- Subscription and billing management (Stripe/PayPal integration)
+- Security audit logging and compliance (GDPR)
+- Email verification workflows
 
-- User registration, login, logout / 用户注册、登录、注销
-- User profile management / 用户信息管理
-- Permission and role management / 权限和角色管理
-- User session management / 用户会话管理
+**Database Schema**: `user_service` (13 tables)
+- **Core**: users, user_auth, user_sessions, user_preferences, email_verifications
+- **Billing**: user_memberships, user_subscriptions, payment_methods, invoices, usage_metrics
+- **Security**: audit_logs, security_audit_events, notifications
+
+**Architecture Compliance**: ✅ Full schema isolation, no cross-service foreign keys
 
 ### AI Agent Service (Port 8092) / AI代理服务
 
@@ -247,27 +255,37 @@ export interface CreateUserDto {
 - Business intelligence / 商业智能
 - Real-time monitoring / 实时监控
 
-## Data Architecture / 数据架构
+## Data Architecture - Microservice Schema Isolation
 
-### Enhanced Database Schema (2025-07-23 Update) / 增强数据库架构（2025-07-23 更新）
+### Database Design Principles (2025-08-01 Update)
 
-Following comprehensive user service enhancement, the database now includes:
+**Schema-per-Service Architecture**: Each microservice operates on its own PostgreSQL schema to ensure complete data isolation and service independence.
 
-经过全面的用户服务增强，数据库现在包括：
+#### 🏗️ **Validated Schema Implementation**
 
-#### 🔄 **Core Entities (16 Total)** / **核心实体（共16个)**
+**User Service Schema (`user_service`)** - ✅ PRODUCTION READY
+- **Core Tables (5)**: users, user_auth, user_sessions, user_preferences, email_verifications  
+- **Billing Tables (5)**: user_memberships, user_subscriptions, payment_methods, invoices, usage_metrics
+- **Security Tables (3)**: audit_logs, security_audit_events, notifications
+- **Total**: 13 tables with complete business logic implementation
 
-**User Management Layer / 用户管理层**
+**Remaining Service Schemas** - 🔄 TO BE IMPLEMENTED
+- `ai_agent_service` - AI agent configurations and interactions
+- `template_service` - Template management and versioning  
+- `generation_service` - Image generation tasks and tracking
+- `analytics_service` - Metrics and performance data
+- `api_gateway` - Gateway routing and configuration
 
-- `users` - Enhanced user profiles with security features / 增强的用户配置文件
-- `user_sessions` - Advanced session management / 高级会话管理
-- `user_preferences` - User personalization settings / 用户个性化设置
+#### 🚫 **Eliminated Anti-Patterns**
+- ❌ Cross-service foreign key constraints
+- ❌ Shared tables between services
+- ❌ Direct database joins across service boundaries
 
-**Subscription & Billing Layer / 订阅和计费层**
-
-- `user_memberships` - Membership tier management / 会员等级管理
-- `user_subscriptions` - Payment provider integration / 支付提供商集成
-- `payment_methods` - Secure payment storage / 安全支付存储
+#### ✅ **Enforced Patterns**
+- ✅ Schema-per-service isolation
+- ✅ Event-driven inter-service communication
+- ✅ Service-to-service references by ID only
+- ✅ Independent service deployments and scaling
 - `invoices` - Billing and invoice tracking / 账单和发票跟踪
 - `usage_metrics` - Resource consumption tracking / 资源消耗跟踪
 

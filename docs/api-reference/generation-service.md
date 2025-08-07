@@ -1,19 +1,47 @@
-# Generation Service API 文档
+# Generation Service API Documentation
 
-## 概述
+_Advanced AI Image Generation & Processing Engine_
 
-Generation
-Service是ImagineCreator的核心图像生成服务，负责协调多种AI模型进行高质量图像创作。服务支持多种生成模式、实时进度追踪、批量处理和高级图像编辑功能。
+## Service Overview
 
-## 服务信息
+The Generation Service is ImagineCreator's core AI image creation engine, providing state-of-the-art text-to-image generation, image editing, and advanced processing capabilities. This service orchestrates multiple AI models to deliver professional-quality visual content at scale.
 
-- **服务名称**: Generation Service
-- **版本**: v1.0
-- **端口**: 8094
-- **基础URL**: `/api/v1/generation`
-- **健康检查**: `GET /health`
-- **OpenAPI文档**: `/api-docs`
-- **WebSocket端点**: `ws://localhost:8094/ws`
+### Service Information
+- **Service Name**: Generation Service  
+- **Version**: v1.0
+- **Port**: 8094
+- **Base URL**: `/api/v1/generation`
+- **Health Check**: `GET /health`
+- **OpenAPI Documentation**: `/api-docs`
+- **WebSocket Endpoint**: `wss://api.imaginecreator.com/ws/generation`
+
+### Business Value
+- **Multi-Model AI Engine**: Integration with Stable Diffusion XL, DALL-E 3, Midjourney, and custom models
+- **Real-Time Processing**: WebSocket-based progress updates and streaming previews
+- **Enterprise Scale**: Support for 10,000+ concurrent generations with intelligent queue management
+- **Advanced Editing**: Inpainting, outpainting, upscaling, and style transfer capabilities
+
+## Unified Response Format
+
+All endpoints follow the standardized response structure defined in the [API System Architecture](../architecture/api-system-architecture.md):
+
+```json
+{
+  "success": true|false,
+  "data": {}, // Response payload
+  "error": {  // Present when success=false
+    "code": "ERROR_CODE", 
+    "message": "Human readable message",
+    "details": {},
+    "supportId": "err_abc123def456"
+  },
+  "meta": {
+    "requestId": "req_abc123",
+    "timestamp": "2025-07-28T10:30:00Z", 
+    "version": "v1.0"
+  }
+}
+```
 
 ## 数据模型
 

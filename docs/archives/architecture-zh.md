@@ -143,7 +143,6 @@ ImagineCreator/
 │   │   │   ├── migrations/  # 数据库迁移
 │   │   │   └── seeds/       # 数据种子
 │   │   └── __tests__/       # 测试文件
-│   ├── server-shared/        # 服务端共享
 │   └── config/              # 配置管理
 ├── infrastructure/           # 基础设施
 │   ├── docker/              # Docker配置

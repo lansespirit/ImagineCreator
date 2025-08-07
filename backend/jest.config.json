@@ -1,0 +1,42 @@
+{
+  "displayName": "ImagineCreator Backend Tests",
+  "preset": "ts-jest",
+  "testEnvironment": "node",
+  "rootDir": "./",
+  "testMatch": [
+    "**/__tests__/**/*.spec.ts",
+    "**/__tests__/**/*.test.ts",
+    "**/src/**/*.spec.ts",
+    "**/src/**/*.test.ts"
+  ],
+  "collectCoverageFrom": [
+    "src/**/*.(t|j)s",
+    "!src/**/*.d.ts",
+    "!src/**/*.interface.ts",
+    "!src/**/*.type.ts",
+    "!src/**/*.enum.ts",
+    "!src/**/*.spec.ts",
+    "!src/**/*.test.ts",
+    "!src/main.ts",
+    "!src/scripts/**/*",
+    "!src/database/migrations/**/*",
+    "!src/database/seeds/**/*"
+  ],
+  "coverageDirectory": "coverage",
+  "coverageReporters": ["text", "lcov", "html"],
+  "moduleNameMapping": {
+    "^@/(.*)$": "<rootDir>/src/$1",
+    "^@common/(.*)$": "<rootDir>/src/common/$1",
+    "^@shared/(.*)$": "<rootDir>/src/shared/$1",
+    "^@modules/(.*)$": "<rootDir>/src/modules/$1",
+    "^@config/(.*)$": "<rootDir>/src/config/$1",
+    "^@database/(.*)$": "<rootDir>/src/database/$1"
+  },
+  "setupFilesAfterEnv": ["<rootDir>/__tests__/setup.ts"],
+  "testTimeout": 30000,
+  "verbose": true,
+  "forceExit": true,
+  "clearMocks": true,
+  "resetMocks": true,
+  "restoreMocks": true
+}

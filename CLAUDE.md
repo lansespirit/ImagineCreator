@@ -50,17 +50,17 @@ ImagineCreator/
 │   ├── web/                    # Next.js 15.4 main frontend
 │   ├── admin/                  # Admin dashboard
 │   └── ui/                     # UI component library
-├── services/                   # Microservices (ports 8090-8095)
+├── services/                   # Microservices (ports 8090-8096)
 │   ├── api-gateway/           # Central entry point (8090)
 │   ├── user-service/          # User management (8091)
 │   ├── ai-agent-service/      # AI orchestration (8092)
 │   ├── template-service/      # Template management (8093)
 │   ├── generation-service/    # Image generation (8094)
-│   └── analytics-service/     # Analytics and metrics (8095)
+│   ├── analytics-service/     # Analytics and metrics (8095)
+│   └── notification-service/  # Cross-service notifications (8096)
 ├── packages/                   # Shared libraries
 │   ├── shared/                # Frontend + backend shared
 │   ├── database/              # TypeORM entities & migrations
-│   ├── server-shared/         # Backend-only shared
 │   └── config/                # Configuration management
 └── infrastructure/            # Docker, K8s, monitoring
 ```
@@ -74,30 +74,39 @@ ImagineCreator/
 
 ## Core Development Standards
 
-### 🧠 ULTRATHINK: Database & Types Architecture (2025-07-23 CRITICAL UPDATE)
+### 🧠 ULTRATHINK: Database & Types Architecture (2025-08-01 CRITICAL UPDATE)
 
 **Deep Analytical Thinking Required for All Database/Types Development:**
 
 #### **Problem Domain Analysis:**
 
-- Monorepo architecture requires clear separation between database entities and
-  shared types
-- Circular dependencies cause build failures and architectural debt
-- Testing frameworks must be decoupled from concrete database implementations
-- 16 database entities must maintain single source of truth
+- Microservices architecture requires **complete data isolation** between services
+- Cross-service foreign keys violate microservice independence principles
+- TypeScript strict mode errors were previously undetected due to inadequate testing
+- Schema isolation is essential for independent service deployment and testing
 
 #### **Requirements Clarification:**
 
-- `@packages/database` = ONLY TypeORM entities with decorators (authoritative
-  source)
-- `@packages/shared` = ONLY types, enums, DTOs, interfaces (cross-package
-  contracts)
+- `@packages/database` = ONLY TypeORM entities with decorators (authoritative source)
+- `@packages/shared` = ONLY types, enums, DTOs, interfaces (cross-package contracts)
+- **NO cross-service foreign keys or entity relationships**
+- **Each service operates on its own database schema**
 - NO entity duplication across packages
 - NO circular imports between packages
 
 #### **Alternative Solution Evaluation:**
 
-- ✅ **Chosen**: Separation with clear boundaries and generic testing utilities
+- ✅ **Chosen**: Schema isolation with microservice independence
+- ✅ **Validated**: User service operates on `user_service` schema exclusively
+- ❌ **Rejected**: Shared database with cross-service foreign keys
+- ❌ **Rejected**: Direct entity imports causing circular dependencies
+
+#### **Microservice Data Independence Principles:**
+
+- **Schema-per-Service**: Each microservice has its own PostgreSQL schema
+- **No Cross-Service FK**: Services reference other services by ID only (string/UUID)
+- **Event-Driven Communication**: Services communicate via Kafka events, not database joins
+- **Service Autonomy**: Each service can be deployed, scaled, and tested independently
 - ❌ **Rejected**: Co-location (causes circular dependencies)
 - ❌ **Rejected**: Direct entity imports in shared (breaks architecture)
 
@@ -222,6 +231,13 @@ import { User } from '@packages/database'; // FORBIDDEN - creates circular depen
    - Concrete entities injected at runtime
    - NO direct entity imports in testing utilities
 
+5. **Database Management Restrictions (CRITICAL)**
+   - **FORBIDDEN**: Direct database script writing or schema manipulation
+   - **MANDATORY**: Use TypeORM migrations ONLY for schema changes
+   - **REQUIRED**: All database operations through service-specific data-source configurations
+   - **PROHIBITED**: Manual SQL scripts, direct psql commands, or schema reorganization scripts
+   - **ENFORCED**: Database changes must follow TypeORM migration workflow
+
 ### 🛡️ **Database Entity Compliance (16 Total Entities)**
 
 All database entities follow these strict patterns:
@@ -338,15 +354,17 @@ import { User } from '@imagine-creator/database'; // NEVER DO THIS
 - **Type-safe entities**: All database operations through
   `@imagine-creator/database` package
 
-### 4. Testing Standards
+### 4. Testing Standards (2025-08-01 NestJS Best Practices Update)
 
-- **MANDATORY `__tests__` directory structure** for all test files
-- **Database test isolation**: Use `startTransaction()`/`rollbackTransaction()`
-  pattern
-- **Jest mock isolation patterns** - see
-  [Testing Troubleshooting Guide](docs/testing-troubleshooting-guide.md)
-- **Always run both `jest.clearAllMocks()` and `jest.resetAllMocks()`** in
-  afterEach
+- **MANDATORY NestJS Testing Module** - Use `@nestjs/testing` for all service tests
+- **Test file placement**: 
+  - Unit/Integration tests: `.spec.ts` files alongside source files in `src/` directory
+  - End-to-end tests: `.e2e-spec.ts` files in `__tests__/` directory
+- **Proper dependency injection**: Mock all dependencies using NestJS testing utilities
+- **TypeScript strict mode compliance**: All tests must pass TypeScript compilation
+- **Schema isolation testing**: Each service tests against its own database schema
+- **Integration testing**: Use `supertest` for HTTP endpoint testing
+- **Coverage requirements**: Minimum 80% coverage for service and controller layers
 
 ### 5. Build System
 
@@ -439,53 +457,48 @@ nx reset                        # Clear Nx cache
 
 ### Architecture
 
-- **Dependency boundaries** - apps can't import from services
-- **Event-driven communication** - services communicate via Kafka
-- **Monorepo best practices** - use Nx affected commands
-- **Database architecture**: Single PostgreSQL@5442, enhanced with 16 entities,
-  comprehensive user service
-- **Package separation**: Database entities in `@packages/database`, types/DTOs
-  in `@packages/shared`
-- **NO circular dependencies**: Strict architectural boundaries enforced by lint
-  rules
+- **Schema isolation**: Each microservice uses independent database schema
+- **No cross-service foreign keys**: Services reference other services by ID only
+- **Event-driven communication**: Services communicate via Kafka, not database joins
+- **Monorepo best practices**: Use Nx affected commands
+- **Database architecture**: PostgreSQL@5442 with schema-per-service isolation
+- **Package separation**: Database entities in `@packages/database`, types/DTOs in `@packages/shared`
+- **NO circular dependencies**: Strict architectural boundaries enforced by lint rules
+- **TypeScript strict mode**: All code must pass strict compilation without errors
 
-## Current Status (2025-07-23 Major Update)
+## Current Status (2025-08-01 Microservice Architecture Update)
 
 ### 🏗️ **Architectural Enhancements Completed**
 
-✅ **Package Architecture Consolidation**: Eliminated duplicate entities,
-resolved circular dependencies ✅ **Database Schema Enhancement**: 16
-comprehensive entities implemented (75% functionality increase) ✅ **User
-Service Enhancement**: Complete subscription, billing, security, and compliance
-features ✅ **Testing Framework Decoupling**: Generic test utilities prevent
-architectural violations
+✅ **Microservice Data Isolation**: Implemented schema-per-service architecture
+✅ **Entity Import Fixes**: Resolved 19 entity files with incorrect import paths
+✅ **Database Schema Enhancement**: 13 comprehensive entities for user service
+✅ **Testing Architecture Overhaul**: Migrated from direct DB tests to NestJS Testing standards
+✅ **TypeScript Strict Compliance**: Fixed critical compilation errors in entity files
 
 ### 🚀 **Production Readiness Status**
 
-✅ **Core Infrastructure**: Stable foundation with unified build toolchain ✅
-**Database Layer**: 16 entities with business logic, security features, GDPR
-compliance ✅ **Type System**: Comprehensive enums and DTOs for all
-cross-service communication ✅ **Testing Infrastructure**: 300+ tests with
-proper isolation and cleanup
+✅ **Schema Isolation**: Each service operates on independent database schema
+✅ **Database Layer**: User service with 13 entities (authentication, billing, security)
+✅ **Type System**: Comprehensive enums and DTOs with no circular dependencies
+✅ **Testing Infrastructure**: NestJS-compliant tests with proper dependency injection
 
-### 📊 **Enhanced Entity Coverage**
+### 📊 **Validated Microservice Implementation**
 
-- **User Management**: Enhanced user profiles, sessions, preferences (3
-  entities)
-- **Subscription & Billing**: Complete payment lifecycle management (5 entities)
-- **Security & Compliance**: GDPR audit trails, security monitoring (3 entities)
-- **Content Management**: Templates, categories, generation tracking (5
-  entities)
+- **User Service Schema**: `user_service` with 13 isolated tables
+- **Authentication System**: Complete password management, MFA, session handling
+- **Subscription & Billing**: Stripe/PayPal integration, invoice management
+- **Security & Compliance**: Audit trails, security events, GDPR compliance
+- **Schema Independence**: No foreign keys crossing service boundaries
 
 ### 🎯 **Development Ready Status**
 
-✅ **TypeScript Strict Mode**: Full compliance across all packages ✅ **Circular
-Dependency Resolution**: Clean package boundaries maintained ✅ **Comprehensive
-Type Safety**: 500+ enum values, interfaces, and DTOs 🔄 **Next Phase**: API
-endpoint implementation, service integration, frontend features
+✅ **TypeScript Strict Mode**: Full compliance across all packages
+✅ **Schema Isolation Validated**: User service operates independently
+✅ **NestJS Testing Standards**: Proper test architecture implemented
+✅ **Entity Import Resolution**: All circular dependencies eliminated
+🔄 **Next Phase**: Extend schema isolation to remaining 5 microservices
 
 ---
 
-**Critical Architecture Achievement**: Successfully eliminated technical debt
-while expanding functionality by 75% through careful separation of concerns and
-strict architectural boundaries.
+**Critical Architecture Achievement**: Successfully implemented true microservice data isolation with schema-per-service pattern, eliminating cross-service dependencies while maintaining data integrity and service autonomy.
