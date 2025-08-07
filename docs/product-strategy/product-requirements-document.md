@@ -1,501 +1,515 @@
-# ImagineCreator Product Requirements Document (PRD)
+# ImagineCreator 产品需求文档（PRD）
 
-**Version**: 1.0  
-**Last Updated**: 2025-07-22  
-**Document Owner**: Product Team  
-**Status**: Initial Release
+## 1. 产品概述
 
----
+### 1.1 项目背景
 
-## Executive Summary
+随着AI图像生成技术的快速发展，越来越多的普通用户希望利用AI创作专业的视觉内容。然而，大多数用户缺乏专业的视觉设计知识，不了解如何选择合适的AI模型，更难以撰写有效的提示词（prompt）。市场调研显示：
 
-### Vision Statement
+- AI图像生成市场预计从2024年的87亿美元增长到2030年的608亿美元（CAGR 38.2%）
+- 每天约有3400万张AI生成的新图片被创建
+- 提示词工程市场预计从2024年的3.8亿美元增长到2034年的65.3亿美元（CAGR 32.9%）
 
-**ImagineCreator empowers content creators, marketers, and businesses to
-generate professional-quality images instantly using AI, without requiring
-design skills or expensive software.**
+### 1.2 产品定位
 
-### Problem Statement
+ImagineCreator是一个AI驱动的智能图像创作服务平台，通过多个专业AI
+Agent的协作，为用户提供从需求分析到成品交付的一站式图像创作解决方案。
 
-**Current Pain Points:**
+### 1.3 核心价值主张
 
-- **Design Bottleneck**: 73% of businesses struggle with creating visual content
-  due to lack of design resources
-- **Cost Barrier**: Professional design tools and services are expensive
-  ($2000+/year per license)
-- **Time Inefficiency**: Traditional design workflow takes hours/days vs minutes
-  needed for social media
-- **Skill Gap**: 89% of content creators lack professional design skills
-- **Scalability Issues**: Manual design processes don't scale with content
-  volume demands
+1. **降低创作门槛**：通过自然语言交互，让不懂技术的用户也能创作专业图像
+2. **提高创作效率**：AI智能推荐模板和模型，减少试错成本
+3. **保证创作质量**：专业的提示词设计和图像优化服务
+4. **端到端服务**：从构思到成品的完整创作流程支持
 
-### Solution Overview
+### 1.4 目标用户
 
-ImagineCreator provides an **AI-powered image generation platform** that:
+#### 主要用户群体
 
-- **Instant Creation**: Generate professional images in under 30 seconds
-- **Template-Driven**: 1000+ pre-designed templates for every industry
-- **Multi-Model AI**: Advanced AI models for different image styles and use
-  cases
-- **User-Friendly**: No design skills required - simple text-to-image interface
-- **Scalable Pricing**: Freemium model scaling from individuals to enterprises
+1. **内容创作者**（30%）
+   - 自媒体博主、视频创作者
+   - 需要大量原创视觉内容
+   - 对效率和成本敏感
 
-### Success Metrics (North Star KPIs)
+2. **中小企业**（25%）
+   - 电商商家、初创公司
+   - 需要产品图片、营销素材
+   - 预算有限，追求性价比
 
-1. **User Adoption**: 100K+ active users within 12 months
-2. **User Value**: 90% of users generate their first image within 5 minutes
-3. **Engagement**: Average 15+ images generated per active user per month
-4. **Revenue**: $1M ARR within 18 months
-5. **Retention**: 70% 30-day user retention rate
+3. **设计爱好者**（20%）
+   - 非专业设计师
+   - 对AI艺术感兴趣
+   - 愿意尝试新技术
 
----
+4. **营销人员**（15%）
+   - 市场营销、广告从业者
+   - 需要快速产出创意内容
+   - 注重商业效果
 
-## Market Analysis
+5. **个人用户**（10%）
+   - 社交媒体用户
+   - 个人项目需求
+   - 偶尔使用
 
-### Target Addressable Market (TAM/SAM/SOM)
+## 2. 核心功能模块
 
-- **TAM (Total Addressable Market)**: $45B global digital design software market
-- **SAM (Serviceable Addressable Market)**: $12B AI-powered creative tools
-  market
-- **SOM (Serviceable Obtainable Market)**: $200M AI image generation niche
-  (growing 40% YoY)
+### 2.1 AI Agent系统
 
-### Primary Market Segments
+#### 2.1.1 接待Agent（Reception Agent）
 
-1. **Small Business Owners** (40% of target market)
-   - Social media content creators
-   - E-commerce product marketers
-   - Local service providers
-2. **Content Marketing Teams** (35% of target market)
-   - Digital marketing agencies
-   - Corporate marketing departments
-   - Social media managers
-3. **Individual Creators** (25% of target market)
-   - Influencers and content creators
-   - Bloggers and newsletter writers
-   - Freelance designers
+- **功能**：理解用户需求，引导用户完成创作流程
+- **能力**：
+  - 自然语言理解和多轮对话
+  - 需求分析和意图识别
+  - 用户画像构建
+  - 流程引导和任务分发
 
-### Competitive Landscape
+#### 2.1.2 模板推荐Agent（Template Agent）
 
-| Competitor        | Strengths                       | Weaknesses                         | Our Advantage                       |
-| ----------------- | ------------------------------- | ---------------------------------- | ----------------------------------- |
-| **Canva**         | Easy templates, large user base | Limited AI, generic outputs        | Superior AI quality, customization  |
-| **DALL-E 2/3**    | High-quality AI generation      | No templates, complex interface    | Template integration, user-friendly |
-| **Midjourney**    | Artistic quality                | Discord-only, no business features | Business-focused, API access        |
-| **Adobe Firefly** | Professional tools integration  | Expensive, complex                 | Affordable, simplified workflow     |
+- **功能**：基于用户需求推荐合适的提示词模板
+- **能力**：
+  - 语义搜索和匹配
+  - 视觉风格识别
+  - 相似案例推荐
+  - 实时预览展示
 
-### Unique Value Proposition
+#### 2.1.3 提示词创作Agent（Prompt Agent）
 
-**"Professional AI-generated images in 30 seconds, no design skills required"**
+- **功能**：为用户定制专业的提示词
+- **能力**：
+  - 提示词结构化设计
+  - 多模型适配优化
+  - 风格参数调整
+  - 效果预测和建议
 
-**Key Differentiators:**
-
-1. **Template + AI Fusion**: Pre-designed templates enhanced with AI
-   customization
-2. **Business-Ready**: Built for commercial use with licensing clarity
-3. **Multi-Model Approach**: Different AI models optimized for different content
-   types
-4. **Workflow Integration**: API and plugin ecosystem for existing tools
-5. **Transparent Pricing**: Clear, scalable pricing without hidden costs
-
----
-
-## User Personas
-
-### Primary Persona: Sarah (Small Business Marketing Manager)
-
-**Demographics:**
-
-- Age: 28-35
-- Role: Marketing Manager at 10-50 person company
-- Experience: 3-5 years marketing, limited design background
-- Budget: $200-500/month for marketing tools
-
-**Goals & Motivations:**
-
-- Create engaging social media content consistently
-- Maintain brand consistency across all visual content
-- Reduce dependency on expensive freelance designers
-- Increase social media engagement by 40%
-
-**Pain Points:**
-
-- Spending 4-6 hours per week on visual content creation
-- Inconsistent brand representation across platforms
-- Limited budget for professional design resources
-- Pressure to maintain frequent posting schedule
-
-**Success Criteria:**
-
-- Reduce content creation time from hours to minutes
-- Maintain consistent brand visual identity
-- Increase social media engagement rates
-- Stay within monthly marketing budget
-
-**User Journey:**
-
-1. **Discovery**: Google search "AI social media images" or referral
-2. **Trial**: Sign up for free account, generate first 5 images
-3. **Evaluation**: Test brand customization and template variety
-4. **Conversion**: Upgrade to paid plan after seeing time savings
-5. **Growth**: Invite team members, integrate with existing tools
-
-### Secondary Persona: Mark (Digital Marketing Agency Owner)
-
-**Demographics:**
-
-- Age: 35-45
-- Role: Agency Owner/Creative Director
-- Experience: 10+ years in digital marketing
-- Budget: $1000-5000/month for creative tools
-
-**Goals & Motivations:**
-
-- Scale visual content creation for multiple clients
-- Improve profit margins by reducing design overhead
-- Offer competitive pricing while maintaining quality
-- Differentiate agency services with AI capabilities
-
-**Pain Points:**
-
-- High cost of hiring skilled designers
-- Client demand for faster turnaround times
-- Difficulty maintaining quality at scale
-- Need for diverse creative styles across clients
-
-**User Journey:**
-
-1. **Discovery**: Industry conference or partner referral
-2. **Trial**: Test with pilot client project
-3. **Evaluation**: Assess quality, speed, and client satisfaction
-4. **Conversion**: Upgrade to agency/team plan
-5. **Scale**: Integrate into agency workflow, train team members
-
----
-
-## Feature Requirements
-
-### Core Features (MVP - Must Have)
-
-#### 1. **AI Image Generation Engine**
-
-**Business Value**: Core product functionality that delivers primary user value
-
-- **Text-to-Image**: Generate images from text descriptions
-- **Multi-Model Support**: Different AI models for various styles (realistic,
-  artistic, cartoon)
-- **Quality Options**: Multiple resolution and quality settings
-- **Batch Generation**: Generate multiple variations simultaneously
-
-#### 2. **Template Management System**
-
-**Business Value**: Accelerates user workflow and ensures professional results
-
-- **Template Library**: 1000+ professional templates across industries
-- **Customization**: Easy text, color, and layout modifications
-- **Brand Integration**: Upload brand assets and apply to templates
-- **Template Search**: Find templates by industry, style, or use case
-
-#### 3. **User Management & Authentication**
-
-**Business Value**: Enables user accounts, subscription management, and data
-security
-
-- **Account Creation**: Email/social login options
-- **Subscription Management**: Tiered pricing with usage tracking
-- **Usage Analytics**: Personal dashboard showing generation history
-- **Team Collaboration**: Share templates and brand assets
-
-#### 4. **Generation Workflow**
-
-**Business Value**: Streamlined user experience from idea to final image
-
-- **Prompt Builder**: Guided interface for creating effective prompts
-- **Preview & Iterate**: Real-time preview with editing capabilities
-- **Export Options**: Multiple formats (PNG, JPG, SVG) and sizes
-- **Download & Share**: Direct download or social media sharing
-
-### Important Features (Phase 2 - High Priority)
-
-#### 1. **Advanced Customization**
-
-- **Brand Kit Management**: Centralized brand assets and guidelines
-- **Advanced Editing**: Fine-tune AI outputs with editing tools
-- **Style Transfer**: Apply brand style to any generated image
-- **Batch Processing**: Apply changes to multiple images at once
-
-#### 2. **Integration Ecosystem**
-
-- **API Access**: Developer API for custom integrations
-- **Plugin System**: Integrations with popular tools (Figma, Canva, WordPress)
-- **Webhook Support**: Real-time notifications for completed generations
-- **Zapier Integration**: Connect with 5000+ business tools
-
-#### 3. **Analytics & Insights**
-
-- **Usage Analytics**: Track generation patterns and preferences
-- **Performance Metrics**: Image engagement and conversion tracking
-- **ROI Dashboard**: Measure time and cost savings
-- **Team Analytics**: Collaborative usage patterns and insights
-
-### Nice-to-Have Features (Phase 3 - Future)
-
-#### 1. **Advanced AI Capabilities**
-
-- **Image-to-Image**: Modify existing images with AI
-- **Background Removal**: AI-powered background editing
-- **Object Replacement**: Replace elements within images
-- **Video Generation**: Expand to AI video creation
-
-#### 2. **Marketplace & Community**
-
-- **Template Marketplace**: User-generated template sharing
-- **Designer Community**: Connect with professional designers
-- **Commission System**: Monetize user-generated templates
-- **Gallery Showcase**: Share and discover inspiring creations
-
----
-
-## Technical Requirements
-
-### Non-Functional Requirements
-
-#### 1. **Performance**
-
-- **Generation Speed**: <30 seconds for standard images
-- **API Response Time**: <200ms for metadata operations
-- **Uptime**: 99.9% availability target
-- **Scalability**: Support 100K+ concurrent users
-
-#### 2. **Security & Compliance**
-
-- **Data Protection**: GDPR and CCPA compliance
-- **Content Safety**: AI model safety filters
-- **Usage Rights**: Clear licensing for commercial use
-- **PII Protection**: Secure handling of user data
-
-#### 3. **User Experience**
-
-- **Mobile Responsive**: Full functionality on mobile devices
-- **Accessibility**: WCAG 2.1 AA compliance
-- **Internationalization**: Support for 10+ languages
-- **Browser Support**: Chrome, Safari, Firefox, Edge
-
----
-
-## Go-to-Market Strategy
-
-### Launch Plan (6-Month Rollout)
-
-#### Phase 1: Beta Launch (Months 1-2)
-
-- **Target**: 100 beta users from network and partnerships
-- **Focus**: Product feedback, bug fixes, core feature validation
-- **Metrics**: User feedback scores, feature usage analytics
-- **Success Criteria**: 80% user satisfaction, <10 critical bugs
-
-#### Phase 2: Public Launch (Months 3-4)
-
-- **Target**: 1000 early adopters through content marketing
-- **Focus**: SEO content, social media presence, PR outreach
-- **Metrics**: Organic traffic, conversion rates, user retention
-- **Success Criteria**: 500+ active users, 15% trial-to-paid conversion
-
-#### Phase 3: Growth Acceleration (Months 5-6)
-
-- **Target**: 10,000 users through paid acquisition
-- **Focus**: Paid ads, influencer partnerships, affiliate program
-- **Metrics**: CAC, LTV, viral coefficient
-- **Success Criteria**: CAC < $50, LTV > $200, 10% monthly growth
-
-### Pricing Strategy
-
-#### Freemium Model
-
-| Plan             | Price     | Images/Month | Features                         | Target Segment                     |
-| ---------------- | --------- | ------------ | -------------------------------- | ---------------------------------- |
-| **Free**         | $0        | 5 images     | Basic templates, watermark       | Individual users, trial            |
-| **Starter**      | $19/month | 50 images    | Premium templates, HD quality    | Small businesses, content creators |
-| **Professional** | $49/month | 500 images   | Advanced editing, brand kit      | Marketing teams, agencies          |
-| **Business**     | $99/month | 2000 images  | Team collaboration, API access   | Growing businesses, agencies       |
-| **Enterprise**   | Custom    | Unlimited    | Custom models, dedicated support | Large enterprises                  |
-
-### Marketing Channels
-
-#### Primary Channels (60% of acquisition budget)
-
-1. **Content Marketing**: SEO blog content, tutorials, case studies
-2. **Social Media**: Instagram, LinkedIn, TikTok showcasing capabilities
-3. **Influencer Partnerships**: Creator collaborations and testimonials
-4. **Paid Search**: Google Ads targeting design and marketing keywords
-
-#### Secondary Channels (40% of acquisition budget)
-
-1. **Partnership Program**: Integrations with complementary tools
-2. **Affiliate Network**: Commission-based referral program
-3. **Conference Presence**: Design and marketing conference participation
-4. **PR & Media**: Tech journalism and podcast appearances
-
----
-
-## Success Metrics & KPIs
-
-### Primary Business Metrics
-
-#### 1. **User Acquisition**
-
-- **Monthly Active Users (MAU)**: Target 10K by month 6, 50K by month 12
-- **User Growth Rate**: Target 15% monthly growth after month 3
-- **Conversion Rate**: Trial to paid conversion >12%
-- **Customer Acquisition Cost (CAC)**: <$50 for all channels
-
-#### 2. **User Engagement**
-
-- **Time to First Image**: <5 minutes for 90% of new users
-- **Images per User**: Average 15+ images per month for active users
-- **Session Duration**: Average 12+ minutes per session
-- **Feature Adoption**: 70% of users use templates within first week
-
-#### 3. **Revenue Metrics**
-
-- **Monthly Recurring Revenue (MRR)**: $100K by month 12
-- **Annual Recurring Revenue (ARR)**: $1M by month 18
-- **Customer Lifetime Value (LTV)**: >$200 average
-- **LTV:CAC Ratio**: >4:1 target
-
-#### 4. **User Satisfaction**
-
-- **Net Promoter Score (NPS)**: >50 target
-- **User Satisfaction Score**: >4.5/5 average
-- **Support Ticket Volume**: <2% of users per month
-- **Churn Rate**: <5% monthly churn for paid users
-
-### Product Performance Metrics
-
-#### 1. **Technical Performance**
-
-- **Generation Success Rate**: >98% successful generations
-- **Average Generation Time**: <30 seconds
-- **System Uptime**: >99.9%
-- **API Response Time**: <200ms average
-
-#### 2. **Content Quality**
-
-- **User Rating**: >4.0/5 average image rating
-- **Usage Rate**: >80% of generated images are downloaded
-- **Sharing Rate**: >30% of images shared on social media
-- **Iteration Rate**: <2.5 average iterations per final image
-
----
-
-## Risk Assessment & Mitigation
-
-### High-Risk Items
-
-#### 1. **AI Model Performance**
-
-- **Risk**: AI generates low-quality or inappropriate content
-- **Impact**: User dissatisfaction, brand damage, legal issues
-- **Mitigation**: Multi-model approach, content filters, user feedback loops
-- **Contingency**: Partner with multiple AI providers for redundancy
-
-#### 2. **Competitive Response**
-
-- **Risk**: Large players (Adobe, Canva) launch competitive features
-- **Impact**: Market share loss, pricing pressure, differentiation challenges
-- **Mitigation**: Focus on niche advantages, build switching costs, patent key
-  innovations
-- **Contingency**: Pivot to B2B focus or specialized market segments
-
-#### 3. **Copyright & Legal Issues**
-
-- **Risk**: AI-generated content infringes existing copyrights
-- **Impact**: Legal liability, platform removal, user trust loss
-- **Mitigation**: Legal review of AI training data, user licensing clarity,
-  insurance coverage
-- **Contingency**: Legal fund allocation, clear user agreements, content
-  takedown processes
-
-### Medium-Risk Items
-
-#### 1. **Scaling Challenges**
-
-- **Risk**: Technical infrastructure cannot handle user growth
-- **Impact**: Poor user experience, increased costs, reputation damage
-- **Mitigation**: Cloud-native architecture, load testing, gradual rollout
-- **Contingency**: Infrastructure partnerships, performance optimization budget
-
-#### 2. **User Acquisition Costs**
-
-- **Risk**: CAC exceeds sustainable levels, unprofitable growth
-- **Impact**: Cash flow issues, investor concerns, growth constraints
-- **Mitigation**: Diversified marketing channels, referral programs, product-led
-  growth
-- **Contingency**: Adjust pricing strategy, focus on retention over acquisition
-
----
-
-## Implementation Timeline
-
-### Months 1-3: Foundation & Beta
-
-- [ ] Complete MVP development and testing
-- [ ] Launch private beta with 100 selected users
-- [ ] Gather user feedback and iterate on core features
-- [ ] Establish basic marketing presence (website, social media)
-- [ ] Develop initial content library and documentation
-
-### Months 4-6: Public Launch & Growth
-
-- [ ] Public launch with freemium pricing model
-- [ ] Implement growth marketing campaigns
-- [ ] Expand template library to 1000+ options
-- [ ] Launch affiliate and partnership programs
-- [ ] Establish customer support and success processes
-
-### Months 7-12: Scale & Optimize
-
-- [ ] Implement advanced features (brand kits, API access)
-- [ ] Expand to enterprise customer segment
-- [ ] International expansion to key markets
-- [ ] Build integration ecosystem with popular tools
-- [ ] Achieve profitability and sustainable growth metrics
-
----
-
-## Appendix
-
-### Market Research Sources
-
-- Gartner Digital Design Tools Market Report 2024
-- Grand View Research AI in Creative Software Analysis
-- Statista Social Media Marketing Spend Analytics
-- Primary user interviews (47 conducted, Nov 2024)
-
-### Technical Architecture References
-
-- [System Architecture Documentation](../architecture/system-overview.md)
-- [API Gateway Specification](../features/api-gateway/api-specification.md)
-- [Security & Compliance Framework](../architecture/security-framework.md)
-
-### Financial Projections
-
-- Detailed P&L projections available in business documentation
-- Unit economics modeling with sensitivity analysis
-- Funding requirements and timeline documentation
-
----
-
-**Document Approval:**
-
-- [ ] Product Team Review
-- [ ] Engineering Team Review
-- [ ] Business Team Review
-- [ ] Executive Team Approval
-
-**Next Actions:**
-
-1. Schedule product team alignment meeting
-2. Begin user persona validation research
-3. Finalize MVP feature specifications
-4. Initiate technical architecture detailed design
+#### 2.1.4 图像生成Agent（Generation Agent）
+
+- **功能**：调用不同AI模型生成图像
+- **能力**：
+  - 多模型调度（Midjourney、DALL-E、Stable Diffusion等）
+  - 参数自动优化
+  - 批量生成管理
+  - 质量评估和筛选
+
+#### 2.1.5 图像编辑Agent（Editing Agent）
+
+- **功能**：基于用户反馈优化图像
+- **能力**：
+  - 指令式编辑（基于Flux Kontext等模型）
+  - 局部修改和优化
+  - 风格迁移和调整
+  - 版本管理和对比
+
+### 2.2 提示词模板库
+
+#### 2.2.1 模板分类体系
+
+- **按用途分类**：
+  - 商业营销（产品图、广告图、Banner等）
+  - 内容创作（插图、封面、配图等）
+  - 艺术创作（概念艺术、风格画作等）
+  - 个人使用（头像、壁纸、表情包等）
+
+- **按风格分类**：
+  - 写实风格（摄影、3D渲染等）
+  - 艺术风格（油画、水彩、动漫等）
+  - 设计风格（极简、复古、未来等）
+  - 特殊效果（赛博朋克、蒸汽波等）
+
+#### 2.2.2 模板管理功能
+
+- 模板评分和排序
+- 用户收藏和历史
+- 社区分享和交易
+- 版权标记和保护
+
+### 2.3 用户交互界面
+
+#### 2.3.1 对话式交互
+
+- 自然语言输入
+- 智能问答引导
+- 上下文理解
+- 多模态反馈（文字+图片）
+
+#### 2.3.2 可视化操作
+
+- 拖拽式参数调整
+- 实时效果预览
+- 对比模式展示
+- 批量操作管理
+
+### 2.4 创作工作流
+
+#### 2.4.1 快速创作模式
+
+1. 用户描述需求
+2. AI推荐3-5个模板
+3. 用户选择并微调
+4. 生成图像
+5. 快速编辑和下载
+
+#### 2.4.2 专业创作模式
+
+1. 深度需求分析
+2. 自定义提示词设计
+3. 多模型对比生成
+4. 精细化编辑
+5. 批量变体创作
+6. 版权标记和导出
+
+## 3. 产品架构
+
+### 3.1 系统架构
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                      前端应用层                           │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │
+│  │   Web App   │  │ Mobile App  │  │   桌面客户端  │    │
+│  └─────────────┘  └─────────────┘  └─────────────┘    │
+└─────────────────────────────────────────────────────────┘
+                            │
+┌─────────────────────────────────────────────────────────┐
+│                      API网关层                           │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │
+│  │ 认证授权     │  │ 流量控制     │  │ 请求路由     │    │
+│  └─────────────┘  └─────────────┘  └─────────────┘    │
+└─────────────────────────────────────────────────────────┘
+                            │
+┌─────────────────────────────────────────────────────────┐
+│                    AI Agent服务层                        │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │
+│  │Reception │ │Template  │ │ Prompt   │ │Generation│  │
+│  │  Agent   │ │  Agent   │ │  Agent   │ │  Agent   │  │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐               │
+│  │ Editing  │ │Analytics │ │Workflow  │               │
+│  │  Agent   │ │  Agent   │ │  Engine  │               │
+│  └──────────┘ └──────────┘ └──────────┘               │
+└─────────────────────────────────────────────────────────┘
+                            │
+┌─────────────────────────────────────────────────────────┐
+│                     核心服务层                           │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │
+│  │ 用户服务  │ │模板服务   │ │ 图像服务  │ │ 计费服务 │  │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐               │
+│  │ 存储服务  │ │ 缓存服务  │ │ 队列服务  │               │
+│  └──────────┘ └──────────┘ └──────────┘               │
+└─────────────────────────────────────────────────────────┘
+                            │
+┌─────────────────────────────────────────────────────────┐
+│                    外部集成层                            │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │
+│  │OpenAI API│ │Midjourney│ │  Stable  │ │   Flux   │  │
+│  │(GPT/DALL)│ │   API    │ │Diffusion │ │  Kontext │  │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐               │
+│  │  Claude  │ │  支付接口 │ │  CDN服务  │               │
+│  └──────────┘ └──────────┘ └──────────┘               │
+└─────────────────────────────────────────────────────────┘
+```
+
+### 3.2 技术栈建议
+
+#### 3.2.1 前端技术
+
+- **Web应用**：Next.js 15 (React)、TypeScript、TailwindCSS
+- **移动应用**：React Native / Flutter
+- **状态管理**：Zustand / Redux Toolkit
+- **UI组件**：Shadcn/ui、Radix UI
+- **实时通信**：WebSocket (Socket.io)
+
+#### 3.2.2 后端技术
+
+- **主框架**：Node.js (NestJS) / Python (FastAPI)
+- **微服务**：Docker、Docker Compose
+- **API网关**：Kong / Traefik
+- **消息队列**：Kafka
+- **数据库**：
+  - PostgreSQL + pgvector（主数据库 + 向量存储）
+  - Redis（缓存）
+  - MongoDB（非结构化数据，可选）
+
+#### 3.2.3 AI技术
+
+- **LLM集成**：
+  - OpenAI API (GPT-4, DALL-E 3)
+  - Anthropic Claude API
+  - LangChain / LlamaIndex
+- **图像生成**：
+  - Replicate API
+  - Stability AI API
+  - 自建Stable Diffusion服务
+- **向量搜索**：Embedding模型 + pgvector
+
+#### 3.2.4 基础设施
+
+- **部署环境**：VPS（主要）、云服务（可选）
+- **存储方案**：
+  - 本地存储（VPS）
+  - S3兼容存储（备份/高可用）
+- **CDN**：Cloudflare
+- **监控**：Prometheus + Grafana
+- **日志**：ELK Stack
+- **CI/CD**：GitHub Actions / GitLab CI
+
+### 3.3 数据模型
+
+#### 3.3.1 核心实体
+
+```typescript
+// 用户
+interface User {
+  id: string;
+  email: string;
+  profile: UserProfile;
+  subscription: Subscription;
+  credits: number;
+  createdAt: Date;
+}
+
+// 提示词模板
+interface PromptTemplate {
+  id: string;
+  title: string;
+  description: string;
+  category: Category;
+  tags: string[];
+  promptText: string;
+  modelCompatibility: Model[];
+  previewImages: string[];
+  usage: number;
+  rating: number;
+  price: number;
+  creator: User;
+}
+
+// 创作任务
+interface CreationTask {
+  id: string;
+  user: User;
+  type: TaskType;
+  status: TaskStatus;
+  input: {
+    description: string;
+    referenceImages?: string[];
+    style?: StylePreference;
+  };
+  workflow: WorkflowStep[];
+  outputs: GeneratedImage[];
+  billing: BillingRecord;
+  createdAt: Date;
+  completedAt?: Date;
+}
+
+// 生成的图像
+interface GeneratedImage {
+  id: string;
+  taskId: string;
+  model: Model;
+  prompt: string;
+  parameters: ModelParameters;
+  imageUrl: string;
+  thumbnailUrl: string;
+  metadata: ImageMetadata;
+  edits: ImageEdit[];
+  version: number;
+}
+```
+
+## 4. 商业模式
+
+### 4.1 收入模型
+
+#### 4.1.1 订阅制（主要收入来源）
+
+- **基础版**（$19/月）
+  - 100次AI对话
+  - 50张图片生成
+  - 基础模板库访问
+  - 标准模型使用
+
+- **专业版**（$49/月）
+  - 500次AI对话
+  - 200张图片生成
+  - 完整模板库访问
+  - 所有模型使用
+  - 优先处理队列
+  - 图像编辑功能
+
+- **企业版**（$199/月）
+  - 无限AI对话
+  - 1000张图片生成
+  - API访问权限
+  - 团队协作功能
+  - 专属客服支持
+  - 自定义模型训练
+
+#### 4.1.2 按需付费
+
+- 额外图片生成：$0.1-0.5/张（根据模型和分辨率）
+- 高级编辑功能：$0.2/次
+- 批量处理：$5-20/批次
+
+#### 4.1.3 增值服务
+
+- 提示词定制服务：$50-200/个
+- 企业培训课程：$500-2000/场
+- API接入费用：$0.01-0.05/调用
+
+### 4.2 成本结构
+
+#### 4.2.1 主要成本
+
+- **AI模型调用**（40%）
+  - OpenAI API费用
+  - 其他模型API费用
+  - 自建模型计算成本
+
+- **基础设施**（25%）
+  - 云服务器成本
+  - CDN和存储费用
+  - 数据库和缓存
+
+- **人力成本**（25%）
+  - 开发团队
+  - 运营团队
+  - 客服支持
+
+- **营销推广**（10%）
+  - 用户获取成本
+  - 品牌建设
+  - 内容营销
+
+### 4.3 盈利预测
+
+- **用户增长预期**：
+  - 第1年：10,000付费用户
+  - 第2年：50,000付费用户
+  - 第3年：200,000付费用户
+
+- **收入预测**：
+  - 第1年：$300万
+  - 第2年：$1500万
+  - 第3年：$6000万
+
+- **毛利率目标**：40-50%
+
+## 5. 产品路线图
+
+### 5.1 MVP版本（3个月）
+
+#### 核心功能
+
+1. 基础AI对话交互
+2. 100个精选提示词模板
+3. 接入OpenAI DALL-E 3
+4. 简单的图片下载功能
+5. 基础用户系统和支付
+
+#### 技术目标
+
+- 完成核心架构搭建
+- 实现基础Agent功能
+- 支持1000并发用户
+
+### 5.2 V1.0版本（6个月）
+
+#### 新增功能
+
+1. 完整的AI Agent系统
+2. 1000+提示词模板
+3. 多模型支持（3-5个）
+4. 图像编辑功能
+5. 用户作品展示社区
+
+#### 优化项
+
+- 提升生成速度50%
+- 优化提示词匹配准确率
+- 移动端适配
+
+### 5.3 V2.0版本（12个月）
+
+#### 新增功能
+
+1. 企业级功能
+2. API开放平台
+3. 自定义模型训练
+4. 团队协作工具
+5. 高级数据分析
+
+#### 生态建设
+
+- 开发者社区
+- 插件市场
+- 培训认证体系
+
+### 5.4 长期愿景（2-3年）
+
+1. **技术领先**：自研图像生成模型
+2. **市场领导**：成为AI图像创作首选平台
+3. **生态完善**：构建创作者经济生态
+4. **国际化**：支持多语言和全球市场
+
+## 6. 风险与对策
+
+### 6.1 技术风险
+
+- **风险**：AI模型成本过高
+- **对策**：优化调用策略、缓存机制、自建部分模型
+
+### 6.2 市场风险
+
+- **风险**：大厂进入竞争
+- **对策**：聚焦垂直场景、建立用户壁垒、快速迭代
+
+### 6.3 法律风险
+
+- **风险**：版权和内容审核问题
+- **对策**：建立审核机制、明确用户协议、购买相关保险
+
+### 6.4 运营风险
+
+- **风险**：用户获取成本高
+- **对策**：内容营销、社区运营、口碑传播
+
+## 7. 成功指标
+
+### 7.1 产品指标
+
+- 日活跃用户（DAU）
+- 用户留存率（次日、7日、30日）
+- 付费转化率
+- 用户满意度（NPS）
+
+### 7.2 业务指标
+
+- 月度经常性收入（MRR）
+- 客户获取成本（CAC）
+- 客户生命周期价值（LTV）
+- 毛利率
+
+### 7.3 技术指标
+
+- API响应时间
+- 图片生成成功率
+- 系统可用性（SLA）
+- AI推荐准确率
+
+## 8. 总结
+
+ImagineCreator定位于解决普通用户在AI图像创作中的痛点，通过智能AI
+Agent系统降低创作门槛，提供专业级的创作能力。项目具有明确的市场需求、差异化的产品设计和可行的商业模式，有望在快速增长的AI图像生成市场中占据一席之地。
+
+关键成功因素：
+
+1. AI Agent的智能程度和用户体验
+2. 提示词模板的质量和覆盖度
+3. 图像生成的速度和质量
+4. 社区生态的建设和运营
+5. 成本控制和商业可持续性
+
+通过分阶段实施和持续迭代，ImagineCreator有望成为AI图像创作领域的领先服务平台。

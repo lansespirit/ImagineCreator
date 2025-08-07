@@ -14,11 +14,9 @@
     "build": "nx run-many --target=build --all",
     "build:web": "nx build web",
     "build:backend": "nx build backend",
-    "build:packages": "nx run-many --target=build --projects=tag:lib",
     "test": "nx run-many --target=test --all",
     "test:web": "nx test web",
     "test:backend": "nx test backend",
-    "test:packages": "nx run-many --target=test --projects=tag:lib",
     "test:coverage": "nx run-many --target=test --all --coverage",
     "test:e2e": "nx run-many --target=e2e --all",
     "lint": "nx run-many --target=lint --all",
@@ -28,6 +26,7 @@
     "type-check": "nx run-many --target=type-check --all",
     "validate-config": "node scripts/validate-config.js",
     "clean": "nx reset && rm -rf dist",
+    "cleanup": "bash scripts/cleanup.sh",
     "graph": "nx graph",
     "affected:build": "nx affected --target=build",
     "affected:test": "nx affected --target=test",
@@ -35,7 +34,9 @@
     "db:migrate": "nx run backend:migration:run",
     "db:seed": "nx run backend:seed",
     "docker:build": "docker build -t imagine-creator .",
-    "docker:run": "docker run -p 3010:3010 imagine-creator"
+    "docker:run": "docker run -p 8090:8090 imagine-creator",
+    "docker:prod": "docker compose -f infrastructure/docker/docker-compose.prod.yml up -d",
+    "docker:prod:stop": "docker compose -f infrastructure/docker/docker-compose.prod.yml down"
   },
   "keywords": [
     "ai",

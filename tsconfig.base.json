@@ -24,11 +24,12 @@
     "isolatedModules": true,
     "noEmit": true,
     "paths": {
-      "@imagine-creator/config": ["packages/config/src/index.ts"],
-      "@imagine-creator/database": ["packages/database/src/index.ts"],
-      "@imagine-creator/shared": ["packages/shared/src/index.ts"],
-      "@imagine-creator/ui": ["apps/ui/src/index.ts"]
+      "@ui/*": ["apps/ui/src/*"],
+      "@backend/*": ["backend/src/*"],
+      "@common/*": ["backend/src/common/*"],
+      "@shared/*": ["backend/src/shared/*"],
+      "@modules/*": ["backend/src/modules/*"]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": ["node_modules", "tmp", "dist", "coverage"]
 }

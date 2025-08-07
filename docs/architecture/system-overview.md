@@ -5,27 +5,28 @@ _Master Architecture Documentation_
 ## Overview
 
 ImagineCreator is an AI-driven intelligent image creation platform built with a
-microservices architecture using Nx monorepo management. The platform uses
-multiple specialized AI Agents to provide end-to-end image creation solutions.
+**modular monolithic architecture** using Nx monorepo management. The platform 
+consolidates all backend functionality into a single, scalable application with
+specialized modules for different business domains.
 
 This document provides the comprehensive system architecture reference for all
-developers, DevOps engineers, and technical stakeholders. For legacy Chinese
-documentation, see [archives/ARCHITECTURE_ZH.md](../archives/).
+developers, DevOps engineers, and technical stakeholders.
 
 ## Design Principles
 
 ### Core Design Philosophy
 
-- **Microservices Architecture**: Independent deployment, single responsibility
-- **Event-Driven**: Asynchronous message processing, service decoupling
+- **Modular Monolithic Architecture**: Single deployable unit with clear module boundaries
 - **Domain-Driven Design**: Code organization by business domain
-- **DevOps-First**: Automated build, test, and deployment
+- **Direct Module Communication**: Simple in-process method calls instead of complex messaging
+- **Centralized Entity Management**: Single source of truth for data models
+- **DevOps-First**: Simplified deployment and operational overhead
 
 ### System Boundaries
 
 - **Concurrent Users**: 10,000+
 - **Daily Generation Volume**: 100,000+
-- **Storage Capacity**: PB level
+- **Storage Capacity**: TB level initially, scaling to PB
 - **API QPS**: 10,000+
 - **Availability**: 99.9%+
 
@@ -42,21 +43,21 @@ documentation, see [archives/ARCHITECTURE_ZH.md](../archives/).
 
 ### Backend Technology Stack
 
-- **Framework**: NestJS 11.1.3
+- **Framework**: NestJS 11.1.3 (Monolithic Architecture)
 - **Language**: TypeScript 5.8.3 (Strict Mode)
 - **Database**: PostgreSQL 17 + pgvector 0.8
 - **Cache**: Redis 8
-- **Message Queue**: Apache Kafka 4.0.0 (KRaft mode)
-- **ORM**: TypeORM 0.3.25
-- **Build Tools**: Nx + Webpack
+- **ORM**: TypeORM 0.3.25 (Centralized Entity Management)
+- **Build Tools**: Nx + TypeScript Compiler
+- **Module Communication**: Direct service injection (no message queues)
 
 ### Infrastructure
 
-- **Containerization** / **容器化**: Docker + Docker Compose
-- **Object Storage** / **对象存储**: MinIO (S3-compatible)
-- **Monitoring** / **监控**: Prometheus + Grafana
-- **API Gateway** / **API网关**: Custom NestJS Microservice
-- **Analytics Service** / **分析服务**: Standalone Analytics Service (Port 8095)
+- **Containerization**: Docker + Docker Compose  
+- **Object Storage**: MinIO (S3-compatible)
+- **Monitoring**: Prometheus + Grafana (planned)
+- **Database Architecture**: Single PostgreSQL instance with schema-per-domain
+- **Deployment Model**: Single backend application (port 8090)
 
 ## System Architecture / 系统架构
 

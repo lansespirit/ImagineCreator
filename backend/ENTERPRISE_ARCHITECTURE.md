@@ -115,20 +115,84 @@ backend/
 │   │   ├── storage.config.ts            # 存储配置
 │   │   └── swagger.config.ts            # API文档配置
 │   │
-│   ├── database/                        # 数据库管理
-│   │   ├── migrations/                  # 数据库迁移
-│   │   │   ├── user-service/
-│   │   │   │   ├── 001_create_users_table.ts
-│   │   │   │   └── 002_create_user_auth_table.ts
-│   │   │   ├── template-service/
-│   │   │   │   └── 001_create_templates_table.ts
-│   │   │   └── generation-service/
+│   ├── database/                        # 数据库管理 (集中式Entity架构)
+│   │   ├── entities/                    # 📋 所有Entity集中管理
+│   │   │   ├── index.ts                 # Entity导出索引
+│   │   │   ├── core/                    # 核心用户数据领域
+│   │   │   │   ├── user.entity.ts               # 用户基础信息
+│   │   │   │   ├── user-auth.entity.ts          # 用户认证信息
+│   │   │   │   ├── user-session.entity.ts       # 用户会话管理
+│   │   │   │   ├── user-preferences.entity.ts   # 用户偏好设置
+│   │   │   │   ├── user-security.entity.ts      # 用户安全设置
+│   │   │   │   ├── user-compliance.entity.ts    # 用户合规信息
+│   │   │   │   └── email-verification.entity.ts # 邮箱验证
+│   │   │   ├── content/                 # 内容管理领域
+│   │   │   │   ├── category.entity.ts           # 分类管理
+│   │   │   │   ├── template.entity.ts           # 模板基础信息
+│   │   │   │   ├── prompt-template.entity.ts    # 提示词模板
+│   │   │   │   ├── prompt-embedding.entity.ts   # 向量嵌入
+│   │   │   │   ├── template-tag.entity.ts       # 模板标签
+│   │   │   │   ├── template-usage.entity.ts     # 模板使用统计
+│   │   │   │   ├── template-version.entity.ts   # 模板版本管理
+│   │   │   │   └── generated-image.entity.ts    # 生成图片信息
+│   │   │   ├── ai-agents/               # AI代理领域
+│   │   │   │   ├── ai-agent.entity.ts           # AI代理基础信息
+│   │   │   │   ├── agent-capability.entity.ts   # 代理能力定义
+│   │   │   │   ├── agent-configuration.entity.ts # 代理配置
+│   │   │   │   ├── agent-interaction.entity.ts  # 交互记录
+│   │   │   │   ├── agent-learning.entity.ts     # 学习数据
+│   │   │   │   ├── agent-session.entity.ts      # 代理会话
+│   │   │   │   ├── ai-model-configuration.entity.ts # 模型配置
+│   │   │   │   ├── ai-model-provider.entity.ts  # 模型提供商
+│   │   │   │   └── llm-provider.entity.ts       # LLM提供商
+│   │   │   ├── generation/              # 图片生成领域
+│   │   │   │   ├── generation-task.entity.ts    # 生成任务
+│   │   │   │   ├── generation-queue.entity.ts   # 生成队列
+│   │   │   │   ├── generation-cost-tracking.entity.ts # 成本跟踪
+│   │   │   │   ├── image-enhancement.entity.ts  # 图片增强
+│   │   │   │   ├── progress-tracking.entity.ts  # 进度跟踪
+│   │   │   │   └── quality-assessment.entity.ts # 质量评估
+│   │   │   ├── analytics/               # 分析统计领域
+│   │   │   │   ├── analytics-event.entity.ts    # 分析事件
+│   │   │   │   ├── analytics-dashboard.entity.ts # 仪表板配置
+│   │   │   │   ├── analytics-widget.entity.ts   # 小组件配置
+│   │   │   │   ├── user-metrics.entity.ts       # 用户指标
+│   │   │   │   ├── system-metrics.entity.ts     # 系统指标
+│   │   │   │   └── business-metrics.entity.ts   # 业务指标
+│   │   │   ├── subscription/            # 订阅计费领域
+│   │   │   │   ├── user-subscription.entity.ts  # 用户订阅
+│   │   │   │   ├── user-membership.entity.ts    # 会员等级
+│   │   │   │   ├── payment-method.entity.ts     # 支付方式
+│   │   │   │   ├── invoice.entity.ts            # 发票记录
+│   │   │   │   └── usage-metrics.entity.ts      # 使用量统计
+│   │   │   ├── notification/            # 通知领域
+│   │   │   │   └── notification.entity.ts       # 通知记录
+│   │   │   ├── security/                # 安全审计领域
+│   │   │   │   ├── audit-log.entity.ts          # 审计日志
+│   │   │   │   └── security-audit-event.entity.ts # 安全事件
+│   │   │   └── storage/                 # 存储管理领域
+│   │   │       ├── storage-bucket.entity.ts     # 存储桶
+│   │   │       ├── storage-object.entity.ts     # 存储对象
+│   │   │       └── storage-operation.entity.ts  # 存储操作
+│   │   ├── migrations/                  # 数据库迁移文件
+│   │   │   ├── 1723000000000-InitialSchemaSetup.ts
+│   │   │   ├── 1723001000000-CreateUserServiceTables.ts
+│   │   │   └── 1723002000000-CreateTemplateServiceTables.ts
 │   │   ├── seeds/                       # 种子数据
-│   │   │   ├── user.seed.ts
-│   │   │   └── template.seed.ts
-│   │   └── factories/                   # 数据工厂
-│   │       ├── user.factory.ts
-│   │       └── template.factory.ts
+│   │   │   ├── base/
+│   │   │   │   ├── base.seeder.ts
+│   │   │   │   └── interfaces.ts
+│   │   │   ├── core/                    # 用户相关种子数据
+│   │   │   │   ├── user.seeder.ts
+│   │   │   │   ├── user-auth.seeder.ts
+│   │   │   │   └── user-session.seeder.ts
+│   │   │   ├── factories/               # 数据工厂
+│   │   │   │   ├── data.factory.ts
+│   │   │   │   └── database.factory.ts
+│   │   │   └── main.ts                  # 种子数据入口
+│   │   ├── database.module.ts           # 数据库模块配置
+│   │   ├── data-source.ts              # TypeORM数据源配置
+│   │   └── database.manager.ts         # 数据库连接管理
 │   │
 │   └── health/                          # 健康检查模块
 │       ├── health.module.ts

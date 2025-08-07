@@ -1,4 +1,4 @@
-# ImagineCreator Makefile - Convenient commands for development
+# ImagineCreator Makefile - Monolithic Application Commands
 
 .PHONY: help dev build test lint clean install
 
@@ -10,17 +10,20 @@ help: ## Show this help message
 install: ## Install all dependencies
 	npm install
 
-dev: ## Start development servers (services + web)
+dev: ## Start development environment (backend + web + infrastructure)
 	npm run dev
 
 dev-web: ## Start only web application
 	npm run dev:web
 
-dev-services: ## Start only backend services
+dev-backend: ## Start only backend application
 	npm run dev:backend
 
-dev-infra: ## Start infrastructure services (docker)
+dev-infra: ## Start infrastructure services (PostgreSQL, Redis, MinIO)
 	npm run dev:services
+
+stop-infra: ## Stop infrastructure services
+	npm run stop:services
 
 build: ## Build all applications
 	npm run build
@@ -28,8 +31,8 @@ build: ## Build all applications
 build-web: ## Build web application
 	npm run build:web
 
-build-services: ## Build backend services
-	npm run build:services
+build-backend: ## Build backend application
+	npm run build:backend
 
 test: ## Run all tests
 	npm run test
@@ -37,8 +40,8 @@ test: ## Run all tests
 test-web: ## Run web tests
 	npm run test:web
 
-test-services: ## Run service tests
-	npm run test:services
+test-backend: ## Run backend tests
+	npm run test:backend
 
 test-coverage: ## Run tests with coverage
 	npm run test:coverage
@@ -67,11 +70,18 @@ db-migrate: ## Run database migrations
 db-seed: ## Seed database
 	npm run db:seed
 
-docker-build: ## Build Docker images
+# Docker commands
+docker-build: ## Build Docker image
 	npm run docker:build
 
-docker-run: ## Run Docker containers
+docker-run: ## Run application in Docker
 	npm run docker:run
+
+docker-prod: ## Start production environment
+	npm run docker:prod
+
+docker-prod-stop: ## Stop production environment
+	npm run docker:prod:stop
 
 # Development workflow shortcuts
 setup: install dev-infra ## Setup development environment

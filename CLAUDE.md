@@ -6,22 +6,32 @@ working with code in this repository.
 ## Project Overview
 
 ImagineCreator is an AI-driven intelligent image creation platform built with a
-microservices architecture using Nx monorepo management. The platform uses
-multiple specialized AI Agents to provide end-to-end image creation solutions.
+modular monolithic architecture using Nx monorepo management. The platform 
+consolidates all backend functionality into a single, scalable backend application
+with specialized modules for different business domains.
 
 ## Essential Commands
 
 ### Quick Start
 
 ```bash
-# Start all services (recommended)
-npm run dev                     # All services + infrastructure
+# Start development environment (recommended)
+npm run dev                     # Backend + web + infrastructure
 make dev                        # Alternative shorthand
 
 # Start specific components
 npm run dev:web                 # Web app only (http://localhost:3010)
-npm run dev:backend             # Backend services only
-npm run dev:services            # Docker infrastructure only
+npm run dev:backend             # Backend application only (http://localhost:8090)
+npm run dev:services            # Infrastructure services only (PostgreSQL, Redis, MinIO)
+```
+
+### Production Deployment
+
+```bash
+# Build and deploy production environment
+npm run docker:build           # Build Docker image
+npm run docker:prod             # Start production services
+npm run docker:prod:stop        # Stop production services
 ```
 
 ### Code Quality (Always run before committing)
@@ -47,29 +57,44 @@ make test                       # Alternative
 ```
 ImagineCreator/
 ├── apps/                       # User-facing applications
-│   ├── web/                    # Next.js 15.4 main frontend
+│   ├── web/                    # Next.js 15.4 main frontend (http://localhost:3010)
 │   ├── admin/                  # Admin dashboard
 │   └── ui/                     # UI component library
-├── services/                   # Microservices (ports 8090-8096)
-│   ├── api-gateway/           # Central entry point (8090)
-│   ├── user-service/          # User management (8091)
-│   ├── ai-agent-service/      # AI orchestration (8092)
-│   ├── template-service/      # Template management (8093)
-│   ├── generation-service/    # Image generation (8094)
-│   ├── analytics-service/     # Analytics and metrics (8095)
-│   └── notification-service/  # Cross-service notifications (8096)
-├── packages/                   # Shared libraries
-│   ├── shared/                # Frontend + backend shared
-│   ├── database/              # TypeORM entities & migrations
-│   └── config/                # Configuration management
-└── infrastructure/            # Docker, K8s, monitoring
+├── backend/                    # Monolithic backend application (port 8090)
+│   ├── src/
+│   │   ├── modules/           # Business domain modules
+│   │   │   ├── users/         # User management & authentication
+│   │   │   ├── templates/     # Template management
+│   │   │   ├── generation/    # Image generation
+│   │   │   ├── ai-agents/     # AI orchestration
+│   │   │   ├── analytics/     # Analytics and metrics
+│   │   │   └── notifications/ # Cross-module notifications
+│   │   ├── api-gateway/       # Centralized API routing
+│   │   ├── common/            # Shared utilities and components
+│   │   ├── shared/            # Cross-module interfaces
+│   │   └── database/          # Database layer (集中式Entity架构)
+│   │       ├── entities/      # 📋 按业务领域分组的Entity定义
+│   │       │   ├── core/          # 用户核心数据
+│   │       │   ├── content/       # 内容管理
+│   │       │   ├── ai-agents/     # AI代理系统
+│   │       │   ├── generation/    # 图片生成
+│   │       │   ├── analytics/     # 分析统计
+│   │       │   ├── subscription/  # 订阅计费
+│   │       │   ├── notification/  # 通知系统
+│   │       │   ├── security/      # 安全审计
+│   │       │   └── storage/       # 存储管理
+│   │       ├── migrations/    # 数据库迁移文件
+│   │       └── seeds/         # 种子数据和工厂
+├── infrastructure/             # Docker and deployment configurations
+│   └── docker/                # PostgreSQL, Redis, MinIO services
+└── scripts/                   # Build and deployment scripts
 ```
 
 ### Technology Stack
 
 - **Frontend**: Next.js 15.4 + React 19 + TypeScript 5.8.3 (strict mode)
 - **Backend**: NestJS 11.1.3 + TypeORM 0.3.25 + PostgreSQL 17
-- **Infrastructure**: Docker + Redis 8 + Kafka 7.8 + MinIO + Prometheus/Grafana
+- **Infrastructure**: Docker + Redis 8 + MinIO (Kafka removed)
 - **Monorepo**: Nx with intelligent caching and dependency analysis
 
 ## Core Development Standards
