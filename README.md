@@ -9,7 +9,7 @@
 ## 🚀 Project Overview
 
 ImagineCreator is an AI-powered intelligent image creation platform built with a
-modern microservices architecture. Through specialized AI Agents, it provides
+modular monolithic architecture. Through specialized AI Agents, it provides
 end-to-end image creation solutions from requirement analysis to final delivery.
 
 ### ✨ Key Features
@@ -30,8 +30,8 @@ end-to-end image creation solutions from requirement analysis to final delivery.
 **Technology Stack**:
 
 - **Frontend**: Next.js 15.4.1 + React 19.1.0 + TypeScript 5.8.3
-- **Backend**: NestJS 11.1.3 + Node.js 22.17.0 LTS microservices
-- **Database**: PostgreSQL 17 + Redis 8 + Apache Kafka 7.8.0
+- **Backend**: NestJS 11.1.3 + Node.js 22.17.0 LTS monolithic application
+- **Database**: PostgreSQL 17 + Redis 8 + MinIO object storage
 - **Infrastructure**: Docker + Kubernetes + Nx 21.2.4 Monorepo
 - **AI/ML**: Multiple AI model integrations
 
@@ -79,17 +79,17 @@ make dev                # Start development server
 
 # Method 3: Step-by-step startup
 npm run dev:services    # Docker infrastructure
-npm run dev:backend     # Backend microservices
+npm run dev:backend     # Backend application
 npm run dev:web         # Frontend application
 ```
 
 4. **Access applications**
 
 - Frontend app: http://localhost:3010
-- API Gateway: http://localhost:8090
-- User Service: http://localhost:8091
-- Template Service: http://localhost:8093
+- Backend API: http://localhost:8090
 - MinIO Console: http://localhost:9011
+- Redis: localhost:6379
+- PostgreSQL: localhost:5432
 
 ### Environment Variables Configuration
 
@@ -103,18 +103,17 @@ Modify environment variable configuration as needed.
 
 ## 🔧 Development Status & Progress
 
-### ✅ **Production Ready Services**
+### ✅ **Production Ready Modules**
 
-- **API Gateway**: Complete routing & authentication infrastructure
-- **User Service**: Full user management, authentication & authorization
-- **Template Service**: Complete template management with intelligent search
-- **Analytics Service**: Comprehensive metrics & analytics tracking
-- **AI Agent Service**: Complete AI orchestration & task management
+- **User Management**: Complete authentication, authorization & user profiles
+- **Template System**: Template management with intelligent search
+- **Analytics Module**: Comprehensive metrics & analytics tracking
+- **AI Agent System**: Complete AI orchestration & task management
+- **API Gateway**: Centralized routing & authentication infrastructure
 
 ### 🚧 **In Development**
 
-- **Generation Service**: Core structure in place, image generation features
-  pending
+- **Generation Module**: Core structure in place, image generation features pending
 
 ### ✅ **Complete Applications**
 
@@ -129,7 +128,7 @@ Modify environment variable configuration as needed.
 
 - ✅ **Nx 21.2.4 Monorepo**: Complete setup with smart caching & dependency
   analysis
-- ✅ **Docker Environment**: PostgreSQL 17, Redis 8, Kafka 7.8.0, MinIO ready
+- ✅ **Docker Environment**: PostgreSQL 17, Redis 8, MinIO object storage ready
 - ✅ **TypeScript 5.8.3**: Strict mode enabled across all projects
 - ✅ **Testing Infrastructure**: Jest setup with coverage reporting
 - ✅ **Code Quality**: ESLint, Prettier, automated validation

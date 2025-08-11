@@ -69,11 +69,6 @@ developers, DevOps engineers, and technical stakeholders.
 └─────────────────────────┬───────────────────────────────────────┘
                           │
     ┌─────────────────────────────────────────────────────────────┐
-    │                   API Gateway                               │
-    │                  (Port 8090)                               │
-    └─────────┬─────────────────────────────────────────────────┬─┘
-              │                                                 │
-    ┌─────────────────────────────────────────────────────────────┐
     │                 Frontend Apps                               │
     │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
     │  │ Web Client  │  │ Admin Panel │  │ UI Library  │        │
@@ -82,68 +77,89 @@ developers, DevOps engineers, and technical stakeholders.
     └─────────────────────────────────────────────────────────────┘
               │                                                 │
     ┌─────────────────────────────────────────────────────────────┐
-    │                   Microservices                             │
+    │                NestJS Monolithic Backend                   │
+    │                    (Port 8090)                             │
     │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
-    │  │ User Service│  │ AI Agent    │  │ Template    │        │
-    │  │ (Port 8091) │  │ Service     │  │ Service     │        │
-    │  │             │  │ (Port 8092) │  │ (Port 8093) │        │
+    │  │ Users       │  │ AI Agents   │  │ Templates   │        │
+    │  │ Module      │  │ Module      │  │ Module      │        │
     │  └─────────────┘  └─────────────┘  └─────────────┘        │
     │                                                             │
     │         ┌─────────────┐  ┌─────────────┐                  │
     │         │ Generation  │  │ Analytics   │                  │
-    │         │ Service     │  │ Service     │                  │
-    │         │ (Port 8094) │  │ (Port 8095) │                  │
+    │         │ Module      │  │ Module      │                  │
     │         └─────────────┘  └─────────────┘                  │
     └─────────────────────────────────────────────────────────────┘
               │                                                 │
     ┌─────────────────────────────────────────────────────────────┐
     │                  Infrastructure                             │
     │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
-    │  │ PostgreSQL  │  │ Redis       │  │ Apache      │        │
-    │  │ (Port 5442) │  │ (Port 6389) │  │ Kafka       │        │
-    │  │             │  │             │  │ (Port 9092) │        │
+    │  │ PostgreSQL  │  │ Redis       │  │ MinIO       │        │
+    │  │ (Port 5442) │  │ (Port 6389) │  │ (Port 9010) │        │
     │  └─────────────┘  └─────────────┘  └─────────────┘        │
     │                                                             │
-    │  ┌─────────────┐  ┌─────────────┐                         │
-    │  │ MinIO       │  │ Monitoring  │                         │
-    │  │ (Port 9010) │  │ (Prometheus)│                         │
-    │  │             │  │ (Port 9100) │                         │
-    │  └─────────────┘  └─────────────┘                         │
+    │  ┌─────────────┐                                           │
+    │  │ Monitoring  │                                           │
+    │  │ (Prometheus)│                                           │
+    │  │ (Port 9100) │                                           │
+    │  └─────────────┘                                           │
     └─────────────────────────────────────────────────────────────┘
 ```
 
-### Nx Monorepo Structure / Nx Monorepo 结构
+### Backend Module Structure / 后端模块结构
 
 ```
-ImagineCreator/
-├── apps/                       # Applications / 应用层
-│   ├── web/                    # User Frontend / 用户前端应用
-│   ├── admin/                  # Admin Dashboard / 管理后台
-│   └── ui/                     # UI Component Library / UI组件库
-├── services/                   # Microservices / 微服务层
-│   ├── api-gateway/           # API Gateway / API网关
-│   ├── user-service/          # User Management / 用户管理服务
-│   ├── ai-agent-service/      # AI Orchestration / AI代理编排服务
-│   ├── template-service/      # Template Management / 模板管理服务
-│   ├── generation-service/    # Image Generation / 图像生成服务
-│   └── analytics-service/     # Analytics & Metrics / 分析服务
-├── packages/                  # Shared Libraries / 共享包
-│   ├── shared/               # Frontend + Backend Shared Types & DTOs / 前后端共享类型和DTOs
-│   ├── database/             # TypeORM Entities & Migrations (Authoritative) / 数据库实体（权威）
-│   └── config/               # Configuration Management / 配置管理
-└── infrastructure/           # Docker, K8s, Monitoring / 基础设施
+backend/
+├── src/
+│   ├── main.ts                     # Application entry point / 应用入口
+│   ├── app.module.ts               # Root module / 根模块
+│   │
+│   ├── modules/                    # Business modules / 业务模块
+│   │   ├── users/                  # User management / 用户管理
+│   │   ├── templates/              # Template management / 模板管理
+│   │   ├── ai-agents/              # AI orchestration / AI编排
+│   │   ├── generation/             # Image generation / 图像生成
+│   │   ├── analytics/              # Analytics & metrics / 分析统计
+│   │   └── notifications/          # Notifications / 通知服务
+│   │
+│   ├── shared/                     # Shared services / 共享服务
+│   │   ├── services/               # Cross-module services / 跨模块服务
+│   │   ├── middlewares/            # HTTP middlewares / HTTP中间件
+│   │   ├── interceptors/           # Response interceptors / 响应拦截器
+│   │   ├── pipes/                  # Validation pipes / 验证管道
+│   │   └── filters/                # Exception filters / 异常过滤器
+│   │
+│   ├── common/                     # Common utilities / 通用工具
+│   │   ├── constants/              # Application constants / 应用常量
+│   │   ├── enums/                  # Shared enums / 共享枚举
+│   │   ├── interfaces/             # Common interfaces / 通用接口
+│   │   ├── types/                  # Type definitions / 类型定义
+│   │   └── utils/                  # Utility functions / 工具函数
+│   │
+│   ├── database/                   # Database layer / 数据库层
+│   │   ├── entities/               # TypeORM entities / TypeORM实体
+│   │   ├── migrations/             # Database migrations / 数据库迁移
+│   │   ├── seeds/                  # Seed data / 种子数据
+│   │   └── data-source.ts          # Database configuration / 数据库配置
+│   │
+│   └── config/                     # Configuration / 配置管理
+│       ├── configuration.ts        # Main config / 主配置
+│       ├── database.config.ts      # Database config / 数据库配置
+│       └── jwt.config.ts           # JWT config / JWT配置
+└── apps/                           # Frontend applications / 前端应用
+    ├── web/                        # Main web app / 主要Web应用
+    ├── admin/                      # Admin dashboard / 管理后台
+    └── ui/                         # UI component library / UI组件库
 ```
 
-### Package Architecture (2025-07-23 Major Update) / 包架构（2025-07-23 重大更新）
+### Module Architecture / 模块架构
 
-#### 🏗️ **Clear Separation of Concerns** / **清晰的关注点分离**
+#### 🏗️ **Modular Monolithic Design** / **模块化单体设计**
 
-Following extensive architectural refactoring to eliminate circular dependencies
-and code duplication:
+The architecture has been simplified from microservices to a modular monolithic approach for better development experience and operational simplicity:
 
-经过大量架构重构以消除循环依赖和代码重复：
+架构已从微服务简化为模块化单体方式，以获得更好的开发体验和运营简便性：
 
-**`@packages/database` - Database Entity Layer (Authoritative Source)**
+**`backend/src/database/entities/` - Database Entity Layer (Centralized)**
 
 ```typescript
 // ✅ TypeORM entities with decorators and business logic
@@ -162,10 +178,10 @@ export class User {
 }
 ```
 
-**`@packages/shared` - Types, DTOs & Interfaces (Cross-Package)**
+**`backend/src/common/` - Shared Types, DTOs & Interfaces**
 
 ```typescript
-// ✅ Enums, interfaces, DTOs for API contracts
+// ✅ Enums, interfaces, DTOs for cross-module communication
 export enum UserRole {
   USER = 'USER',
   ADMIN = 'ADMIN',
@@ -181,28 +197,24 @@ export interface CreateUserDto {
 
 #### 🚨 **Critical Architectural Rules** / **关键架构规则**
 
-1. **NO Entity Duplication** / **禁止实体重复**: Only `@packages/database`
-   contains TypeORM entities
-2. **NO Circular Dependencies** / **禁止循环依赖**: `shared` package CANNOT
-   import from `database` package
-3. **Type-Safe Boundaries** / **类型安全边界**: Use interfaces and DTOs for
-   cross-package communication
-4. **Testing Decoupling** / **测试解耦**: Test utilities use generic shapes, not
-   concrete entities
+1. **NO Entity Duplication** / **禁止实体重复**: Only `backend/src/database/entities/` contains TypeORM entities
+2. **NO Circular Dependencies** / **禁止循环依赖**: `common` module CANNOT import from `database/entities` module
+3. **Type-Safe Boundaries** / **类型安全边界**: Use interfaces and DTOs for cross-module communication
+4. **Module Isolation** / **模块隔离**: Each business module operates independently through service injection
 
-## Service Design / 服务详细设计
+## Module Design / 模块详细设计
 
-### API Gateway (Port 8090) / API网关
+### Backend Application (Port 8090) / 后端应用
 
 **Responsibilities** / **职责**:
 
-- Unified entry point and request routing / 统一入口点，路由请求到各个微服务
+- Unified API endpoint and request routing / 统一API端点和请求路由
 - Authentication and authorization / 身份验证和授权
-- Rate limiting and circuit breaking / 请求限流和熔断
+- Rate limiting and request validation / 请求限流和验证
 - Logging and monitoring / 日志记录和监控
 - Response caching / 响应缓存
 
-### User Service (Port 8091) - **VALIDATED IMPLEMENTATION**
+### Users Module - **VALIDATED IMPLEMENTATION**
 
 **Responsibilities**:
 - User registration, authentication, and authorization
@@ -213,14 +225,14 @@ export interface CreateUserDto {
 - Security audit logging and compliance (GDPR)
 - Email verification workflows
 
-**Database Schema**: `user_service` (13 tables)
+**Database Schema**: Single database with domain-specific entities (13 tables for user domain)
 - **Core**: users, user_auth, user_sessions, user_preferences, email_verifications
 - **Billing**: user_memberships, user_subscriptions, payment_methods, invoices, usage_metrics
 - **Security**: audit_logs, security_audit_events, notifications
 
-**Architecture Compliance**: ✅ Full schema isolation, no cross-service foreign keys
+**Architecture Compliance**: ✅ Centralized entity management, direct module communication
 
-### AI Agent Service (Port 8092) / AI代理服务
+### AI Agents Module / AI代理模块
 
 **Responsibilities** / **职责**:
 
@@ -229,7 +241,7 @@ export interface CreateUserDto {
 - Model management and versioning / 模型管理和版本控制
 - Generation task queue management / 生成任务队列管理
 
-### Template Service (Port 8093) / 模板服务
+### Templates Module / 模板模块
 
 **Responsibilities** / **职责**:
 
@@ -238,7 +250,7 @@ export interface CreateUserDto {
 - Template search and recommendations / 模板搜索和推荐
 - Template version control / 模板版本控制
 
-### Generation Service (Port 8094) / 生成服务
+### Generation Module / 生成模块
 
 **Responsibilities** / **职责**:
 
@@ -247,7 +259,7 @@ export interface CreateUserDto {
 - Result storage and management / 结果存储和管理
 - Generation analytics / 生成统计分析
 
-### Analytics Service (Port 8095) / 分析服务
+### Analytics Module / 分析模块
 
 **Responsibilities** / **职责**:
 
@@ -256,37 +268,48 @@ export interface CreateUserDto {
 - Business intelligence / 商业智能
 - Real-time monitoring / 实时监控
 
-## Data Architecture - Microservice Schema Isolation
+## Data Architecture - Centralized Entity Management
 
-### Database Design Principles (2025-08-01 Update)
+### Database Design Principles (2025-08-08 Update)
 
-**Schema-per-Service Architecture**: Each microservice operates on its own PostgreSQL schema to ensure complete data isolation and service independence.
+**Modular Monolithic Architecture**: Single NestJS application with centralized entity management and domain-based organization for optimal development experience and operational simplicity.
 
-#### 🏗️ **Validated Schema Implementation**
+#### 🏗️ **Validated Entity Implementation**
 
-**User Service Schema (`user_service`)** - ✅ PRODUCTION READY
-- **Core Tables (5)**: users, user_auth, user_sessions, user_preferences, email_verifications  
-- **Billing Tables (5)**: user_memberships, user_subscriptions, payment_methods, invoices, usage_metrics
-- **Security Tables (3)**: audit_logs, security_audit_events, notifications
-- **Total**: 13 tables with complete business logic implementation
+**Centralized Entity Management** - ✅ PRODUCTION READY
+- **Core Tables (7)**: users, user_auth, user_sessions, user_preferences, email_verifications, audit_logs, security_audit_events
+- **Billing Tables (5)**: user_memberships, user_subscriptions, payment_methods, invoices, usage_metrics  
+- **Content Tables (6)**: categories, prompt_templates, prompt_embeddings, generation_tasks, generated_images, notifications
+- **Total**: 18 tables with complete business logic implementation
 
-**Remaining Service Schemas** - 🔄 TO BE IMPLEMENTED
-- `ai_agent_service` - AI agent configurations and interactions
-- `template_service` - Template management and versioning  
-- `generation_service` - Image generation tasks and tracking
-- `analytics_service` - Metrics and performance data
-- `api_gateway` - Gateway routing and configuration
+**Domain Organization** - 🔄 EXPANDING
+- `backend/src/database/entities/core/` - User and authentication entities
+- `backend/src/database/entities/content/` - Template and generation entities
+- `backend/src/database/entities/subscription/` - Billing and subscription entities
+- `backend/src/database/entities/security/` - Security and compliance entities
 
-#### 🚫 **Eliminated Anti-Patterns**
-- ❌ Cross-service foreign key constraints
-- ❌ Shared tables between services
-- ❌ Direct database joins across service boundaries
+#### 🚫 **Eliminated Complexity**
+- ❌ Microservice communication overhead
+- ❌ Cross-service dependency management
+- ❌ Complex message queue orchestration
 
-#### ✅ **Enforced Patterns**
-- ✅ Schema-per-service isolation
-- ✅ Event-driven inter-service communication
-- ✅ Service-to-service references by ID only
-- ✅ Independent service deployments and scaling
+#### ✅ **Simplified Patterns**
+- ✅ Centralized database management
+- ✅ Direct module-to-module communication
+- ✅ Single deployment unit
+- ✅ Simplified testing and debugging
+
+**Enhanced User Management Layer / 增强用户管理层**
+
+- `users` - Enhanced user profiles with security features / 增强用户资料，具有安全功能
+- `user_auth` - Advanced authentication with MFA / 高级认证，支持MFA
+- `user_sessions` - Multi-device session tracking / 多设备会话跟踪  
+- `user_preferences` - Personalization settings / 个性化设置
+
+**Subscription & Billing Layer / 订阅和账单层**
+
+- `user_memberships` - Membership tier management / 会员层级管理
+- `user_subscriptions` - Payment provider integration / 支付提供商集成
 - `invoices` - Billing and invoice tracking / 账单和发票跟踪
 - `usage_metrics` - Resource consumption tracking / 资源消耗跟踪
 
@@ -542,30 +565,6 @@ CREATE TABLE prompt_embeddings (
 );
 ```
 
-### Message Queue Architecture / 消息队列架构
-
-#### Kafka Topic Design / Kafka主题设计
-
-```
-├── user-events          # User Events / 用户事件
-│   ├── user.registered
-│   ├── user.updated
-│   └── user.deleted
-├── template-events      # Template Events / 模板事件
-│   ├── template.created
-│   ├── template.updated
-│   └── template.deleted
-├── generation-events    # Generation Events / 生成事件
-│   ├── generation.requested
-│   ├── generation.started
-│   ├── generation.completed
-│   └── generation.failed
-└── ai-agent-events      # AI Agent Events / AI代理事件
-    ├── model.loaded
-    ├── model.unloaded
-    └── queue.status
-```
-
 ## Security Architecture / 安全架构
 
 ### Authentication & Authorization / 身份验证与授权
@@ -673,40 +672,46 @@ services:
       - '6389:6379'
     restart: unless-stopped
 
-  kafka:
-    image: confluentinc/cp-kafka:latest
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9011"
     environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes:
+      - minio_data:/data
     ports:
-      - '9092:9092'
+      - '9010:9000'
+      - '9011:9011'
     restart: unless-stopped
 
-  api-gateway:
-    build: ./services/api-gateway
+  backend:
+    build: ./backend
     ports:
       - '8090:8090'
     environment:
       - NODE_ENV=production
       - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
     depends_on:
       - postgres
       - redis
+      - minio
     restart: unless-stopped
 
 volumes:
   postgres_data:
   redis_data:
+  minio_data:
 ```
 
 ### Kubernetes Deployment (Optional) / Kubernetes部署（可选）
 
-- **Horizontal Pod Autoscaler** / **水平Pod自动扩展**: CPU and memory-based
-  scaling
-- **Service Mesh** / **服务网格**: Istio for advanced traffic management
-- **Ingress Controller** / **入口控制器**: NGINX for load balancing
-- **Persistent Volumes** / **持久卷**: Data persistence across pod restarts
+- **Horizontal Pod Autoscaler** / **水平Pod自动扩展**: CPU and memory-based scaling for backend application
+- **Service Mesh** / **服务网格**: Istio for advanced traffic management (optional)
+- **Ingress Controller** / **入口控制器**: NGINX for load balancing and SSL termination
+- **Persistent Volumes** / **持久卷**: Data persistence for PostgreSQL, Redis, and MinIO
 
 ## Disaster Recovery / 灾难恢复
 
@@ -720,10 +725,10 @@ volumes:
 
 ### High Availability / 高可用性
 
-- **Service Redundancy** / **服务冗余**: Multiple instances per service
-- **Health Monitoring** / **健康监控**: Continuous health checks
-- **Automatic Failover** / **自动故障转移**: Zero-downtime recovery
-- **Load Distribution** / **负载分发**: Geographic distribution
+- **Application Redundancy** / **应用冗余**: Multiple backend instances with load balancing
+- **Health Monitoring** / **健康监控**: Continuous health checks for all services
+- **Automatic Failover** / **自动故障转移**: Zero-downtime recovery for critical services
+- **Geographic Distribution** / **地理分布**: Multi-region deployment support
 
 ## Cost Optimization / 成本优化
 

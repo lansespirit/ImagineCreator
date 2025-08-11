@@ -8,7 +8,7 @@ import { User } from '../../entities/core/user.entity';
 import { BaseSeeder } from '../base/base.seeder';
 import { IDataFactory } from '../base/interfaces';
 import { BaseDataFactory } from '../factories/data.factory';
-import { UserRole, UserStatus, MembershipTier } from '../../common/src/enums';
+import { UserRole, UserStatus, MembershipTier } from '../../../common/enums';
 
 /**
  * User数据工厂

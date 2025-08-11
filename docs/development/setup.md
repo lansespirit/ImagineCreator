@@ -249,10 +249,10 @@ Create `.vscode/launch.json` for debugging:
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug API Gateway",
+      "name": "Debug Backend Application",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/dist/services/api-gateway/main.js",
+      "program": "${workspaceFolder}/dist/backend/main.js",
       "env": {
         "NODE_ENV": "development"
       },
@@ -470,7 +470,7 @@ npm run test:update-snapshots
 
 ```bash
 # Install metrics system dependencies | 安装指标系统依赖
-cd services/user-service
+cd backend
 npm install @nestjs/event-emitter@^3.0.1 socket.io@^4.8.1 xlsx@^0.18.5 --save
 npm install @types/socket.io@^3.0.1 @types/xlsx@^0.0.35 --save-dev
 ```

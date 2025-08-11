@@ -22,7 +22,7 @@ import {
 import * as crypto from 'crypto';
 
 // Import enums and types from shared package
-import { UserVerificationType as VerificationType } from '../../common/src/enums';
+import { UserVerificationType as VerificationType } from '../../../common/enums';
 
 import { User } from './user.entity';
 

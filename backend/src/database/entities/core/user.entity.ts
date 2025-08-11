@@ -19,7 +19,7 @@ import {
 import { IsEmail, IsNotEmpty, Length, IsEnum, IsOptional, IsUrl, Matches } from 'class-validator';
 
 // Import enums from shared package
-import { UserRole, UserStatus, MembershipTier } from '../../common/src/enums';
+import { UserRole, UserStatus, MembershipTier } from '../../../common/enums';
 
 // Import user-service entities for relationships
 import { UserAuth } from './user-auth.entity';

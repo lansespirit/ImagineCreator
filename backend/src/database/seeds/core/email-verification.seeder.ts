@@ -14,7 +14,7 @@ import {
   UserRole,
   MembershipTier,
   UserStatus
-} from '../../common/src/enums';
+} from '../../../common/enums';
 import * as crypto from 'crypto';
 
 /**

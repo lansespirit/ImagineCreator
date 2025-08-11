@@ -72,9 +72,8 @@ services:
   kafka: 9102:9092
   minio: 9010:9000, 9011:9001
 
-  # 微服务
-  api-gateway: 8090:8090
-  user-service: 8091:8091
+  # 后端应用
+  backend: 8090:8090
   ai-agent: 8092:8092
   template: 8093:8093
   generation: 8094:8094

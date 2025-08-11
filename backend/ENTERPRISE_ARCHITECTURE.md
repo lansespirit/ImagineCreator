@@ -203,7 +203,7 @@ backend/
 │           ├── memory.health.ts
 │           └── disk.health.ts
 │
-├── test/                                # 测试目录
+├── __tests__/                                # 测试目录
 │   ├── unit/                            # 单元测试
 │   │   ├── users/
 │   │   │   ├── users.service.spec.ts

@@ -24,14 +24,14 @@ import {
 import * as crypto from 'crypto';
 
 // Import enums and types from shared package
-import { SessionStatus, SecurityLevel } from '../../common/src/enums';
+import { SessionStatus, SecurityLevel } from '../../../common/enums';
 
 import {
   DeviceInfo,
   SessionLocation,
   SecurityFlag,
   SessionLimits,
-} from '../../common/src/types/security';
+} from '../../../common/types/security';
 
 import { User } from './user.entity';
 

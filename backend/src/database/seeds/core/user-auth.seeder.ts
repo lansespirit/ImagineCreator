@@ -9,7 +9,7 @@ import { User } from '../../entities/core/user.entity';
 import { BaseSeeder } from '../base/base.seeder';
 import { IDataFactory } from '../base/interfaces';
 import { BaseDataFactory } from '../factories/data.factory';
-import { UserRole, MembershipTier } from '../../common/src/enums';
+import { UserRole, MembershipTier } from '../../../common/enums';
 
 /**
  * UserAuth数据工厂

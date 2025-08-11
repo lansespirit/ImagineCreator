@@ -1,14 +1,14 @@
 # ImagineCreator API System Architecture
 
-_Comprehensive RESTful API Architecture Design for Microservices Platform_
+_Comprehensive RESTful API Architecture Design for Modular Monolithic Platform_
 
 ## Executive Summary
 
-This document defines the complete API architecture for ImagineCreator, an AI-driven intelligent image creation platform built with microservices architecture. The API system follows RESTful principles, ensures security, scalability, and provides consistent developer experience across all services.
+This document defines the complete API architecture for ImagineCreator, an AI-driven intelligent image creation platform built with modular monolithic architecture. The API system follows RESTful principles, ensures security, scalability, and provides consistent developer experience across all modules.
 
 ### Key Architectural Achievements
 
-- **8 Microservices**: Unified API design across User, AI Agent, Template, Generation, Analytics, Notification, Storage, and API Gateway services
+- **Modular Backend**: Unified API design across User, AI Agent, Template, Generation, Analytics, and Notification modules
 - **RESTful Compliance**: Full adherence to REST architectural constraints with resource-based URLs
 - **Security First**: JWT authentication, role-based access control, and comprehensive rate limiting
 - **Developer Experience**: Consistent response formats, comprehensive error handling, and detailed documentation

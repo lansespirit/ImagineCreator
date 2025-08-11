@@ -19,14 +19,14 @@ import {
 } from 'class-validator';
 
 // Import enums and types from shared package
-import { Theme, NotificationChannel, NotificationType } from '../../common/src/enums';
+import { Theme, NotificationChannel, NotificationType } from '../../../common/enums';
 
 import {
   NotificationSettings,
   PrivacySettings,
   BrandSettings,
   WorkflowSettings,
-} from '../../common/src/types/preferences.types';
+} from '../../../common/types/preferences.types';
 
 import { User } from './user.entity';
 

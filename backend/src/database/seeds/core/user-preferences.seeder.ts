@@ -15,13 +15,13 @@ import {
   NotificationType,
   UserRole,
   MembershipTier 
-} from '../../common/src/enums';
+} from '../../../common/enums';
 import { 
   NotificationSettings,
   PrivacySettings,
   BrandSettings,
   WorkflowSettings 
-} from '../../common/src/types/preferences.types';
+} from '../../../common/types/preferences.types';
 
 /**
  * UserPreferences数据工厂

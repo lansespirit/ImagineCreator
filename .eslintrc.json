@@ -30,7 +30,22 @@
         "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
         "@typescript-eslint/explicit-function-return-type": "off",
         "@typescript-eslint/explicit-module-boundary-types": "off",
-        "@typescript-eslint/no-explicit-any": "warn"
+        "@typescript-eslint/no-explicit-any": "warn",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/common/src/**"],
+                "message": "Cannot import from common/src directory. Use proper import paths: common/enums, common/types, etc."
+              },
+              {
+                "group": ["**/database/entities/**"],
+                "message": "Direct entity imports from database package in common package violates architecture boundaries. Import entities only from database package index."
+              }
+            ]
+          }
+        ]
       }
     },
     {

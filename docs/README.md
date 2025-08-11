@@ -238,7 +238,7 @@ AI generation
 # Essential Development Commands
 npm run dev                     # Start all services + infrastructure
 npm run dev:web                 # Frontend only (http://localhost:3010)
-npm run dev:backend             # Backend microservices only
+npm run dev:backend             # Backend application only
 
 # Quality Assurance (MANDATORY before committing)
 npm run lint && npm run format && npm run type-check

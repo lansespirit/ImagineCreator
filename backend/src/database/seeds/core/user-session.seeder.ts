@@ -14,13 +14,13 @@ import {
   SecurityLevel,
   UserRole,
   MembershipTier 
-} from '../../common/src/enums';
+} from '../../../common/enums';
 import { 
   DeviceInfo,
   SessionLocation,
   SecurityFlag,
   SessionLimits
-} from '../../common/src/types/security.types';
+} from '../../../common/types/security.types';
 import * as crypto from 'crypto';
 
 /**

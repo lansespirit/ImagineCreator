@@ -112,12 +112,12 @@ ImagineCreator/
 
 #### **Requirements Clarification:**
 
-- `@packages/database` = ONLY TypeORM entities with decorators (authoritative source)
-- `@packages/shared` = ONLY types, enums, DTOs, interfaces (cross-package contracts)
+- `backend/src/database/entities/` = ONLY TypeORM entities with decorators (authoritative source)
+- `backend/src/common/` = ONLY types, enums, DTOs, interfaces (cross-module contracts)
 - **NO cross-service foreign keys or entity relationships**
 - **Each service operates on its own database schema**
-- NO entity duplication across packages
-- NO circular imports between packages
+- NO entity duplication across modules
+- NO circular imports between modules
 
 #### **Alternative Solution Evaluation:**
 
@@ -149,9 +149,9 @@ ImagineCreator/
 - Generic testing framework supports all services without coupling
 - Single entity source prevents sync issues
 
-### 📁 **MANDATORY Package Architecture Rules**
+### 📁 **MANDATORY Module Architecture Rules**
 
-#### **`@packages/database` - Database Entity Layer (AUTHORITATIVE SOURCE)**
+#### **`backend/src/database/entities/` - Database Entity Layer (AUTHORITATIVE SOURCE)**
 
 **✅ ALLOWED:**
 
@@ -176,11 +176,11 @@ export class User {
 
 **❌ FORBIDDEN:**
 
-- Importing from `@packages/shared` (creates circular dependency)
-- Creating DTO interfaces (belongs in shared)
-- API endpoint definitions (belongs in services)
+- Importing from `backend/src/common/` (creates circular dependency)
+- Creating DTO interfaces (belongs in common)
+- API endpoint definitions (belongs in modules)
 
-#### **`@packages/shared` - Types, DTOs & Interfaces (CROSS-PACKAGE CONTRACTS)**
+#### **`backend/src/common/` - Types, DTOs & Interfaces (CROSS-MODULE CONTRACTS)**
 
 **✅ ALLOWED:**
 
@@ -209,7 +209,7 @@ interface UserEntityShape {
 
 **❌ FORBIDDEN:**
 
-- Importing from `@packages/database` (creates circular dependency)
+- Importing from `backend/src/database/entities/` (creates circular dependency)
 - TypeORM entities or decorators (belongs in database)
 - Concrete entity implementations (use shapes/interfaces)
 
@@ -230,26 +230,26 @@ interface UserEntityShape {
 }
 static createUserData(overrides: Partial<UserEntityShape> = {}): Partial<UserEntityShape>
 
-// ❌ WRONG: Direct entity imports in shared package
-import { User } from '@packages/database'; // FORBIDDEN - creates circular dependency
+// ❌ WRONG: Direct entity imports in common module
+import { User } from 'backend/src/database/entities'; // FORBIDDEN - creates circular dependency
 ```
 
 ### 🚨 **CRITICAL Architecture Enforcement Rules**
 
 1. **ZERO TOLERANCE for Circular Dependencies**
-   - `packages/shared` CANNOT import from `packages/database`
+   - `backend/src/common/` CANNOT import from `backend/src/database/entities/`
    - Lint rules enforce this boundary
    - Build will fail if violated
 
 2. **Entity Single Source of Truth**
-   - ONLY `@packages/database` contains TypeORM entities
-   - NO entity duplication in any other package
-   - All services import entities from database package only
+   - ONLY `backend/src/database/entities/` contains TypeORM entities
+   - NO entity duplication in any other module
+   - All services import entities from database module only
 
 3. **Type-Safe Boundaries**
-   - Use interfaces and DTOs for cross-package communication
+   - Use interfaces and DTOs for cross-module communication
    - Generic shapes for testing utilities
-   - Enums in shared package for cross-service constants
+   - Enums in common module for cross-service constants
 
 4. **Testing Decoupling**
    - Test utilities use generic type parameters
@@ -263,7 +263,7 @@ import { User } from '@packages/database'; // FORBIDDEN - creates circular depen
    - **PROHIBITED**: Manual SQL scripts, direct psql commands, or schema reorganization scripts
    - **ENFORCED**: Database changes must follow TypeORM migration workflow
 
-### 🛡️ **Database Entity Compliance (16 Total Entities)**
+### 🛡️ **Database Entity Compliance (47 Total Entities)**
 
 All database entities follow these strict patterns:
 
@@ -299,7 +299,7 @@ All database entities follow these strict patterns:
 
 #### **When Adding New Entities:**
 
-1. **ONLY create entities in `@packages/database/src/entities/`**
+1. **ONLY create entities in `backend/src/database/entities/`**
 2. **Use TypeScript strict mode compliant decorators:**
 
    ```typescript
@@ -318,9 +318,9 @@ All database entities follow these strict patterns:
    field1!: string;
    ```
 
-3. **Export entity in `@packages/database/src/index.ts`**
-4. **Create corresponding DTOs in `@packages/shared/src/interfaces/`**
-5. **Add enums to `@packages/shared/src/types/enums.ts`**
+3. **Export entity in `backend/src/database/entities/index.ts`**
+4. **Create corresponding DTOs in `backend/src/common/interfaces/`**
+5. **Add enums to `backend/src/common/types/enums.ts`**
 
 #### **When Creating Tests:**
 
@@ -343,14 +343,14 @@ const testUser = TestDataFactory.createUserData({
 
 ```typescript
 // ✅ CORRECT: Service importing database entities
-import { User, UserSession } from '@imagine-creator/database';
+import { User, UserSession } from '../database/entities';
 
-// ✅ CORRECT: Service importing shared types
-import { UserRole, CreateUserDto } from '@imagine-creator/shared';
+// ✅ CORRECT: Service importing common types
+import { UserRole, CreateUserDto } from '../common';
 
-// ❌ FORBIDDEN: Shared importing database (creates circular dependency)
-// In shared package:
-import { User } from '@imagine-creator/database'; // NEVER DO THIS
+// ❌ FORBIDDEN: Common importing database (creates circular dependency)
+// In common module:
+import { User } from '../database/entities'; // NEVER DO THIS
 ```
 
 ### 1. TypeScript Strict Mode (MANDATORY)
@@ -487,7 +487,7 @@ nx reset                        # Clear Nx cache
 - **Event-driven communication**: Services communicate via Kafka, not database joins
 - **Monorepo best practices**: Use Nx affected commands
 - **Database architecture**: PostgreSQL@5442 with schema-per-service isolation
-- **Package separation**: Database entities in `@packages/database`, types/DTOs in `@packages/shared`
+- **Module separation**: Database entities in `backend/src/database/entities/`, types/DTOs in `backend/src/common/`
 - **NO circular dependencies**: Strict architectural boundaries enforced by lint rules
 - **TypeScript strict mode**: All code must pass strict compilation without errors
 
@@ -504,7 +504,7 @@ nx reset                        # Clear Nx cache
 ### 🚀 **Production Readiness Status**
 
 ✅ **Schema Isolation**: Each service operates on independent database schema
-✅ **Database Layer**: User service with 13 entities (authentication, billing, security)
+✅ **Database Layer**: Complete entity architecture with 47 entities across all business domains
 ✅ **Type System**: Comprehensive enums and DTOs with no circular dependencies
 ✅ **Testing Infrastructure**: NestJS-compliant tests with proper dependency injection
 
