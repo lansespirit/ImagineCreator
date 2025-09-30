@@ -120,7 +120,7 @@ export class ModuleCoordinatorService {
    */
   async onMetricRecorded(data: {
     userId: string;
-    type: string;
+    type: import('../../common/enums/analytics/analytics.enums').MetricType;
     metric: any;
   }) {
     this.logger.debug(`Handling metric recorded for: ${data.userId}`);

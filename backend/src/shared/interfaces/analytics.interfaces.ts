@@ -7,7 +7,7 @@
  * @domain Analytics
  */
 
-import { MetricType } from '../enums/analytics/analytics.enums';
+import { MetricType } from '../../common/enums/analytics/analytics.enums';
 
 /**
  * Base metrics data structure

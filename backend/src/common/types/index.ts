@@ -7,3 +7,4 @@ export * from './graphql';
 // Export audit and security types
 export * from './audit.types';
 export * from './security.types';
+export * from './security';

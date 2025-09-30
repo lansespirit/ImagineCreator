@@ -31,12 +31,12 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Create a new entity
    */
   async create(entityData: DeepPartial<T>): Promise<T> {
-    this.logger.debug(`Creating ${this.entityTarget.name} with data: ${JSON.stringify(entityData)}`);
+    this.logger.debug(`Creating ${this.constructor.name} with data: ${JSON.stringify(entityData)}`);
     
     const entity = this.repository.create(entityData);
     const savedEntity = await this.repository.save(entity);
     
-    this.logger.debug(`Created ${this.entityTarget.name} with ID: ${(savedEntity as any).id}`);
+    this.logger.debug(`Created ${this.constructor.name} with ID: ${(savedEntity as any).id}`);
     return savedEntity;
   }
 
@@ -44,12 +44,12 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Create multiple entities
    */
   async createMany(entitiesData: DeepPartial<T>[]): Promise<T[]> {
-    this.logger.debug(`Creating ${entitiesData.length} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Creating ${entitiesData.length} ${this.constructor.name} entities`);
     
     const entities = this.repository.create(entitiesData);
     const savedEntities = await this.repository.save(entities);
     
-    this.logger.debug(`Created ${savedEntities.length} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Created ${savedEntities.length} ${this.constructor.name} entities`);
     return savedEntities;
   }
 
@@ -57,16 +57,16 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Find entity by ID
    */
   async findById(id: string): Promise<T | null> {
-    this.logger.debug(`Finding ${this.entityTarget.name} by ID: ${id}`);
+    this.logger.debug(`Finding ${this.constructor.name} by ID: ${id}`);
     
     const entity = await this.repository.findOne({ 
       where: { id } as any 
     });
     
     if (entity) {
-      this.logger.debug(`Found ${this.entityTarget.name} with ID: ${id}`);
+      this.logger.debug(`Found ${this.constructor.name} with ID: ${id}`);
     } else {
-      this.logger.debug(`${this.entityTarget.name} with ID: ${id} not found`);
+      this.logger.debug(`${this.constructor.name} with ID: ${id} not found`);
     }
     
     return entity;
@@ -79,7 +79,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
     const entity = await this.findById(id);
     
     if (!entity) {
-      throw new NotFoundException(`${this.entityTarget.name} with ID ${id} not found`);
+      throw new NotFoundException(`${this.constructor.name} with ID ${id} not found`);
     }
     
     return entity;
@@ -89,14 +89,14 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Find one entity by criteria
    */
   async findOne(options: FindOneOptions<T>): Promise<T | null> {
-    this.logger.debug(`Finding one ${this.entityTarget.name} with options: ${JSON.stringify(options)}`);
+    this.logger.debug(`Finding one ${this.constructor.name} with options: ${JSON.stringify(options)}`);
     
     const entity = await this.repository.findOne(options);
     
     if (entity) {
-      this.logger.debug(`Found ${this.entityTarget.name}`);
+      this.logger.debug(`Found ${this.constructor.name}`);
     } else {
-      this.logger.debug(`${this.entityTarget.name} not found`);
+      this.logger.debug(`${this.constructor.name} not found`);
     }
     
     return entity;
@@ -109,7 +109,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
     const entity = await this.findOne(options);
     
     if (!entity) {
-      throw new NotFoundException(`${this.entityTarget.name} not found`);
+      throw new NotFoundException(`${this.constructor.name} not found`);
     }
     
     return entity;
@@ -119,11 +119,11 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Find multiple entities
    */
   async findMany(options?: FindManyOptions<T>): Promise<T[]> {
-    this.logger.debug(`Finding multiple ${this.entityTarget.name} entities`);
+    this.logger.debug(`Finding multiple ${this.constructor.name} entities`);
     
     const entities = await this.repository.find(options);
     
-    this.logger.debug(`Found ${entities.length} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Found ${entities.length} ${this.constructor.name} entities`);
     return entities;
   }
 
@@ -136,7 +136,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
   }): Promise<IPaginationResult<T>> {
     const { page, limit, ...findOptions } = options;
     
-    this.logger.debug(`Finding ${this.entityTarget.name} entities with pagination: page ${page}, limit ${limit}`);
+    this.logger.debug(`Finding ${this.constructor.name} entities with pagination: page ${page}, limit ${limit}`);
     
     const skip = (page - 1) * limit;
     const take = limit;
@@ -151,7 +151,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
     const hasNext = page < totalPages;
     const hasPrevious = page > 1;
     
-    this.logger.debug(`Found ${data.length}/${total} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Found ${data.length}/${total} ${this.constructor.name} entities`);
     
     return {
       data,
@@ -168,13 +168,13 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Update entity by ID
    */
   async updateById(id: string, updateData: DeepPartial<T>): Promise<T> {
-    this.logger.debug(`Updating ${this.entityTarget.name} with ID: ${id}`);
+    this.logger.debug(`Updating ${this.constructor.name} with ID: ${id}`);
     
     const entity = await this.findByIdOrFail(id);
     const updatedEntity = this.repository.merge(entity, updateData);
     const savedEntity = await this.repository.save(updatedEntity);
     
-    this.logger.debug(`Updated ${this.entityTarget.name} with ID: ${id}`);
+    this.logger.debug(`Updated ${this.constructor.name} with ID: ${id}`);
     return savedEntity;
   }
 
@@ -182,12 +182,12 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Update multiple entities by criteria
    */
   async updateMany(criteria: any, updateData: DeepPartial<T>): Promise<number> {
-    this.logger.debug(`Updating multiple ${this.entityTarget.name} entities`);
+    this.logger.debug(`Updating multiple ${this.constructor.name} entities`);
     
     const result = await this.repository.update(criteria, updateData as any);
     const affected = result.affected || 0;
     
-    this.logger.debug(`Updated ${affected} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Updated ${affected} ${this.constructor.name} entities`);
     return affected;
   }
 
@@ -195,14 +195,14 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Soft delete entity by ID
    */
   async softDeleteById(id: string): Promise<boolean> {
-    this.logger.debug(`Soft deleting ${this.entityTarget.name} with ID: ${id}`);
+    this.logger.debug(`Soft deleting ${this.constructor.name} with ID: ${id}`);
     
     await this.findByIdOrFail(id); // Ensure entity exists
     const result = await this.repository.softDelete(id);
     const success = (result.affected || 0) > 0;
     
     if (success) {
-      this.logger.debug(`Soft deleted ${this.entityTarget.name} with ID: ${id}`);
+      this.logger.debug(`Soft deleted ${this.constructor.name} with ID: ${id}`);
     }
     
     return success;
@@ -212,14 +212,14 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Hard delete entity by ID
    */
   async deleteById(id: string): Promise<boolean> {
-    this.logger.debug(`Hard deleting ${this.entityTarget.name} with ID: ${id}`);
+    this.logger.debug(`Hard deleting ${this.constructor.name} with ID: ${id}`);
     
     await this.findByIdOrFail(id); // Ensure entity exists
     const result = await this.repository.delete(id);
     const success = (result.affected || 0) > 0;
     
     if (success) {
-      this.logger.debug(`Hard deleted ${this.entityTarget.name} with ID: ${id}`);
+      this.logger.debug(`Hard deleted ${this.constructor.name} with ID: ${id}`);
     }
     
     return success;
@@ -229,12 +229,12 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Delete multiple entities by criteria
    */
   async deleteMany(criteria: any): Promise<number> {
-    this.logger.debug(`Deleting multiple ${this.entityTarget.name} entities`);
+    this.logger.debug(`Deleting multiple ${this.constructor.name} entities`);
     
     const result = await this.repository.delete(criteria);
     const affected = result.affected || 0;
     
-    this.logger.debug(`Deleted ${affected} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Deleted ${affected} ${this.constructor.name} entities`);
     return affected;
   }
 
@@ -243,7 +243,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    */
   async count(options?: FindManyOptions<T>): Promise<number> {
     const count = await this.repository.count(options);
-    this.logger.debug(`Counted ${count} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Counted ${count} ${this.constructor.name} entities`);
     return count;
   }
 
@@ -254,7 +254,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
     const count = await this.repository.count({ where: criteria });
     const exists = count > 0;
     
-    this.logger.debug(`${this.entityTarget.name} exists: ${exists}`);
+    this.logger.debug(`${this.constructor.name} exists: ${exists}`);
     return exists;
   }
 
@@ -262,11 +262,11 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Save entity (create or update)
    */
   async save(entity: DeepPartial<T>): Promise<T> {
-    this.logger.debug(`Saving ${this.entityTarget.name} entity`);
+    this.logger.debug(`Saving ${this.constructor.name} entity`);
     
     const savedEntity = await this.repository.save(entity as any);
     
-    this.logger.debug(`Saved ${this.entityTarget.name} entity`);
+    this.logger.debug(`Saved ${this.constructor.name} entity`);
     return savedEntity;
   }
 
@@ -274,11 +274,11 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Save multiple entities
    */
   async saveMany(entities: DeepPartial<T>[]): Promise<T[]> {
-    this.logger.debug(`Saving ${entities.length} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Saving ${entities.length} ${this.constructor.name} entities`);
     
     const savedEntities = await this.repository.save(entities as any);
     
-    this.logger.debug(`Saved ${savedEntities.length} ${this.entityTarget.name} entities`);
+    this.logger.debug(`Saved ${savedEntities.length} ${this.constructor.name} entities`);
     return savedEntities;
   }
 
@@ -286,7 +286,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Execute raw SQL query
    */
   async query(sql: string, parameters?: any[]): Promise<any> {
-    this.logger.debug(`Executing raw query for ${this.entityTarget.name}: ${sql}`);
+    this.logger.debug(`Executing raw query for ${this.constructor.name}: ${sql}`);
     
     const result = await this.repository.query(sql, parameters);
     
@@ -298,7 +298,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Create query builder for complex queries
    */
   createQueryBuilder(alias?: string): SelectQueryBuilder<T> {
-    const aliasName = alias || this.entityTarget.name.toLowerCase();
+    const aliasName = alias || this.constructor.name.toLowerCase();
     return this.repository.createQueryBuilder(aliasName);
   }
 
@@ -306,13 +306,13 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Restore soft deleted entity
    */
   async restore(id: string): Promise<boolean> {
-    this.logger.debug(`Restoring ${this.entityTarget.name} with ID: ${id}`);
+    this.logger.debug(`Restoring ${this.constructor.name} with ID: ${id}`);
     
     const result = await this.repository.restore(id);
     const success = (result.affected || 0) > 0;
     
     if (success) {
-      this.logger.debug(`Restored ${this.entityTarget.name} with ID: ${id}`);
+      this.logger.debug(`Restored ${this.constructor.name} with ID: ${id}`);
     }
     
     return success;
@@ -322,7 +322,7 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
    * Get entity with relations
    */
   async findWithRelations(id: string, relations: string[]): Promise<T | null> {
-    this.logger.debug(`Finding ${this.entityTarget.name} with relations: ${relations.join(', ')}`);
+    this.logger.debug(`Finding ${this.constructor.name} with relations: ${relations.join(', ')}`);
     
     const entity = await this.repository.findOne({
       where: { id } as any,
@@ -330,9 +330,9 @@ export abstract class BaseRepository<T extends ObjectLiteral> implements IBaseRe
     });
     
     if (entity) {
-      this.logger.debug(`Found ${this.entityTarget.name} with relations`);
+      this.logger.debug(`Found ${this.constructor.name} with relations`);
     } else {
-      this.logger.debug(`${this.entityTarget.name} with ID: ${id} not found`);
+      this.logger.debug(`${this.constructor.name} with ID: ${id} not found`);
     }
     
     return entity;

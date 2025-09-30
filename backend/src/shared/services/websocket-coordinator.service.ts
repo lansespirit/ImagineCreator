@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MetricType } from '../../common/enums/analytics/analytics.enums';
 import { MetricsWebSocketGateway } from '../../modules/analytics/gateways/metrics-websocket.gateway';
 import { NotificationGateway } from '../../modules/notifications/gateways/notification.gateway';
 
@@ -20,7 +21,7 @@ export class WebSocketCoordinatorService {
    */
   broadcastMetricUpdate(data: {
     userId: string | null;
-    type: string;
+    type: MetricType;
     metric: any;
   }) {
     this.metricsGateway.broadcastMetricUpdate(data);
@@ -39,6 +40,6 @@ export class WebSocketCoordinatorService {
    * Broadcast system status updates
    */
   broadcastSystemUpdate(data: any) {
-    this.metricsGateway.broadcastToAll('system_update', data);
+    this.metricsGateway.emitToAll('system_update', data);
   }
 }

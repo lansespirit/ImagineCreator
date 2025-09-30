@@ -111,7 +111,7 @@ export class CryptoUtil {
     authTag: string;
   } {
     const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipher('aes-256-gcm', key);
+    const cipher = crypto.createCipheriv('aes-256-gcm', Buffer.from(key, 'hex'), iv);
     cipher.setAAD(Buffer.from('ImagineCreator', 'utf8'));
     
     let encrypted = cipher.update(data, 'utf8', 'hex');
@@ -135,7 +135,7 @@ export class CryptoUtil {
     iv: string,
     authTag: string,
   ): string {
-    const decipher = crypto.createDecipher('aes-256-gcm', key);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', Buffer.from(key, 'hex'), Buffer.from(iv, 'hex'));
     decipher.setAuthTag(Buffer.from(authTag, 'hex'));
     decipher.setAAD(Buffer.from('ImagineCreator', 'utf8'));
     
@@ -162,7 +162,32 @@ export class CryptoUtil {
    * Generate a time-based one-time password (TOTP) secret
    */
   static generateTOTPSecret(): string {
-    return crypto.randomBytes(20).toString('base32');
+    // Generate base32 encoded string for TOTP
+    const bytes = crypto.randomBytes(20);
+    const base32Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    let result = '';
+    
+    for (let i = 0; i < bytes.length; i += 5) {
+      const chunk = bytes.slice(i, Math.min(i + 5, bytes.length));
+      let bits = 0;
+      let value = 0;
+      
+      for (const byte of chunk) {
+        value = (value << 8) | byte;
+        bits += 8;
+      }
+      
+      while (bits >= 5) {
+        result += base32Chars[(value >>> (bits - 5)) & 0x1f];
+        bits -= 5;
+      }
+      
+      if (bits > 0) {
+        result += base32Chars[(value << (5 - bits)) & 0x1f];
+      }
+    }
+    
+    return result;
   }
 
   /**

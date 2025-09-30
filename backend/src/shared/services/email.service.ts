@@ -40,12 +40,12 @@ export class EmailService {
         address: this.configService.get('EMAIL_FROM_ADDRESS', 'noreply@imaginecreator.com'),
       },
       smtp: {
-        host: this.configService.get('SMTP_HOST'),
-        port: this.configService.get('SMTP_PORT', 587),
+        host: this.configService.get('SMTP_HOST') || '',
+        port: this.configService.get<number>('SMTP_PORT', 587)!,
         secure: this.configService.get('SMTP_SECURE') === 'true',
         auth: {
-          user: this.configService.get('SMTP_USER'),
-          pass: this.configService.get('SMTP_PASS'),
+          user: this.configService.get('SMTP_USER') || '',
+          pass: this.configService.get('SMTP_PASS') || '',
         },
       },
     };

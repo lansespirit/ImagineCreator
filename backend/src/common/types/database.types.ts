@@ -1,4 +1,4 @@
-import { DataSource, EntityTarget, Repository, QueryRunner } from 'typeorm';
+import { DataSource, EntityTarget, Repository, QueryRunner, ObjectLiteral } from 'typeorm';
 
 /**
  * Database connection information
@@ -54,7 +54,7 @@ export interface TransactionContext {
  * Repository factory interface
  */
 export interface IRepositoryFactory {
-  getRepository<Entity>(
+  getRepository<Entity extends ObjectLiteral>(
     target: EntityTarget<Entity>,
   ): Repository<Entity>;
   

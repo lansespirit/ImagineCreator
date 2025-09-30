@@ -1,9 +1,9 @@
-import { DeepPartial, FindManyOptions, FindOneOptions, SelectQueryBuilder } from 'typeorm';
+import { DeepPartial, FindManyOptions, FindOneOptions, SelectQueryBuilder, ObjectLiteral } from 'typeorm';
 
 /**
  * Base repository interface defining common CRUD operations
  */
-export interface IBaseRepository<T> {
+export interface IBaseRepository<T extends ObjectLiteral> {
   /**
    * Create a new entity
    */
