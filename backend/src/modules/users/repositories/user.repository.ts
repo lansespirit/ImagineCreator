@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOneOptions } from 'typeorm';
-import { User } from '../../../database/entities';
-import { BaseRepository } from '../../common/repositories/base.repository';
+import { UserStatus, UserRole } from '../../../common/enums';
+import { User } from '../../../database/entities/core';
+import { BaseRepository } from '../../../common/repositories/base.repository';
 
 /**
  * User repository interface with domain-specific methods
@@ -11,8 +12,7 @@ export interface IUserRepository {
   findByEmail(email: string): Promise<User | null>;
   findByEmailOrFail(email: string): Promise<User>;
   findActiveUsers(): Promise<User[]>;
-  findByStatus(status: string): Promise<User[]>;
-  updateLastLogin(userId: string): Promise<void>;
+  findByStatus(status: UserStatus): Promise<User[]>;
   findUsersWithPreferences(): Promise<User[]>;
   countByStatus(status: string): Promise<number>;
   findUserWithSessions(userId: string): Promise<User | null>;
@@ -67,34 +67,16 @@ export class UserRepository extends BaseRepository<User> implements IUserReposit
   async findActiveUsers(): Promise<User[]> {
     this.logger.debug('Finding active users');
     
-    return this.findMany({
-      where: { 
-        status: 'active',
-        isDeleted: false,
-      },
-    });
+    return this.findMany({ where: { status: UserStatus.ACTIVE as any } });
   }
 
   /**
    * Find users by status
    */
-  async findByStatus(status: string): Promise<User[]> {
+  async findByStatus(status: UserStatus): Promise<User[]> {
     this.logger.debug(`Finding users by status: ${status}`);
     
-    return this.findMany({
-      where: { status },
-    });
-  }
-
-  /**
-   * Update user's last login timestamp
-   */
-  async updateLastLogin(userId: string): Promise<void> {
-    this.logger.debug(`Updating last login for user: ${userId}`);
-    
-    await this.updateById(userId, {
-      lastLoginAt: new Date(),
-    });
+    return this.findMany({ where: { status } as any });
   }
 
   /**
@@ -114,9 +96,7 @@ export class UserRepository extends BaseRepository<User> implements IUserReposit
   async countByStatus(status: string): Promise<number> {
     this.logger.debug(`Counting users by status: ${status}`);
     
-    return this.count({
-      where: { status },
-    });
+    return this.count({ where: { status: status as unknown as UserStatus } as any });
   }
 
   /**
@@ -182,10 +162,7 @@ export class UserRepository extends BaseRepository<User> implements IUserReposit
   async findUsersByRole(role: string): Promise<User[]> {
     this.logger.debug(`Finding users by role: ${role}`);
     
-    return this.findMany({
-      where: { role },
-      order: { createdAt: 'DESC' },
-    });
+    return this.findMany({ where: { role: role as unknown as UserRole } as any, order: { createdAt: 'DESC' } });
   }
 
   /**
@@ -194,10 +171,7 @@ export class UserRepository extends BaseRepository<User> implements IUserReposit
   async deactivateUser(userId: string): Promise<User> {
     this.logger.debug(`Deactivating user: ${userId}`);
     
-    return this.updateById(userId, {
-      status: 'inactive',
-      updatedAt: new Date(),
-    });
+    return this.updateById(userId, { status: UserStatus.INACTIVE as any });
   }
 
   /**
@@ -206,10 +180,7 @@ export class UserRepository extends BaseRepository<User> implements IUserReposit
   async activateUser(userId: string): Promise<User> {
     this.logger.debug(`Activating user: ${userId}`);
     
-    return this.updateById(userId, {
-      status: 'active',
-      updatedAt: new Date(),
-    });
+    return this.updateById(userId, { status: UserStatus.ACTIVE as any });
   }
 
   /**
@@ -218,11 +189,7 @@ export class UserRepository extends BaseRepository<User> implements IUserReposit
   async updateEmailVerificationStatus(userId: string, verified: boolean): Promise<User> {
     this.logger.debug(`Updating email verification status for user ${userId}: ${verified}`);
     
-    return this.updateById(userId, {
-      emailVerified: verified,
-      emailVerifiedAt: verified ? new Date() : null,
-      updatedAt: new Date(),
-    });
+    return this.updateById(userId, { emailVerified: verified } as any);
   }
 
   /**

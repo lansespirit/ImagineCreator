@@ -8,14 +8,7 @@ import {
   UserSession,
   UserPreferences,
   EmailVerification,
-  UserMembership,
-  UserSubscription,
-  PaymentMethod,
-  Invoice,
-  UsageMetrics,
-  AuditLog,
-  SecurityAuditEvent,
-} from '../../../database/entities';
+} from '../../../database/entities/core';
 
 // Repository implementations
 import { UserRepository } from './user.repository';
@@ -27,7 +20,6 @@ import { UserAuthRepository } from './user-auth.repository';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
-      // Core user entities
       User,
       UserAuth,
       UserSecurity,
@@ -35,17 +27,6 @@ import { UserAuthRepository } from './user-auth.repository';
       UserSession,
       UserPreferences,
       EmailVerification,
-      
-      // Subscription related entities
-      UserMembership,
-      UserSubscription,
-      PaymentMethod,
-      Invoice,
-      UsageMetrics,
-      
-      // Security and audit entities
-      AuditLog,
-      SecurityAuditEvent,
     ]),
   ],
   providers: [

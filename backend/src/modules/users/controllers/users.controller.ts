@@ -27,13 +27,12 @@ import { UsersService } from '../services/users.service';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../decorators/roles.decorator';
 import { UserRole } from '../../../common/enums';
-import {
-  CreateUserDto,
-  LoginDto,
-  UpdateUserDto,
-  AuthResponseDto,
-  UserResponseDto,
-} from '../../../shared/interfaces';
+// Use concrete DTO classes to enable class-validator metadata
+import { CreateUserDto } from '../dto/create-user.dto';
+import { LoginDto } from '../dto/login.dto';
+import { UpdateUserDto } from '../dto/update-user.dto';
+import { AuthResponseDto } from '../dto/auth-response.dto';
+import { UserResponseDto } from '../dto/user-response.dto';
 
 @ApiTags('users')
 @Controller('users')
@@ -105,11 +104,7 @@ export class UsersController {
     @Request() req: any,
     @Body('allDevices') allDevices: boolean = false,
   ) {
-    await this.usersService.logout(
-      req.user.id,
-      req.headers.authorization?.replace('Bearer ', ''),
-      allDevices,
-    );
+    await this.usersService.logout(req.user.id, req.user.sessionId, allDevices);
 
     return {
       message: allDevices ? 'Logged out from all devices' : 'Logged out successfully',
