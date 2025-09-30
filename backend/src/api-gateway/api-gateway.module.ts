@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { RouterModule } from '@nestjs/core';
 
 // Import all feature modules
 import { UsersModule } from '../modules/users/users.module';
@@ -20,7 +19,7 @@ import { RequestMetricsService } from './services/request-metrics.service';
 
 @Module({
   imports: [
-    // Import all business modules
+    // Import all business modules (routing handled by global prefix + controllers)
     UsersModule,
     TemplatesModule,
     GenerationModule,
@@ -28,38 +27,6 @@ import { RequestMetricsService } from './services/request-metrics.service';
     AnalyticsModule,
     NotificationsModule,
     HealthModule,
-    
-    // Configure API routing with centralized prefix
-    RouterModule.register([
-      {
-        path: 'auth',
-        module: UsersModule,
-      },
-      {
-        path: 'users',
-        module: UsersModule,
-      },
-      {
-        path: 'templates',
-        module: TemplatesModule,
-      },
-      {
-        path: 'generation',
-        module: GenerationModule,
-      },
-      {
-        path: 'ai-agents',
-        module: AiAgentsModule,
-      },
-      {
-        path: 'analytics',
-        module: AnalyticsModule,
-      },
-      {
-        path: 'notifications',
-        module: NotificationsModule,
-      },
-    ]),
   ],
   controllers: [ApiGatewayController],
   providers: [

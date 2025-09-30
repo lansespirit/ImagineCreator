@@ -197,6 +197,11 @@ export class MetricsWebSocketGateway implements OnGatewayConnection, OnGatewayDi
     this.server.emit(event, data);
   }
 
+  // Public wrapper for broadcasting to all
+  emitToAll(event: string, data: any) {
+    this.server.emit(event, data);
+  }
+
   // Get live user statistics
   private async getLiveUserStats(userId: string) {
     // This would typically query the database for recent user metrics

@@ -1,5 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
+import helmet from 'helmet';
+import compression from 'compression';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -35,6 +37,10 @@ async function bootstrap() {
       });
       logger.log(`CORS enabled for origins: ${corsConfig.origins.join(', ')}`);
     }
+
+    // Security middlewares
+    app.use(helmet());
+    app.use(compression());
 
     // Global validation pipe
     app.useGlobalPipes(
@@ -78,6 +84,9 @@ async function bootstrap() {
       
       logger.log(`📚 Swagger documentation available at: http://${host}:${port}/${swaggerConfig.path}`);
     }
+
+    // Enable shutdown hooks for graceful shutdown
+    app.enableShutdownHooks();
 
     // Start the server
     await app.listen(port, host);

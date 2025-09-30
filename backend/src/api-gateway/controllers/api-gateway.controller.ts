@@ -21,7 +21,7 @@ import { ApiGatewayService } from '../services/api-gateway.service';
 import { RouteResolverService } from '../services/route-resolver.service';
 import { RequestMetricsService } from '../services/request-metrics.service';
 import { JwtAuthGuard } from '../../modules/users/guards/jwt-auth.guard';
-import { Public } from '../../modules/users/decorators/public.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 
 @ApiTags('API Gateway')
 @Controller()

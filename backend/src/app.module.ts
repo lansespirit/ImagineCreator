@@ -1,8 +1,8 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { Module, ExecutionContext } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 // Configuration
@@ -15,7 +15,7 @@ import { swaggerConfig } from './config/swagger.config';
 import { envValidator } from './config/env.validator';
 
 // Shared modules
-import { SharedModule } from './shared/shared.module';
+import { CoreModule } from './core/core.module';
 
 // API Gateway module
 import { ApiGatewayModule } from './api-gateway/api-gateway.module';
@@ -32,9 +32,9 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { HealthModule } from './health/health.module';
 
 // Global components
-import { GlobalExceptionFilter } from './shared/filters/global-exception.filter';
-import { ResponseFormatInterceptor } from './shared/interceptors/response-format.interceptor';
-import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
+import { GlobalExceptionFilter } from './core/filters/global-exception.filter';
+import { ResponseFormatInterceptor } from './core/interceptors/response-format.interceptor';
+import { LoggingInterceptor } from './core/interceptors/logging.interceptor';
 import { JwtAuthGuard } from './modules/users/guards/jwt-auth.guard';
 
 @Module({
@@ -44,7 +44,7 @@ import { JwtAuthGuard } from './modules/users/guards/jwt-auth.guard';
       isGlobal: true,
       cache: true,
       expandVariables: true,
-      validate: envValidator,
+      validationSchema: envValidator,
       load: [
         configuration,
         databaseConfig,
@@ -62,10 +62,12 @@ import { JwtAuthGuard } from './modules/users/guards/jwt-auth.guard';
 
     // Rate limiting (global)
     ThrottlerModule.forRootAsync({
-      useFactory: (config: any) => ({
-        ttl: config.get('app.rateLimit.windowMs'),
-        limit: config.get('app.rateLimit.max'),
-        skipIf: (context) => {
+      useFactory: (config: ConfigService) => ({
+        throttlers: [{
+          ttl: config.get<number>('app.rateLimit.windowMs', 60000),
+          limit: config.get<number>('app.rateLimit.max', 100),
+        }],
+        skipIf: (context: ExecutionContext) => {
           // Skip rate limiting in development or for health checks
           const request = context.switchToHttp().getRequest();
           return (
@@ -75,13 +77,13 @@ import { JwtAuthGuard } from './modules/users/guards/jwt-auth.guard';
           );
         },
       }),
-      inject: [ConfigModule],
+      inject: [ConfigService],
     }),
 
     // JWT module (global configuration)
     JwtModule.registerAsync({
       global: true,
-      useFactory: (config: any) => ({
+      useFactory: (config: ConfigService) => ({
         secret: config.get('jwt.secret'),
         signOptions: {
           expiresIn: config.get('jwt.expiresIn'),
@@ -89,11 +91,11 @@ import { JwtAuthGuard } from './modules/users/guards/jwt-auth.guard';
           audience: config.get('jwt.audience'),
         },
       }),
-      inject: [ConfigModule],
+      inject: [ConfigService],
     }),
 
     // Shared services and utilities
-    SharedModule,
+    CoreModule,
 
     // API Gateway (centralized routing and middleware)
     ApiGatewayModule,
@@ -124,6 +126,11 @@ import { JwtAuthGuard } from './modules/users/guards/jwt-auth.guard';
     {
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
+    },
+    // Global rate limiter guard
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
     // Global JWT guard (can be overridden by @Public() decorator)
     // {
