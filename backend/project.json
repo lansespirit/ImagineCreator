@@ -3,7 +3,7 @@
   "$schema": "../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "backend/src",
   "projectType": "application",
-  "tags": ["service", "backend", "monolith"],
+  "tags": ["scope:backend", "type:app", "layer:api", "domain:platform"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",

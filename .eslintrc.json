@@ -12,10 +12,18 @@
             "enforceBuildableLibDependency": true,
             "allow": [],
             "depConstraints": [
-              {
-                "sourceTag": "*",
-                "onlyDependOnLibsWithTags": ["*"]
-              }
+              { "sourceTag": "scope:backend", "onlyDependOnLibsWithTags": ["scope:backend", "scope:shared"] },
+              { "sourceTag": "scope:frontend", "onlyDependOnLibsWithTags": ["scope:frontend", "scope:shared"] },
+              { "sourceTag": "scope:shared", "onlyDependOnLibsWithTags": ["scope:shared"] }
+            ]
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["^backend/"], "message": "Frontend 不得直接引用 backend 源码，请通过 API 通信" },
+              { "group": ["^apps/(admin|web)/"], "message": "Backend 不得引用前端应用源码" }
             ]
           }
         ]

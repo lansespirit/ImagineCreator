@@ -27,8 +27,10 @@
       "@ui/*": ["apps/ui/src/*"],
       "@backend/*": ["backend/src/*"],
       "@common/*": ["backend/src/common/*"],
-      "@shared/*": ["backend/src/shared/*"],
-      "@modules/*": ["backend/src/modules/*"]
+      "@shared/*": ["backend/src/core/*"],
+      "@modules/*": ["backend/src/modules/*"],
+      "@shared-lib/*": ["libs/shared/src/*"],
+      "@imagine-creator/shared/client": ["libs/shared/client/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp", "dist", "coverage"]

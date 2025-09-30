@@ -2,7 +2,7 @@
   "name": "admin",
   "sourceRoot": "apps/admin/src",
   "projectType": "application",
-  "tags": ["scope:frontend", "type:app"],
+  "tags": ["scope:frontend", "type:app", "layer:ui"],
   "targets": {
     "build": {
       "executor": "@nx/next:build",
