@@ -79,12 +79,12 @@ export const envValidator = Joi.object({
   REDIS_ENABLED: Joi.string().valid('true', 'false').default('false'),
   REDIS_HOST: Joi.string().when('REDIS_ENABLED', {
     is: 'true',
-    then: Joi.default('localhost'),
+    then: Joi.string().default('localhost'),
     otherwise: Joi.optional(),
   }),
   REDIS_PORT: Joi.number().port().when('REDIS_ENABLED', {
     is: 'true',
-    then: Joi.default(6379),
+    then: Joi.number().port().default(6379),
     otherwise: Joi.optional(),
   }),
   REDIS_PASSWORD: Joi.string().optional(),
@@ -156,12 +156,12 @@ export const envValidator = Joi.object({
   }),
   SMTP_PORT: Joi.number().port().when('EMAIL_PROVIDER', {
     is: 'smtp',
-    then: Joi.default(587),
+    then: Joi.number().port().default(587),
     otherwise: Joi.forbidden(),
   }),
   SMTP_SECURE: Joi.string().valid('true', 'false').when('EMAIL_PROVIDER', {
     is: 'smtp',
-    then: Joi.default('false'),
+    then: Joi.string().default('false'),
     otherwise: Joi.forbidden(),
   }),
   SMTP_USER: Joi.string().when('EMAIL_PROVIDER', {
@@ -183,7 +183,7 @@ export const envValidator = Joi.object({
   // S3 settings
   S3_REGION: Joi.string().when('STORAGE_PROVIDER', {
     is: 's3',
-    then: Joi.default('us-east-1'),
+    then: Joi.string().default('us-east-1'),
     otherwise: Joi.optional(),
   }),
   S3_BUCKET: Joi.string().when('STORAGE_PROVIDER', {

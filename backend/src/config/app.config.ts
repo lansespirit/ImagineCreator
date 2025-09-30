@@ -4,7 +4,7 @@ export default registerAs('app', () => ({
   // Application settings
   name: 'ImagineCreator Backend',
   version: '1.0.0',
-  port: parseInt(process.env.PORT, 10) || 8090,
+  port: parseInt(process.env.PORT || '8090', 10),
   environment: process.env.NODE_ENV || 'development',
   
   // API settings
@@ -19,8 +19,8 @@ export default registerAs('app', () => ({
   
   // Rate limiting (from API Gateway)
   rateLimit: {
-    ttl: parseInt(process.env.RATE_LIMIT_TTL, 10) || 60,
-    limit: parseInt(process.env.RATE_LIMIT_MAX, 10) || 100,
+    ttl: parseInt(process.env.RATE_LIMIT_TTL || '60', 10),
+    limit: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
   },
   
   // JWT settings
@@ -33,7 +33,7 @@ export default registerAs('app', () => ({
   
   // File upload settings
   upload: {
-    maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 10 * 1024 * 1024, // 10MB
+    maxFileSize: parseInt(process.env.MAX_FILE_SIZE || '10485760', 10), // 10MB
     allowedImageTypes: ['image/jpeg', 'image/png', 'image/webp'],
   },
   
@@ -66,7 +66,7 @@ export default registerAs('app', () => ({
     provider: process.env.EMAIL_PROVIDER || 'smtp',
     smtp: {
       host: process.env.SMTP_HOST,
-      port: parseInt(process.env.SMTP_PORT, 10) || 587,
+      port: parseInt(process.env.SMTP_PORT || '587', 10),
       secure: process.env.SMTP_SECURE === 'true',
       auth: {
         user: process.env.SMTP_USER,
@@ -82,6 +82,6 @@ export default registerAs('app', () => ({
   // Analytics settings
   analytics: {
     trackingEnabled: process.env.ANALYTICS_ENABLED !== 'false',
-    retentionDays: parseInt(process.env.ANALYTICS_RETENTION_DAYS, 10) || 90,
+    retentionDays: parseInt(process.env.ANALYTICS_RETENTION_DAYS || '90', 10),
   },
 }));

@@ -54,7 +54,7 @@ export const storageConfig = registerAs('storage', (): StorageConfigInterface =>
     provider,
     
     options: {
-      maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 10 * 1024 * 1024, // 10MB
+      maxFileSize: parseInt(process.env.MAX_FILE_SIZE || '10485760', 10), // 10MB
       allowedImageTypes: process.env.ALLOWED_IMAGE_TYPES?.split(',') || [
         'image/jpeg',
         'image/jpg',
@@ -84,7 +84,7 @@ export const storageConfig = registerAs('storage', (): StorageConfigInterface =>
       ],
       enableWatermark: process.env.ENABLE_WATERMARK === 'true',
       watermarkText: process.env.WATERMARK_TEXT || 'ImagineCreator',
-      watermarkOpacity: parseFloat(process.env.WATERMARK_OPACITY) || 0.3,
+      watermarkOpacity: parseFloat(process.env.WATERMARK_OPACITY || '0.3'),
     },
   };
 
@@ -94,14 +94,14 @@ export const storageConfig = registerAs('storage', (): StorageConfigInterface =>
       config.local = {
         uploadPath: process.env.LOCAL_UPLOAD_PATH || './uploads',
         publicPath: process.env.LOCAL_PUBLIC_PATH || '/files',
-        maxFileSize: parseInt(process.env.LOCAL_MAX_FILE_SIZE, 10) || config.options.maxFileSize,
+        maxFileSize: parseInt(process.env.LOCAL_MAX_FILE_SIZE || String(config.options.maxFileSize), 10),
         allowedTypes: [
           ...config.options.allowedImageTypes,
           ...config.options.allowedVideoTypes,
           ...config.options.allowedDocumentTypes,
         ],
         enableCompression: process.env.LOCAL_ENABLE_COMPRESSION !== 'false',
-        compressionQuality: parseInt(process.env.LOCAL_COMPRESSION_QUALITY, 10) || 85,
+        compressionQuality: parseInt(process.env.LOCAL_COMPRESSION_QUALITY || '85', 10),
       };
       break;
       
@@ -113,7 +113,7 @@ export const storageConfig = registerAs('storage', (): StorageConfigInterface =>
         secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
         endpoint: process.env.S3_ENDPOINT,
         forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
-        signedUrlExpiry: parseInt(process.env.S3_SIGNED_URL_EXPIRY, 10) || 3600, // 1 hour
+        signedUrlExpiry: parseInt(process.env.S3_SIGNED_URL_EXPIRY || '3600', 10), // 1 hour
         enableCdn: process.env.S3_ENABLE_CDN === 'true',
         cdnDomain: process.env.S3_CDN_DOMAIN,
       };

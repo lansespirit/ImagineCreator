@@ -83,11 +83,11 @@ export const emailConfig = registerAs('email', (): EmailConfigInterface => {
     
     options: {
       enableRetries: process.env.EMAIL_ENABLE_RETRIES !== 'false',
-      maxRetries: parseInt(process.env.EMAIL_MAX_RETRIES, 10) || 3,
-      retryDelay: parseInt(process.env.EMAIL_RETRY_DELAY, 10) || 1000, // 1 second
-      timeout: parseInt(process.env.EMAIL_TIMEOUT, 10) || 30000, // 30 seconds
+      maxRetries: parseInt(process.env.EMAIL_MAX_RETRIES || '3', 10),
+      retryDelay: parseInt(process.env.EMAIL_RETRY_DELAY || '1000', 10), // 1 second
+      timeout: parseInt(process.env.EMAIL_TIMEOUT || '30000', 10), // 30 seconds
       enableQueue: process.env.EMAIL_ENABLE_QUEUE === 'true',
-      queueConcurrency: parseInt(process.env.EMAIL_QUEUE_CONCURRENCY, 10) || 5,
+      queueConcurrency: parseInt(process.env.EMAIL_QUEUE_CONCURRENCY || '5', 10),
     },
   };
 
@@ -96,15 +96,15 @@ export const emailConfig = registerAs('email', (): EmailConfigInterface => {
     case 'smtp':
       config.smtp = {
         host: process.env.SMTP_HOST || 'localhost',
-        port: parseInt(process.env.SMTP_PORT, 10) || 587,
+        port: parseInt(process.env.SMTP_PORT || '587', 10),
         secure: process.env.SMTP_SECURE === 'true',
         auth: {
           user: process.env.SMTP_USER || '',
           pass: process.env.SMTP_PASS || '',
         },
         pool: process.env.SMTP_POOL === 'true',
-        maxConnections: parseInt(process.env.SMTP_MAX_CONNECTIONS, 10) || 5,
-        maxMessages: parseInt(process.env.SMTP_MAX_MESSAGES, 10) || 100,
+        maxConnections: parseInt(process.env.SMTP_MAX_CONNECTIONS || '5', 10),
+        maxMessages: parseInt(process.env.SMTP_MAX_MESSAGES || '100', 10),
       };
       break;
       

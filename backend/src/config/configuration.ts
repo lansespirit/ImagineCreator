@@ -1,9 +1,9 @@
 import { registerAs } from '@nestjs/config';
 import { DatabaseConfig } from './database.config';
-import { JwtConfig } from './jwt.config';
-import { EmailConfig } from './email.config';
-import { StorageConfig } from './storage.config';
-import { SwaggerConfig } from './swagger.config';
+import { jwtConfig } from './jwt.config';
+import { emailConfig } from './email.config';
+import { storageConfig } from './storage.config';
+import { swaggerConfig } from './swagger.config';
 
 /**
  * Main configuration factory that combines all configuration modules
@@ -16,7 +16,7 @@ export const configuration = registerAs('app', () => ({
   
   // Server configuration
   server: {
-    port: parseInt(process.env.PORT, 10) || 8090,
+    port: parseInt(process.env.PORT || '8090', 10),
     host: process.env.HOST || '0.0.0.0',
     apiPrefix: process.env.API_PREFIX || 'api/v1',
     swaggerPath: process.env.SWAGGER_PATH || 'api/docs',
@@ -33,14 +33,14 @@ export const configuration = registerAs('app', () => ({
     methods: process.env.CORS_METHODS?.split(',') || ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: process.env.CORS_ALLOWED_HEADERS?.split(',') || ['Content-Type', 'Authorization'],
     credentials: process.env.CORS_CREDENTIALS === 'true',
-    maxAge: parseInt(process.env.CORS_MAX_AGE, 10) || 86400, // 24 hours
+    maxAge: parseInt(process.env.CORS_MAX_AGE || '86400', 10), // 24 hours
   },
 
   // Rate limiting configuration
   rateLimit: {
     enabled: process.env.RATE_LIMIT_ENABLED !== 'false',
-    windowMs: parseInt(process.env.RATE_LIMIT_WINDOW, 10) || 60 * 1000, // 1 minute
-    max: parseInt(process.env.RATE_LIMIT_MAX, 10) || 100, // requests per window
+    windowMs: parseInt(process.env.RATE_LIMIT_WINDOW || '60000', 10), // 1 minute
+    max: parseInt(process.env.RATE_LIMIT_MAX || '100', 10), // requests per window
     standardHeaders: process.env.RATE_LIMIT_STANDARD_HEADERS !== 'false',
     legacyHeaders: process.env.RATE_LIMIT_LEGACY_HEADERS === 'true',
     skipSuccessfulRequests: process.env.RATE_LIMIT_SKIP_SUCCESS === 'true',
@@ -49,7 +49,7 @@ export const configuration = registerAs('app', () => ({
 
   // File upload configuration
   upload: {
-    maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 10 * 1024 * 1024, // 10MB
+    maxFileSize: parseInt(process.env.MAX_FILE_SIZE || '10485760', 10), // 10MB
     allowedImageTypes: process.env.ALLOWED_IMAGE_TYPES?.split(',') || [
       'image/jpeg',
       'image/jpg',
@@ -73,17 +73,17 @@ export const configuration = registerAs('app', () => ({
   // Cache configuration
   cache: {
     enabled: process.env.CACHE_ENABLED !== 'false',
-    ttl: parseInt(process.env.CACHE_TTL, 10) || 300, // 5 minutes
-    max: parseInt(process.env.CACHE_MAX_ITEMS, 10) || 1000,
+    ttl: parseInt(process.env.CACHE_TTL || '300', 10), // 5 minutes
+    max: parseInt(process.env.CACHE_MAX_ITEMS || '1000', 10),
     compress: process.env.CACHE_COMPRESS === 'true',
     redis: {
       enabled: process.env.REDIS_ENABLED === 'true',
       host: process.env.REDIS_HOST || 'localhost',
-      port: parseInt(process.env.REDIS_PORT, 10) || 6379,
+      port: parseInt(process.env.REDIS_PORT || '6379', 10),
       password: process.env.REDIS_PASSWORD,
-      db: parseInt(process.env.REDIS_DB, 10) || 0,
-      maxRetriesPerRequest: parseInt(process.env.REDIS_MAX_RETRIES, 10) || 3,
-      retryDelayOnFailover: parseInt(process.env.REDIS_RETRY_DELAY, 10) || 100,
+      db: parseInt(process.env.REDIS_DB || '0', 10),
+      maxRetriesPerRequest: parseInt(process.env.REDIS_MAX_RETRIES || '3', 10),
+      retryDelayOnFailover: parseInt(process.env.REDIS_RETRY_DELAY || '100', 10),
     },
   },
 
@@ -97,17 +97,17 @@ export const configuration = registerAs('app', () => ({
     maxSize: process.env.LOG_MAX_SIZE || '100m',
     enableDatabaseLogging: process.env.LOG_DATABASE_ENABLED === 'true',
     enableSlowQueryLogging: process.env.LOG_SLOW_QUERIES === 'true',
-    slowQueryThreshold: parseInt(process.env.SLOW_QUERY_THRESHOLD, 10) || 1000, // 1 second
+    slowQueryThreshold: parseInt(process.env.SLOW_QUERY_THRESHOLD || '1000', 10), // 1 second
   },
 
   // Security configuration
   security: {
-    bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS, 10) || 12,
-    sessionTimeout: parseInt(process.env.SESSION_TIMEOUT, 10) || 24 * 60 * 60 * 1000, // 24 hours
-    maxLoginAttempts: parseInt(process.env.MAX_LOGIN_ATTEMPTS, 10) || 5,
-    lockoutDuration: parseInt(process.env.LOCKOUT_DURATION, 10) || 15 * 60 * 1000, // 15 minutes
-    passwordResetTimeout: parseInt(process.env.PASSWORD_RESET_TIMEOUT, 10) || 60 * 60 * 1000, // 1 hour
-    emailVerificationTimeout: parseInt(process.env.EMAIL_VERIFICATION_TIMEOUT, 10) || 24 * 60 * 60 * 1000, // 24 hours
+    bcryptRounds: parseInt(process.env.BCRYPT_ROUNDS || '12', 10),
+    sessionTimeout: parseInt(process.env.SESSION_TIMEOUT || '86400000', 10), // 24 hours
+    maxLoginAttempts: parseInt(process.env.MAX_LOGIN_ATTEMPTS || '5', 10),
+    lockoutDuration: parseInt(process.env.LOCKOUT_DURATION || '900000', 10), // 15 minutes
+    passwordResetTimeout: parseInt(process.env.PASSWORD_RESET_TIMEOUT || '3600000', 10), // 1 hour
+    emailVerificationTimeout: parseInt(process.env.EMAIL_VERIFICATION_TIMEOUT || '86400000', 10), // 24 hours
     enableMfa: process.env.ENABLE_MFA === 'true',
     mfaIssuer: process.env.MFA_ISSUER || 'ImagineCreator',
   },
@@ -117,18 +117,18 @@ export const configuration = registerAs('app', () => ({
     openai: {
       apiKey: process.env.OPENAI_API_KEY,
       model: process.env.OPENAI_MODEL || 'gpt-4',
-      maxTokens: parseInt(process.env.OPENAI_MAX_TOKENS, 10) || 4000,
-      timeout: parseInt(process.env.OPENAI_TIMEOUT, 10) || 30000, // 30 seconds
+      maxTokens: parseInt(process.env.OPENAI_MAX_TOKENS || '4000', 10),
+      timeout: parseInt(process.env.OPENAI_TIMEOUT || '30000', 10), // 30 seconds
     },
     stability: {
       apiKey: process.env.STABILITY_API_KEY,
       baseUrl: process.env.STABILITY_BASE_URL || 'https://api.stability.ai',
-      timeout: parseInt(process.env.STABILITY_TIMEOUT, 10) || 60000, // 1 minute
+      timeout: parseInt(process.env.STABILITY_TIMEOUT || '60000', 10), // 1 minute
     },
     midjourney: {
       apiKey: process.env.MIDJOURNEY_API_KEY,
       webhookUrl: process.env.MIDJOURNEY_WEBHOOK_URL,
-      timeout: parseInt(process.env.MIDJOURNEY_TIMEOUT, 10) || 300000, // 5 minutes
+      timeout: parseInt(process.env.MIDJOURNEY_TIMEOUT || '300000', 10), // 5 minutes
     },
     stripe: {
       secretKey: process.env.STRIPE_SECRET_KEY,
@@ -141,18 +141,18 @@ export const configuration = registerAs('app', () => ({
   // Analytics configuration
   analytics: {
     enabled: process.env.ANALYTICS_ENABLED !== 'false',
-    retentionDays: parseInt(process.env.ANALYTICS_RETENTION_DAYS, 10) || 90,
-    batchSize: parseInt(process.env.ANALYTICS_BATCH_SIZE, 10) || 1000,
-    flushInterval: parseInt(process.env.ANALYTICS_FLUSH_INTERVAL, 10) || 60000, // 1 minute
+    retentionDays: parseInt(process.env.ANALYTICS_RETENTION_DAYS || '90', 10),
+    batchSize: parseInt(process.env.ANALYTICS_BATCH_SIZE || '1000', 10),
+    flushInterval: parseInt(process.env.ANALYTICS_FLUSH_INTERVAL || '60000', 10), // 1 minute
     enableRealTime: process.env.ANALYTICS_REALTIME === 'true',
   },
 
   // Webhook configuration
   webhooks: {
     enabled: process.env.WEBHOOKS_ENABLED !== 'false',
-    timeout: parseInt(process.env.WEBHOOK_TIMEOUT, 10) || 30000, // 30 seconds
-    maxRetries: parseInt(process.env.WEBHOOK_MAX_RETRIES, 10) || 3,
-    retryDelay: parseInt(process.env.WEBHOOK_RETRY_DELAY, 10) || 1000, // 1 second
+    timeout: parseInt(process.env.WEBHOOK_TIMEOUT || '30000', 10), // 30 seconds
+    maxRetries: parseInt(process.env.WEBHOOK_MAX_RETRIES || '3', 10),
+    retryDelay: parseInt(process.env.WEBHOOK_RETRY_DELAY || '1000', 10), // 1 second
     verifySignature: process.env.WEBHOOK_VERIFY_SIGNATURE !== 'false',
   },
 
@@ -160,7 +160,7 @@ export const configuration = registerAs('app', () => ({
   monitoring: {
     enabled: process.env.MONITORING_ENABLED !== 'false',
     metricsPath: process.env.METRICS_PATH || '/metrics',
-    healthCheckInterval: parseInt(process.env.HEALTH_CHECK_INTERVAL, 10) || 30000, // 30 seconds
+    healthCheckInterval: parseInt(process.env.HEALTH_CHECK_INTERVAL || '30000', 10), // 30 seconds
     enablePrometheus: process.env.PROMETHEUS_ENABLED === 'true',
     enableJaeger: process.env.JAEGER_ENABLED === 'true',
     jaegerEndpoint: process.env.JAEGER_ENDPOINT,

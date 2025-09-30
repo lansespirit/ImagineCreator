@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { TypeOrmOptionsFactory, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { registerAs } from '@nestjs/config';
 import { DATABASE_SCHEMAS } from '../common/constants/database.constants';
+// Import only Users-domain entities to limit compilation scope during alignment
 import {
-  // Core entities (from database package)
   User,
   UserAuth,
   UserSecurity,
@@ -12,63 +12,7 @@ import {
   UserSession,
   UserPreferences,
   EmailVerification,
-  
-  // Content entities
-  Category,
-  PromptTemplate,
-  PromptEmbedding,
-  GeneratedImage,
-  Template,
-  TemplateVersion,
-  TemplateUsage,
-  TemplateTag,
-  
-  // Generation entities
-  GenerationTask,
-  GenerationQueue,
-  ProgressTracking,
-  QualityAssessment,
-  GenerationCostTracking,
-  ImageEnhancement,
-  
-  // Subscription entities
-  UserMembership,
-  UserSubscription,
-  PaymentMethod,
-  Invoice,
-  UsageMetrics,
-  
-  // Security entities
-  AuditLog,
-  SecurityAuditEvent,
-  
-  // AI Agent entities
-  AIAgent,
-  LlmProvider,
-  AgentCapability,
-  AgentConfiguration,
-  AgentSession,
-  AgentInteraction,
-  AgentLearning,
-  AIModelProvider,
-  AIModelConfiguration,
-  
-  // Analytics entities
-  AnalyticsEvent,
-  AnalyticsDashboard,
-  AnalyticsWidget,
-  BusinessMetrics,
-  UserMetrics,
-  SystemMetrics,
-  
-  // Storage entities
-  StorageBucket,
-  StorageObject,
-  StorageOperation,
-  
-  // Notification entities
-  Notification,
-} from '../database/entities';
+} from '../database/entities/core';
 
 @Injectable()
 export class DatabaseConfig implements TypeOrmOptionsFactory {
@@ -83,9 +27,8 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
       password: this.configService.get('DB_PASSWORD', 'postgres'),
       database: this.configService.get('DB_NAME', 'imagine_creator'), // Single database
       
-      // All entities from all former microservices
+      // Users-domain entities (temporary limited scope)
       entities: [
-        // Core user management
         User,
         UserAuth,
         UserSecurity,
@@ -93,62 +36,6 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
         UserSession,
         UserPreferences,
         EmailVerification,
-        
-        // Content management
-        Category,
-        PromptTemplate,
-        PromptEmbedding,
-        GeneratedImage,
-        Template,
-        TemplateVersion,
-        TemplateUsage,
-        TemplateTag,
-        
-        // Image generation
-        GenerationTask,
-        GenerationQueue,
-        ProgressTracking,
-        QualityAssessment,
-        GenerationCostTracking,
-        ImageEnhancement,
-        
-        // Subscription & billing
-        UserMembership,
-        UserSubscription,
-        PaymentMethod,
-        Invoice,
-        UsageMetrics,
-        
-        // Security & audit
-        AuditLog,
-        SecurityAuditEvent,
-        
-        // AI Agents
-        AIAgent,
-        LlmProvider,
-        AgentCapability,
-        AgentConfiguration,
-        AgentSession,
-        AgentInteraction,
-        AgentLearning,
-        AIModelProvider,
-        AIModelConfiguration,
-        
-        // Analytics
-        AnalyticsEvent,
-        AnalyticsDashboard,
-        AnalyticsWidget,
-        BusinessMetrics,
-        UserMetrics,
-        SystemMetrics,
-        
-        // Storage
-        StorageBucket,
-        StorageObject,
-        StorageOperation,
-        
-        // Notifications
-        Notification,
       ],
       
       // Database configuration
@@ -210,7 +97,7 @@ export interface DatabaseConfigInterface {
 export const databaseConfig = registerAs('database', (): DatabaseConfigInterface => ({
   type: 'postgres',
   host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT, 10) || 5442,
+  port: parseInt(process.env.DB_PORT || '5442', 10),
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'imagine_creator',
@@ -225,11 +112,11 @@ export const databaseConfig = registerAs('database', (): DatabaseConfigInterface
   logging: process.env.DB_LOGGING === 'true',
   synchronize: process.env.NODE_ENV === 'development' && process.env.DB_SYNCHRONIZE !== 'false',
   migrationsRun: process.env.DB_MIGRATIONS_RUN === 'true',
-  retryAttempts: parseInt(process.env.DB_RETRY_ATTEMPTS, 10) || 3,
-  retryDelay: parseInt(process.env.DB_RETRY_DELAY, 10) || 3000,
+  retryAttempts: parseInt(process.env.DB_RETRY_ATTEMPTS || '3', 10),
+  retryDelay: parseInt(process.env.DB_RETRY_DELAY || '3000', 10),
   autoLoadEntities: true,
   keepConnectionAlive: process.env.NODE_ENV !== 'test',
-  maxQueryExecutionTime: parseInt(process.env.DB_MAX_QUERY_TIME, 10) || 10000, // 10 seconds
+  maxQueryExecutionTime: parseInt(process.env.DB_MAX_QUERY_TIME || '10000', 10), // 10 seconds
   
   // Multiple schemas for service isolation
   schemas: [
