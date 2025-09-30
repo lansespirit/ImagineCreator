@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Template, TemplateVersion, TemplateUsage, TemplateTag, Category } from '../../../database/entities';
-import { BaseRepository } from '../../common/repositories/base.repository';
+import { BaseRepository } from '../../../common/repositories/base.repository';
 
 /**
  * Template repository interface with domain-specific methods
