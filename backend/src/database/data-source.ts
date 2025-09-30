@@ -2,9 +2,8 @@ import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { config } from 'dotenv';
 import { DATABASE_SCHEMAS } from '../common/constants/database.constants';
-// Import all entities from local backend database entities
+// Import only Users-domain entities to limit compilation scope during alignment
 import {
-  // Core entities
   User,
   UserAuth,
   UserSecurity,
@@ -12,63 +11,7 @@ import {
   UserSession,
   UserPreferences,
   EmailVerification,
-  
-  // Content entities
-  Category,
-  PromptTemplate,
-  PromptEmbedding,
-  GeneratedImage,
-  Template,
-  TemplateVersion,
-  TemplateUsage,
-  TemplateTag,
-  
-  // Generation entities
-  GenerationTask,
-  GenerationQueue,
-  ProgressTracking,
-  QualityAssessment,
-  GenerationCostTracking,
-  ImageEnhancement,
-  
-  // Subscription entities
-  UserMembership,
-  UserSubscription,
-  PaymentMethod,
-  Invoice,
-  UsageMetrics,
-  
-  // Security entities
-  AuditLog,
-  SecurityAuditEvent,
-  
-  // AI Agent entities
-  AIAgent,
-  LlmProvider,
-  AgentCapability,
-  AgentConfiguration,
-  AgentSession,
-  AgentInteraction,
-  AgentLearning,
-  AIModelProvider,
-  AIModelConfiguration,
-  
-  // Analytics entities
-  AnalyticsEvent,
-  AnalyticsDashboard,
-  AnalyticsWidget,
-  BusinessMetrics,
-  UserMetrics,
-  SystemMetrics,
-  
-  // Storage entities
-  StorageBucket,
-  StorageObject,
-  StorageOperation,
-  
-  // Notification entities
-  Notification,
-} from './entities';
+} from './entities/core';
 
 // Load environment variables
 config();
@@ -86,9 +29,8 @@ export const AppDataSource = new DataSource({
   password: configService.get('DB_PASSWORD', 'postgres'),
   database: configService.get('DB_NAME', 'imagine_creator'),
   
-  // All entities from consolidated monolith
+  // Users-domain entities (temporary limited scope)
   entities: [
-    // Core user management (user_service schema)
     User,
     UserAuth,
     UserSecurity,
@@ -96,62 +38,6 @@ export const AppDataSource = new DataSource({
     UserSession,
     UserPreferences,
     EmailVerification,
-    
-    // Subscription & billing (user_service schema)
-    UserMembership,
-    UserSubscription,
-    PaymentMethod,
-    Invoice,
-    UsageMetrics,
-    
-    // Security & audit (user_service schema)
-    AuditLog,
-    SecurityAuditEvent,
-    
-    // Content management (template_service schema)
-    Category,
-    PromptTemplate,
-    PromptEmbedding,
-    GeneratedImage,
-    Template,
-    TemplateVersion,
-    TemplateUsage,
-    TemplateTag,
-    
-    // Image generation (generation_service schema)
-    GenerationTask,
-    GenerationQueue,
-    ProgressTracking,
-    QualityAssessment,
-    GenerationCostTracking,
-    ImageEnhancement,
-    
-    // AI Agents (ai_agent_service schema)
-    AIAgent,
-    LlmProvider,
-    AgentCapability,
-    AgentConfiguration,
-    AgentSession,
-    AgentInteraction,
-    AgentLearning,
-    AIModelProvider,
-    AIModelConfiguration,
-    
-    // Analytics (analytics_service schema)
-    AnalyticsEvent,
-    AnalyticsDashboard,
-    AnalyticsWidget,
-    BusinessMetrics,
-    UserMetrics,
-    SystemMetrics,
-    
-    // Storage (public schema)
-    StorageBucket,
-    StorageObject,
-    StorageOperation,
-    
-    // Notifications (notification_service schema)
-    Notification,
   ],
   
   // Migration configuration

@@ -15,7 +15,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { AIModelProvider, EntityStatus, Currency } from '../../common';
+import { AIModelProvider, EntityStatus, Currency } from '../../../common';
 
 import { AIModelConfiguration } from './ai-model-configuration.entity';
 

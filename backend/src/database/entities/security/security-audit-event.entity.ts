@@ -7,9 +7,9 @@ import {
 } from 'typeorm';
 
 // Import enums and types from shared package
-import { SecurityLevel } from '../../common';
+import { SecurityLevel } from '../../../common';
 
-import { SecurityEventType, SecurityResponse, GeoLocation } from '../../common';
+import { SecurityEventType, SecurityResponse, GeoLocation } from '../../../common';
 
 
 @Entity('security_audit_events')

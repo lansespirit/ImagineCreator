@@ -23,7 +23,7 @@ import {
   DeliveryMode,
   StorageTier,
   ProcessingStatus,
-} from '../../common';
+} from '../../../common';
 
 import { GenerationTask } from '../generation/generation-task.entity';
 import { ImageEnhancement } from '../generation/image-enhancement.entity';

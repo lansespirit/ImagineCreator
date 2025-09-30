@@ -21,7 +21,7 @@ import {
   NotificationStatus,
   DeliveryStatus,
   NotificationType,
-} from '../../common';
+} from '../../../common';
 
 @Entity('notifications')
 @Index(['userId', 'status'])

@@ -20,7 +20,7 @@ import {
   RiskLevel,
   UserLifecycleStage,
   ActivityType,
-} from '../../common';
+} from '../../../common';
 
 @Entity('user_metrics')
 @Index(['userId'], { unique: true })

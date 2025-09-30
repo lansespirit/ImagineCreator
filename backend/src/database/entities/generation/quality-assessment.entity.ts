@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { QualityDimension } from '../../common';
+import { QualityDimension } from '../../../common';
 import { GenerationTask } from './generation-task.entity';
 
 @Entity('quality_assessments')

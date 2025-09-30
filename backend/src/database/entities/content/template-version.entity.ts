@@ -14,7 +14,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { TemplateStatus, VersionChangeType } from '../../common';
+import { TemplateStatus, VersionChangeType } from '../../../common';
 
 import { Template } from './template.entity';
 

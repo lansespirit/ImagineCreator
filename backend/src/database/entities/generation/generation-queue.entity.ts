@@ -15,7 +15,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { QueuePriority, EntityStatus, ProcessingStatus } from '../../common';
+import { QueuePriority, EntityStatus, ProcessingStatus } from '../../../common';
 
 import { GenerationTask } from './generation-task.entity';
 

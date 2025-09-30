@@ -23,7 +23,7 @@ import {
   ImageStyle,
   ImageQuality,
   EntityStatus,
-} from '../../common';
+} from '../../../common';
 
 import { AIModelProviderEntity } from './ai-model-provider.entity';
 import { GenerationTask } from '../generation/generation-task.entity';

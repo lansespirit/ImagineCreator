@@ -20,7 +20,7 @@ import {
   AlertSeverity,
   HealthStatus,
   PerformanceGrade,
-} from '../../common';
+} from '../../../common';
 
 @Entity('system_metrics')
 @Index(['component', 'metricType', 'timestamp'])

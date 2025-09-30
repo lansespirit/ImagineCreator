@@ -14,7 +14,7 @@ import {
   SecurityLevel,
   GeoLocation,
   ComplianceFlag,
-} from '../../common';
+} from '../../../common';
 
 
 @Entity('audit_logs')

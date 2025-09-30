@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { Currency } from '../../common';
+import { Currency } from '../../../common';
 import { GenerationTask } from './generation-task.entity';
 
 @Entity('generation_cost_tracking')

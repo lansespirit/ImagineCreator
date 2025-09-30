@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 
 // Import enums and types from shared package
-import { PaymentProvider, SubscriptionStatus, BillingInterval } from '../../common';
+import { PaymentProvider, SubscriptionStatus, BillingInterval } from '../../../common';
 
 import { User } from '../core/user.entity';
 import { UserMembership } from './user-membership.entity';

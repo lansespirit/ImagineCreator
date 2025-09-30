@@ -19,7 +19,7 @@ import {
   EventPriority,
   DataSourceType,
   ProcessingStatus,
-} from '../../common';
+} from '../../../common';
 
 @Entity('analytics_events')
 @Index(['eventType', 'createdAt'])

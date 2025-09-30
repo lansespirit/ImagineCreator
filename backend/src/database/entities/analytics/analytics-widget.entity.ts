@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { WidgetType, WidgetStatus } from '../../common';
+import { WidgetType, WidgetStatus } from '../../../common';
 
 import { AnalyticsDashboard } from './analytics-dashboard.entity';
 

@@ -21,7 +21,7 @@ import {
   StorageOperationType,
   OperationStatus,
   StorageProvider,
-} from '../../common';
+} from '../../../common';
 
 import { StorageBucket } from './storage-bucket.entity';
 import { StorageObject } from './storage-object.entity';

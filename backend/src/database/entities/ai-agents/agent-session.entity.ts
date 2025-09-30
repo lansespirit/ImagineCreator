@@ -17,7 +17,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { SessionStatus, SessionType, InteractionMode, AgentRole } from '../../common';
+import { SessionStatus, SessionType, InteractionMode, AgentRole } from '../../../common';
 
 import { AIAgent } from './ai-agent.entity';
 import { AgentInteraction } from './agent-interaction.entity';

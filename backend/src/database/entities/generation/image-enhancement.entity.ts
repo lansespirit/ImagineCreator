@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { EnhancementType, ProcessingStatus, ImageQuality, AIModel } from '../../common';
+import { EnhancementType, ProcessingStatus, ImageQuality, AIModel } from '../../../common';
 
 import { GeneratedImage } from './generated-image.entity';
 

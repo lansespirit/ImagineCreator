@@ -20,7 +20,7 @@ import {
   DashboardStatus,
   VisibilityLevel,
   RefreshInterval,
-} from '../../common';
+} from '../../../common';
 
 import { AnalyticsWidget } from './analytics-widget.entity';
 

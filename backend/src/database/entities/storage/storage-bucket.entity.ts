@@ -21,7 +21,7 @@ import {
   StorageClass,
   BucketStatus,
   StorageAccessLevel,
-} from '../../common';
+} from '../../../common';
 
 import { StorageObject } from './storage-object.entity';
 

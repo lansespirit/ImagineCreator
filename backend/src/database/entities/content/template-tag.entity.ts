@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { TagType, TagStatus, EntityStatus } from '../../common';
+import { TagType, TagStatus, EntityStatus } from '../../../common';
 
 import { Template } from './template.entity';
 

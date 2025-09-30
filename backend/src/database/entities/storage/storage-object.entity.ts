@@ -23,7 +23,7 @@ import {
   ObjectStatus,
   StorageAccessLevel,
   ObjectType,
-} from '../../common';
+} from '../../../common';
 
 import { StorageBucket } from './storage-bucket.entity';
 

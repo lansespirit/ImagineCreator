@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 
 // Import enums and types from shared package
-import { MembershipTier, ResourceLimits } from '../../common';
+import { MembershipTier, ResourceLimits } from '../../../common';
 
 import { User } from '../core/user.entity';
 

@@ -25,7 +25,7 @@ import {
   ImageStyle,
   ImageQuality,
   AIModel,
-} from '../../common';
+} from '../../../common';
 
 import { GeneratedImage } from '../content/generated-image.entity';
 import { GenerationQueue } from './generation-queue.entity';

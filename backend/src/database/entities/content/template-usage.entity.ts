@@ -14,7 +14,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { UsageType, UsageOutcome, AIModel, ImageQuality } from '../../common';
+import { UsageType, UsageOutcome, AIModel, ImageQuality } from '../../../common';
 
 import { Template } from './template.entity';
 import { GenerationTask } from '../generation/generation-task.entity';

@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { LearningMode, LearningStatus, ModelUpdateType } from '../../common';
+import { LearningMode, LearningStatus, ModelUpdateType } from '../../../common';
 
 import { AIAgent } from './ai-agent.entity';
 

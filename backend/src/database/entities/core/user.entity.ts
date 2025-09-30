@@ -26,13 +26,8 @@ import { UserAuth } from './user-auth.entity';
 import { UserSession } from './user-session.entity';
 import { UserPreferences } from './user-preferences.entity';
 import { EmailVerification } from './email-verification.entity';
-import { UserSubscription } from '../subscription/user-subscription.entity';
-import { UserMembership } from '../subscription/user-membership.entity';
-import { PaymentMethod } from '../subscription/payment-method.entity';
-import { Invoice } from '../subscription/invoice.entity';
-import { UsageMetrics } from '../subscription/usage-metrics.entity';
-import { AuditLog } from '../security/audit-log.entity';
-import { SecurityAuditEvent } from '../security/security-audit-event.entity';
+// Subscription and security entities intentionally not imported here to keep
+// the user domain decoupled during users-only compilation.
 
 @Entity('users')
 @Index(['email'], { unique: true })
@@ -124,31 +119,8 @@ export class User {
   emailVerifications!: EmailVerification[];
 
   // Subscription data (same service)
-  @OneToMany(() => UserSubscription, subscription => subscription.user)
-  subscriptions!: UserSubscription[];
-
-  // User memberships (same service)
-  @OneToMany(() => UserMembership, membership => membership.user)
-  memberships!: UserMembership[];
-
-  // Payment methods (same service)
-  @OneToMany(() => PaymentMethod, paymentMethod => paymentMethod.user)
-  paymentMethods!: PaymentMethod[];
-
-  // Invoices (same service)
-  @OneToMany(() => Invoice, invoice => invoice.user)
-  invoices!: Invoice[];
-
-  // Usage metrics (same service)
-  @OneToMany(() => UsageMetrics, usage => usage.user)
-  usageMetrics!: UsageMetrics[];
-
-  // Security audit logs (same service)
-  @OneToMany(() => AuditLog, log => log.user)
-  auditLogs!: AuditLog[];
-
-  @OneToMany(() => SecurityAuditEvent, event => event.user)
-  securityAuditEvents!: SecurityAuditEvent[];
+  // Subscriptions, memberships, payments, invoices, metrics are modeled in their domain modules.
+  // Relations are intentionally omitted here for users-only compilation alignment.
 
   // === CROSS-SERVICE RELATIONSHIPS (Reference Only) ===
   // These are managed by other services and stored as string IDs only

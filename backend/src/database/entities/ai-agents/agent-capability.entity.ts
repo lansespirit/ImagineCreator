@@ -17,7 +17,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { CapabilityType, ProficiencyLevel, LearningStatus } from '../../common';
+import { CapabilityType, ProficiencyLevel, LearningStatus } from '../../../common';
 
 import { AIAgent } from './ai-agent.entity';
 

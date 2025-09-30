@@ -14,7 +14,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { MetricCategory, BusinessUnit } from '../../common';
+import { MetricCategory, BusinessUnit } from '../../../common';
 
 @Entity('business_metrics')
 @Index(['metricName', 'reportingPeriod'])

@@ -19,7 +19,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { AgentType, AgentStatus, AgentRole } from '../../common';
+import { AgentType, AgentStatus, AgentRole } from '../../../common';
 
 import { LLMProvider } from './llm-provider.entity';
 

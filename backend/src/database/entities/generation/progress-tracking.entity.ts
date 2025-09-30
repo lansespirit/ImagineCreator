@@ -16,7 +16,7 @@ import {
   Index,
 } from 'typeorm';
 
-import { ProcessingStatus } from '../../common';
+import { ProcessingStatus } from '../../../common';
 import { GenerationTask } from './generation-task.entity';
 
 @Entity('progress_tracking')

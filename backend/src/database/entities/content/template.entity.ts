@@ -25,7 +25,7 @@ import {
   EntityStatus,
   ContentRating,
   AIModel,
-} from '../../common';
+} from '../../../common';
 
 import { TemplateVersion } from './template-version.entity';
 import { TemplateUsage } from './template-usage.entity';

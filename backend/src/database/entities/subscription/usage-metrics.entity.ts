@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 
 // Import types from shared package
-import { UsageMetrics as IUsageMetrics, ResourceLimits } from '../../common';
+import { UsageMetrics as IUsageMetrics, ResourceLimits } from '../../../common';
 
 import { User } from '../core/user.entity';
 import { UserMembership } from './user-membership.entity';

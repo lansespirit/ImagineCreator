@@ -20,7 +20,7 @@ import {
   MessageSentiment,
   IntentCategory,
   ProcessingStatus,
-} from '../../common';
+} from '../../../common';
 
 import { AgentSession } from './agent-session.entity';
 

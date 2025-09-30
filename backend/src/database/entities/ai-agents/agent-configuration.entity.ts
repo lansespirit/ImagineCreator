@@ -20,7 +20,7 @@ import {
   ConfigurationScope,
   ConfigurationStatus,
   DeploymentEnvironment,
-} from '../../common';
+} from '../../../common';
 
 import { AIAgent } from './ai-agent.entity';
 
