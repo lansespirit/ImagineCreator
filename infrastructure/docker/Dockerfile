@@ -1,5 +1,5 @@
 # Multi-stage build for production optimization
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -9,7 +9,7 @@ COPY nx.json ./
 COPY tsconfig.base.json ./
 
 # Install dependencies
-RUN npm ci --frozen-lockfile
+RUN npm ci
 
 # Copy source code
 COPY . .
@@ -18,7 +18,7 @@ COPY . .
 RUN npx nx build backend
 
 # Production image
-FROM node:18-alpine AS runner
+FROM node:22-alpine AS runner
 
 # Add security enhancements
 RUN addgroup --system --gid 1001 nodejs
@@ -40,7 +40,8 @@ USER nestjs
 EXPOSE 8090
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node dist/main.js --healthcheck
+# 使用容器内 wget 进行健康检查，避免额外依赖
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q -O - http://localhost:8090/api/v1/health || exit 1
 
 CMD ["node", "dist/main.js"]
